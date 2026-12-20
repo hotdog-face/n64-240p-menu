@@ -1,5 +1,7 @@
 # N64 240p Menu
 
+<p align="center"><img src="docs/images/240p/hero.gif" width="640" alt="The menu cycling through its themes: Japan Box, Showcase, Paint, Pikachu, Classic, iQue and Grape, then Bangai-O in Showcase and the screensaver"></p>
+
 A game-picking front end for the Nintendo 64, built to run in **true 240p progressive scan**
 on a CRT. It replaces the EverDrive's stock file list with a carousel of cover art, gameplay
 screenshots, descriptions and mood shelves, all readable from the couch.
