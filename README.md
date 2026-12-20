@@ -3,8 +3,8 @@
 <p align="center"><img src="docs/images/240p/hero.gif" width="640" alt="The menu cycling through its themes: Japan Box, Showcase, Paint, Pikachu, Classic, iQue and Grape, then Bangai-O in Showcase and the screensaver"></p>
 
 A game-picking front end for the Nintendo 64, built to run in **true 240p progressive scan**
-on a CRT. It replaces the EverDrive's stock file list with a carousel of cover art, gameplay
-screenshots, descriptions and mood shelves, all readable from the couch.
+on a CRT. It replaces the EverDrive's stock file list with cover art, key art, gameplay
+screenshots, descriptions and mood shelves in seven themes, all readable from the couch.
 
 Built for an **EverDrive-64 V3** (2014 bootloader v4) on a Sony Trinitron. It's a fork of
 [N64ever](https://github.com/bjerreman/N64FlashcartMenu-N64ever), the cover-art front end for
