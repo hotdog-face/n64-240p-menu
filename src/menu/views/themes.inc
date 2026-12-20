@@ -776,7 +776,7 @@ static void draw_home_theme(menu_t *menu) {
         case THEME_ORIGINAL: draw_carousel(menu);      break;
         default:             draw_carousel_paint(menu); break;
     }
-#ifdef EMU_AUTOSTEP
+#if defined(EMU_AUTOSTEP) && !defined(EMU_CLEAN)   /* EMU_CLEAN: no debug line (site captures) */
     if (1) {
         heap_stats_t hs; sys_get_heap_stats(&hs);
         static int last_sel = -1, last_ms = 0; static uint32_t t0 = 0;

@@ -239,7 +239,7 @@ static void draw_carousel_paint(menu_t *menu) {
     if (ec->has_save > 0) x = p_tag(x, 174, "Saved", P_PUR);
 
     /* ---- Hints card ---- */
-#ifdef EMU_AUTOSTEP
+#if defined(EMU_AUTOSTEP) && !defined(EMU_CLEAN)
     {   heap_stats_t hs; sys_get_heap_stats(&hs);
         rdpq_text_printf(&(rdpq_textparms_t){ .style_id = STL_INK }, FNT_SMALL, 40, 236,
                          "heap %dK used / %dK  free %dK", hs.used / 1024, hs.total / 1024, (hs.total - hs.used) / 1024);
