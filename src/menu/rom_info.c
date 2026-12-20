@@ -192,6 +192,9 @@ static const match_t database[] = {
     MATCH_ID("NFW", SAVE_TYPE_EEPROM_4KBIT, FEAT_RPAK),                                                         // F-1 World Grand Prix
     MATCH_ID("NFX", SAVE_TYPE_EEPROM_4KBIT, FEAT_RPAK),                                                         // Star Fox 64 [Lylat Wars (E)]
     MATCH_ID("NFY", SAVE_TYPE_EEPROM_4KBIT, FEAT_CPAK | FEAT_RPAK),                                             // Kakutou Denshou: F-Cup Maniax
+    MATCH_ID_REGION("NX7E", SAVE_TYPE_EEPROM_16KBIT, FEAT_CPAK | FEAT_RPAK | FEAT_EXP_PAK_REQUIRED),            // GoldenEye X (hack, Perfect Dark engine)
+    MATCH_ID_REGION("NGFE", SAVE_TYPE_EEPROM_4KBIT, FEAT_RPAK | FEAT_EXP_PAK_REQUIRED),                          // Goldfinger 64 (hack; author: EEP4K)
+    MATCH_ID_REGION("CPYE", SAVE_TYPE_EEPROM_4KBIT, FEAT_RPAK),                                                  // Puyo Puyo Sun 64 (Zoinkity English translation)
     MATCH_ID("NGE", SAVE_TYPE_EEPROM_4KBIT, FEAT_RPAK),                                                         // GoldenEye 007
     MATCH_ID("NGL", SAVE_TYPE_EEPROM_4KBIT, FEAT_CPAK | FEAT_RPAK),                                             // Getter Love!!
     MATCH_ID("NGU", SAVE_TYPE_EEPROM_4KBIT, FEAT_RPAK),                                                         // Tsumi to Batsu: Hoshi no Keishousha (Sin and Punishment)

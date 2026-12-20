@@ -177,7 +177,13 @@ flashcart_err_t flashcart_init (const char **storage_prefix) {
             break;
 
         default:        // Probably emulator
+#ifdef EMU_SD
+            {   extern void emu_sd_attach(void);
+                emu_sd_attach();             /* sd:/ -> rom:/emu-sd/ (test builds only) */
+                sd_card_initialized = true; }
+#else
             *storage_prefix = "rom:/";
+#endif
             debug_init_isviewer();
             break;
     }

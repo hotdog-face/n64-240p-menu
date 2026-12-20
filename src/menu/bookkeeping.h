@@ -9,7 +9,7 @@
 
 #include "path.h"
 
-#define FAVORITES_COUNT 2048 /**< Maximum number of favorite items */
+#define FAVORITES_COUNT 1024 /**< Maximum number of favorite items (v29: was 2048; halved so a 4 MB N64 without the Expansion Pak has RAM to load the list) */
 #define HISTORY_COUNT 64 /**< Maximum number of history items */
 
 /** @brief Bookkeeping item types enumeration */

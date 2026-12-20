@@ -135,6 +135,7 @@ static int          inspect_fav_i_cached = -1;
 static rom_custom_t inspect_custom;
 static bool         inspect_has_custom  = false;
 static game_meta_t  inspect_meta;
+static bool insp_is_hero = false;   /* insp_boxart holds a Japan Box hero cover (pak type 6), 1:1 */
 static bool         inspect_has_meta    = false;
 static int          inspect_platform    = GAME_PLATFORM_N64; /* Aleck64 / iQue warning flag */
 static int          inspect_build        = GAME_BUILD_RETAIL; /* Demo / Prototype / Beta flag */
@@ -167,6 +168,9 @@ static uint32_t ss_rng         = 0x4D5A0001u;
 /* Idle time before the screensaver auto-engages — user-configurable (Screensaver Timer
    setting), clamped to the allowed 30 s .. 3600 s range. */
 static uint32_t ss_idle_timeout_ms(menu_t *menu) {
+#ifdef EMU_SAVER
+    return 4000;          /* emulator test: start the screensaver after 4 s idle */
+#endif
     int s = menu->settings.screensaver_timeout_sec;
     if (s < 30)   s = 30;
     if (s > 3600) s = 3600;
@@ -241,6 +245,7 @@ static char    gm_pa_grid_lbl[28]   = "Grid: Default";
 static char    gm_pa_insp_lbl[28]   = "Inspect: Default";
 static char    gm_pa_load_lbl[28]   = "Load: Default";
 static char    gm_autosort_lbl[28]  = "Always sort A-Z: No";
+static char    gm_theme_lbl[28]     = "Theme: Paint";
 
 /* History popup — forward-declared; built by gm_rebuild_history() */
 #define GM_HIST_MAX 20
@@ -282,6 +287,22 @@ static void gm_gs_set_region(menu_t *menu, void *arg);
 static void gm_hist_launch(menu_t *menu, void *arg);
 static void gm_open_history(menu_t *menu, void *arg);
 static void ss_activate(menu_t *menu);
+/* key-art screensaver (themes.inc) */
+static bool ks_on;
+static void ks_activate(menu_t *menu);
+static void ks_deactivate(void);
+static void ks_step(menu_t *menu);
+static void ks_draw(menu_t *menu);
+/* themed R menu (themes.inc) */
+static bool tm_active;
+static void tm_open(menu_t *menu);
+static void tm_process(menu_t *menu);
+static void tm_draw(menu_t *menu);
+static bool wc_process(menu_t *menu);
+static void wc_draw(menu_t *menu);
+static bool vid_available(menu_t *menu);
+static void vid_play(menu_t *menu);
+static bool vid_pending = false;   /* test hook: play from the input phase */
 static void gm_show_metadata(menu_t *menu, void *arg);
 static void gm_set_region(menu_t *menu, void *arg);
 static void gm_pa_cycle_grid(menu_t *menu, void *arg);
@@ -365,6 +386,19 @@ static component_context_menu_t gm_pa_cm = { .list = {
 }};
 
 
+/* Home-screen theme picker (v29). Order and names match themes.inc. */
+static void gm_set_theme(menu_t *menu, void *arg);
+static component_context_menu_t gm_theme_cm = { .list = {
+    { .text = "Paint",     .action = gm_set_theme, .arg = (void*)(intptr_t)0 },
+    { .text = "Pikachu",   .action = gm_set_theme, .arg = (void*)(intptr_t)1 },
+    { .text = "Japan Box", .action = gm_set_theme, .arg = (void*)(intptr_t)2 },
+    { .text = "Classic",   .action = gm_set_theme, .arg = (void*)(intptr_t)3 },
+    { .text = "iQue",      .action = gm_set_theme, .arg = (void*)(intptr_t)4 },
+    { .text = "Grape",     .action = gm_set_theme, .arg = (void*)(intptr_t)5 },
+    { .text = "Showcase",  .action = gm_set_theme, .arg = (void*)(intptr_t)6 },
+    COMPONENT_CONTEXT_MENU_LIST_END,
+}};
+
 /* ROM-specific universal More menu */
 static component_context_menu_t gm_more_cm = { .list = {
     { .text = "Launch",           .action = gm_launch },
@@ -372,6 +406,7 @@ static component_context_menu_t gm_more_cm = { .list = {
     { .text = "" },
     { .text = "Game Look",        .submenu = &gm_pa_cm },
     { .text = "Grid settings",    .submenu = &gm_gs_cm },   /* + Sort / Clear / Always-sort */
+    { .text = gm_theme_lbl,       .submenu = &gm_theme_cm },
     { .text = "" },
     { .text = "Extra",            .submenu = &gm_extra_cm },
     { .text = "" },
@@ -616,11 +651,12 @@ static const char *const SHELF_CHILL[] = {
    retail library lives elsewhere -- so this shelf matches on the PATH (on_path=1), not
    the filename, and captures the whole set with no per-title upkeep. */
 static const char *const SHELF_HOMEBREW[] = { "/00_playing/", "/Extras/" };
-/* on_path: 0 = match the filename basename against keys; 1 = match the full path. */
+/* on_path: 0 = match the filename basename against keys; 1 = match the full path; 2 = starred. */
 typedef struct { const char *name; const char *const *keys; int nkeys; int on_path; } shelf_t;
 #define SHELF_N(a) (int)(sizeof(a) / sizeof((a)[0]))
 static const shelf_t shelves[] = {
     { "All",       NULL,             0,                         0 },
+    { "Starred",   NULL,             0,                         2 },   /* C-Right stars; hidden when empty */
     { "Homebrew",  SHELF_HOMEBREW,   SHELF_N(SHELF_HOMEBREW),   1 },
     { "Party",     SHELF_PARTY,      SHELF_N(SHELF_PARTY),      0 },
     { "Racing",    SHELF_RACING,     SHELF_N(SHELF_RACING),     0 },
@@ -644,9 +680,107 @@ static bool ci_contains (const char *hay, const char *needle) {
     return false;
 }
 
+/* ---- Stars (C-Right). Kept in config.ini [menu] stars= as 8-hex FNV-1a hashes of the ROM
+   FILE NAME (codes aren't unique: hacks share their base game's). Saved in place. ---- */
+#define STAR_MAX 200
+static uint32_t star_set[STAR_MAX];
+static int star_n = -1;                 /* -1 = not parsed yet */
+static int star_fx_fav = -1;            /* animation: which game, on/off, when */
+static bool star_fx_on = false;
+static uint32_t star_fx_t0 = 0;
+static uint32_t star_hash (const char *s) {
+    uint32_t h = 2166136261u;
+    for (; s && *s; s++) { h ^= (uint8_t)*s; h *= 16777619u; }
+    return h;
+}
+static void star_load (menu_t *menu) {
+    if (star_n >= 0) return;
+    star_n = 0;
+    const char *p = menu->settings.stars;
+    while (p && *p && star_n < STAR_MAX) {
+        char *end; uint32_t v = (uint32_t)strtoul(p, &end, 16);
+        if (end == p) break;
+        star_set[star_n++] = v;
+        p = (*end == ',') ? end + 1 : end;
+    }
+}
+static uint32_t star_key (menu_t *menu, int fav_i) {
+    path_t *pp = menu->bookkeeping.favorite_items[fav_i].primary_path;
+    return pp ? star_hash(path_last_get(pp)) : 0;
+}
+static bool star_has (menu_t *menu, int fav_i) {
+    star_load(menu);
+    uint32_t k = star_key(menu, fav_i);
+    for (int i = 0; i < star_n; i++) if (star_set[i] == k) return true;
+    return false;
+}
+static void star_toggle (menu_t *menu, int fav_i) {
+    star_load(menu);
+    uint32_t k = star_key(menu, fav_i);
+    bool was = false;
+    for (int i = 0; i < star_n; i++) if (star_set[i] == k) { star_set[i] = star_set[--star_n]; was = true; break; }
+    if (!was && star_n < STAR_MAX) star_set[star_n++] = k;
+    char *s = malloc(star_n * 9 + 1);
+    if (!s) return;
+    int pos = 0; s[0] = '\0';
+    for (int i = 0; i < star_n; i++) pos += sprintf(s + pos, i ? ",%08lx" : "%08lx", (unsigned long)star_set[i]);
+    free(menu->settings.stars);
+    menu->settings.stars = s;
+    settings_save(&menu->settings);
+    star_fx_fav = fav_i; star_fx_on = !was; star_fx_t0 = get_ticks_ms();
+    sound_play_effect(was ? SFX_GRID_MOVE : SFX_SETTING);
+}
+
+/* ---- Hidden games (R menu "Hide this game"). Same hashed-filename list as the stars, saved
+   in config.ini in place. Hiding only takes a game off the home screen: nothing on the card
+   is moved or deleted, and "Show hidden" in the R menu brings them all back. ---- */
+static uint32_t hid_set[STAR_MAX];
+static int hid_n = -1;
+static void hid_load (menu_t *menu) {
+    if (hid_n >= 0) return;
+    hid_n = 0;
+    const char *p = menu->settings.hidden;
+    while (p && *p && hid_n < STAR_MAX) {
+        char *end; uint32_t v = (uint32_t)strtoul(p, &end, 16);
+        if (end == p) break;
+        hid_set[hid_n++] = v;
+        p = (*end == ',') ? end + 1 : end;
+    }
+}
+static bool hid_has (menu_t *menu, int fav_i) {
+    hid_load(menu);
+    if (hid_n == 0) return false;
+    uint32_t k = star_key(menu, fav_i);
+    for (int i = 0; i < hid_n; i++) if (hid_set[i] == k) return true;
+    return false;
+}
+static void hid_save (menu_t *menu) {
+    char *s = malloc(hid_n * 9 + 1);
+    if (!s) return;
+    int pos = 0; s[0] = '\0';
+    for (int i = 0; i < hid_n; i++) pos += sprintf(s + pos, i ? ",%08lx" : "%08lx", (unsigned long)hid_set[i]);
+    free(menu->settings.hidden);
+    menu->settings.hidden = s;
+    settings_save(&menu->settings);
+}
+static void hid_add (menu_t *menu, int fav_i) {
+    hid_load(menu);
+    if (hid_has(menu, fav_i) || hid_n >= STAR_MAX) return;
+    hid_set[hid_n++] = star_key(menu, fav_i);
+    hid_save(menu);
+}
+static void hid_clear (menu_t *menu) { hid_load(menu); hid_n = 0; hid_save(menu); }
+
+/* A short message along the bottom of the screen (hide / unhide etc.). */
+static char toast_msg[64];
+static uint32_t toast_t0 = 0;
+static void toast(const char *m) { snprintf(toast_msg, sizeof toast_msg, "%s", m); toast_t0 = get_ticks_ms() | 1; }
+
 static bool shelf_match (menu_t *menu, int fav_i) {
+    if (hid_has(menu, fav_i)) return false;
     if (active_shelf <= 0) return true;
     const shelf_t *sh = &shelves[active_shelf];
+    if (sh->on_path == 2) return star_has(menu, fav_i);
     path_t *pp = menu->bookkeeping.favorite_items[fav_i].primary_path;
     if (!pp) return false;
     const char *p = path_get(pp);
@@ -672,7 +806,14 @@ static void rebuild_fav_list(menu_t *menu) {
             /* Full-grid mode: a game with no cover art anywhere doesn't get a tile —
                text-placeholder tiles broke the wall-of-covers look. Artless games stay
                launchable from the file browser. */
-            if (!ui_components_boxart_exists(menu->bookkeeping.favorite_items[i].game_code)) continue;
+            if (!ui_components_boxart_exists(menu->bookkeeping.favorite_items[i].game_code)) {
+                /* hacks/translations keep (or change) the base game's code but carry their own
+                   art under a special's art code (H19X, HGEX, NPYJ...): look that up too */
+                path_t *pp = menu->bookkeeping.favorite_items[i].primary_path;
+                int sp_i = pp ? game_special_match(path_last_get(pp)) : -1;
+                const game_special_t *sp = (sp_i >= 0) ? game_special_get(sp_i) : NULL;
+                if (!(sp && sp->art_code && ui_components_boxart_exists(sp->art_code))) continue;
+            }
             if (!shelf_match(menu, i)) continue;
             fav_indices[fav_count++] = i;
         }
@@ -917,11 +1058,17 @@ static void load_rom_info_into(grid_entry_t *e, int fav_i, menu_t *menu) {
 
 /* Kick off the boxart load for one favorite (one decode at a time).
    Returns true if a PNG decode was started (caller should yield this frame). */
+/* v29 themes: every theme but Original (7) shows box fronts, whatever the grid setting. */
+static int gm_grid_view(menu_t *menu) {
+    return (menu->settings.theme == 7) ? menu->settings.image_view_grid : GRID_IMAGE_BOX_FRONT;
+}
+
 static bool gm_load_boxart(menu_t *menu, int fav_i) {
     boxart_cache_attempted[fav_i] = true;
     /* Per-game override (gameconfigs .ini) takes precedence over the global. */
     int gv_ovr = rom_config_get_image_view(menu->bookkeeping.favorite_items[fav_i].primary_path, 0);
-    int gv = (gv_ovr >= 0 && gv_ovr < GRID_IMAGE_COUNT) ? gv_ovr : menu->settings.image_view_grid;
+    int gv = (menu->settings.theme != 7) ? GRID_IMAGE_BOX_FRONT
+           : (gv_ovr >= 0 && gv_ovr < GRID_IMAGE_COUNT) ? gv_ovr : menu->settings.image_view_grid;
     file_image_type_t img_type = ui_components_boxart_view_to_type(gv);
     /* The presents_as region override only affects box front/back art; cart, 3D and
        logo art aren't region-specific, so use the base region for them. */
@@ -929,6 +1076,7 @@ static bool gm_load_boxart(menu_t *menu, int fav_i) {
     memcpy(eff_gc, fav_entry_cache[fav_i].game_code, 4);
     if (gv == GRID_IMAGE_BOX_FRONT || gv == GRID_IMAGE_BOX_BACK) {
         eff_gc[3] = fav_entry_cache[fav_i].destination_code;
+        if (menu->settings.theme == 2) eff_gc[3] = 'J';   /* Japan Box theme: JP covers first (falls back) */
     }
     eff_gc[4] = '\0';
     component_boxart_t *b = ui_components_boxart_init(
@@ -957,11 +1105,48 @@ static bool art_can_fit(void) {
     return false;
 }
 
+/* Distance of list position i from the selection, as the user sees it: carousel themes step
+   through the list (and wrap at the ends), the old grid steps by rows. Eviction and loading
+   MUST use the same measure, or one frees exactly what the other just loaded. */
+static int art_dist(int i, int sel_row) {
+    int d;
+    if (carousel_mode) {
+        d = i - sel_fav; if (d < 0) d = -d;
+        if (fav_count > 0 && fav_count - d < d) d = fav_count - d;
+    } else {
+        d = row_of[i] - sel_row; if (d < 0) d = -d;
+        if (total_rows > 0 && (total_rows - d) < d) d = total_rows - d;
+    }
+    return d;
+}
+
 static void maybe_background_load(menu_t *menu) {
     /* While the screensaver runs it owns the cover memory (it freed the favorites
        cache on entry to make room for its marquee). Reloading favorites covers here
        would compete for that memory and risk OOM, so don't. They reload on wake. */
     if (ss_active) return;
+
+    if (menu->settings.theme == 6) {
+        /* Showcase draws a text list over one full-screen picture: no small covers at all
+           (they'd crowd out the 300K key art on a 4 MB console). Free any left over from
+           another theme, then only fetch the ROM info the list rows need. */
+        for (int i = 0; i < fav_count; i++) {
+            int fi = fav_indices[i];
+            if (boxart_cache[fi] && !boxart_cache[fi]->loading) {
+                ui_components_boxart_free(boxart_cache[fi]); boxart_cache[fi] = NULL; boxart_cache_attempted[fi] = false;
+            }
+        }
+        for (int d = 0; d <= 6; d++) for (int sgn = -1; sgn <= 1; sgn += 2) {
+            int gi = sel_fav + d * sgn; if (gi < 0 || gi >= fav_count) continue;
+            int fi = fav_indices[gi];
+            if (!fav_entry_cache[fi].info_loaded) {
+                load_rom_info_into(&fav_entry_cache[fi], fi, menu);
+                fav_entry_cache[fi].info_loaded = true;
+                return;
+            }
+        }
+        return;
+    }
 
     /* A PNG cover may be decoding asynchronously (SD art). That must gate only ART
        loads (one decode at a time) — never the cheap ROM-info load, otherwise text
@@ -987,7 +1172,7 @@ static void maybe_background_load(menu_t *menu) {
        below) that protects against the assert regardless of the count estimate. */
     static int art_cap = 0;
     if (art_cap == 0) {
-        art_cap = (get_memory_size() >= (8 << 20)) ? 80 : 8;   /* deep preload buffer. The art_can_fit() probe -- not this cap -- prevents OOM, so the cap is generous: caches as many as actually fit (probe-bounded). 80 deepens the ahead-of-cursor buffer but stays short of the memory edge on a front-heavy grid (where filling right to the edge would churn evict/reload on every scroll). cart3d-heavy grids are probe-limited below this regardless. */
+        art_cap = (get_memory_size() >= (8 << 20)) ? 80 : 14;   /* 4 MB: the strip/grid shows up to 9 + a little look-ahead; the probe still bounds it */   /* deep preload buffer. The art_can_fit() probe -- not this cap -- prevents OOM, so the cap is generous: caches as many as actually fit (probe-bounded). 80 deepens the ahead-of-cursor buffer but stays short of the memory edge on a front-heavy grid (where filling right to the edge would churn evict/reload on every scroll). cart3d-heavy grids are probe-limited below this regardless. */
     }
     int sel_row = (sel_fav >= 0 && sel_fav < fav_count) ? row_of[sel_fav] : scroll_row;
 
@@ -1008,10 +1193,7 @@ static void maybe_background_load(menu_t *menu) {
                mid-decode — freeing the latter aborts the active PNG decode and
                can use-after-free the decoder callback's data. */
             if (fav_i == sfi || !boxart_cache[fav_i] || boxart_cache[fav_i]->loading) continue;
-            int d = row_of[i] - sel_row; if (d < 0) d = -d;
-            /* The grid wraps vertically, so the top and bottom rows are neighbours:
-               use circular distance so covers just past the wrap count as near. */
-            if (total_rows > 0 && (total_rows - d) < d) d = total_rows - d;
+            int d = art_dist(i, sel_row);
             if (d > worst_dist) { worst_dist = d; worst_i = i; }
         }
         if (worst_i < 0) break;
@@ -1049,6 +1231,13 @@ static void maybe_background_load(menu_t *menu) {
        cache is full, swap the farthest loaded cover for a nearer one so the working
        set follows the cursor. (png_busy is false here, so no loaded cover is
        mid-decode and freeing one cannot abort an active decode.) */
+#ifdef EMU_AUTOSTEP
+    {   static uint32_t lt = 0;
+        if (get_ticks_ms() - lt > 1000) { lt = get_ticks_ms();
+            int ld = 0, lg = -1; for (int i = 0; i < fav_count; i++) { component_boxart_t *b = boxart_cache[fav_indices[i]]; if (b) { ld++; if (b->loading) lg = fav_indices[i]; } }
+            debugf("[ART] sel=%d sfi=%d count=%d loaded=%d loading=%d busy=%d fit=%d att=%d code=%.4s\n", sel_fav, sfi, fav_count, ld, lg,
+                   png_busy, art_can_fit(), sfi >= 0 ? boxart_cache_attempted[sfi] : -1, sfi >= 0 ? fav_entry_cache[sfi].game_code : "-"); } }
+#endif
     if (png_busy) return;
     /* Hard OOM guard: never START a cover load unless a real contiguous block exists --
        asset_load asserts (crashes) on a failed malloc, and total-free is blind to
@@ -1065,9 +1254,7 @@ static void maybe_background_load(menu_t *menu) {
         int loaded2 = 0;
         for (int i = 0; i < fav_count; i++) {
             int fav_i = fav_indices[i];
-            int d = row_of[i] - sel_row; if (d < 0) d = -d;
-            if (total_rows > 0 && (total_rows - d) < d) d = total_rows - d;
-            if (carousel_mode) { d = i - sel_fav; if (d < 0) d = -d; }
+            int d = art_dist(i, sel_row);
             if (boxart_cache[fav_i]) {
                 loaded2++;
                 if (fav_i != sfi && d > far_d) { far_d = d; far_i = fav_i; }
@@ -1257,6 +1444,9 @@ static void refresh_favorites(menu_t *menu) {
 static void shelf_cycle(menu_t *menu, int dir) {
     int keep = (fav_count > 0) ? fav_indices[sel_fav] : -1;
     active_shelf = (active_shelf + dir + SHELF_COUNT) % SHELF_COUNT;
+    star_load(menu);
+    if (shelves[active_shelf].on_path == 2 && star_n == 0)        /* no stars yet: skip the shelf */
+        active_shelf = (active_shelf + dir + SHELF_COUNT) % SHELF_COUNT;
     refresh_favorites(menu);
     if (fav_count == 0) {           /* never strand the user on an empty shelf */
         active_shelf = 0;
@@ -1383,6 +1573,40 @@ static void game_display_name(const grid_entry_t *e, char *out, size_t out_size)
 static component_boxart_t *insp_boxart     = NULL;
 static int                 insp_boxart_fav = -1;
 
+/* The code the art pak is keyed by: a filename-matched special (a hack or homebrew that
+   ships under another game's code, e.g. Amped Up under Mario Kart 64) has its own. */
+static const char *fav_art_code(int fav_i) {
+    grid_entry_t *e = &fav_entry_cache[fav_i];
+    if (e->special >= 0) {
+        const game_special_t *sp = game_special_get(e->special);
+        if (sp && sp->art_code) return sp->art_code;
+    }
+    return e->game_code;
+}
+
+/* Showcase key art is a whole 640x240 picture (300K): it needs one big free block. */
+static bool art_can_fit_big(void) {
+    void *p = malloc(330 * 1024);
+    if (p) { free(p); return true; }
+    return false;
+}
+
+/* The selected game's logo (pak type 3), for the themes that show one. */
+static component_boxart_t *sel_logo = NULL;
+static int sel_logo_fav = -1;
+static void sel_logo_free(void) {
+    if (sel_logo) { ui_components_boxart_free(sel_logo); sel_logo = NULL; }
+    sel_logo_fav = -1;
+}
+static void sel_logo_load(int fav_i) {
+    if (sel_logo_fav == fav_i) return;
+    sel_logo_free();
+    sel_logo_fav = fav_i;
+    const char *gc = fav_art_code(fav_i);
+    if (gc[0] && art_can_fit()) sel_logo = ui_components_boxart_load_pak_type(gc, 3);
+}
+
+static bool insp_is_key = false;   /* insp_boxart holds Showcase key art (pak type 7), 640x240 */
 static void gm_free_inspect_boxart(void) {
     if (insp_boxart) { ui_components_boxart_free(insp_boxart); insp_boxart = NULL; }
     insp_boxart_fav = -1;
@@ -1393,8 +1617,27 @@ static void gm_load_inspect_boxart(menu_t *menu, int fav_i) {
     gm_free_inspect_boxart();
     insp_boxart_fav = fav_i;
     if (!art_can_fit()) return;   /* leave NULL -> placeholder; fragmentation-safe */
+    insp_is_key = false;
+    if (menu->settings.theme == 6) {   /* Showcase: full-screen key art (type 7), else the saver picture */
+        const char *gc = fav_art_code(fav_i);
+        if (gc[0] && art_can_fit_big()) {
+            insp_boxart = ui_components_boxart_load_pak_type(gc, 7);
+            if (!insp_boxart) insp_boxart = ui_components_boxart_load_pak_type(gc, 5);
+        }
+        insp_is_key = (insp_boxart != NULL);
+        insp_is_hero = false;
+        return;
+    }
+    if (menu->settings.theme == 2) {   /* Japan Box: the sharp hero cover (pak type 6) instead of a screenshot */
+        const char *gc = fav_art_code(fav_i);
+        insp_boxart = gc[0] ? ui_components_boxart_load_pak_type(gc, 6) : NULL;
+        insp_is_hero = (insp_boxart != NULL);
+        if (insp_boxart) return;
+    }
+    insp_is_hero = false;
     int iv_ovr = rom_config_get_image_view(menu->bookkeeping.favorite_items[fav_i].primary_path, 1);
-    int iv = (iv_ovr >= 0 && iv_ovr < GRID_IMAGE_COUNT) ? iv_ovr : menu->settings.image_view_inspect;
+    int iv = (menu->settings.theme != 7) ? GRID_IMAGE_SCREENSHOT     /* themes: the gameplay shot */
+           : (iv_ovr >= 0 && iv_ovr < GRID_IMAGE_COUNT) ? iv_ovr : menu->settings.image_view_inspect;
     file_image_type_t img_type = ui_components_boxart_view_to_type(iv);
     /* presents_as region only matters for box front/back; other types aren't region-specific. */
     char eff_gc[5];
@@ -1786,7 +2029,13 @@ static void draw_confirm_remove(menu_t *menu) {
     );
 }
 
+#ifdef EMU_SD
+static uint32_t emu_notice_t0 = 0;   /* emulator test build: games are placeholders, can't boot */
+#endif
 static void launch_favorite(menu_t *menu, int fav_i, bool direct) {
+#ifdef EMU_SD
+    emu_notice_t0 = get_ticks_ms() | 1; sound_play_effect(SFX_ERROR); return;
+#endif
     menu->load.load_favorite_id = fav_i;
     menu->load.load_history_id  = -1;
     /* 64DD disk favorites go to the DISK loader, which reads the disk and its linked base
@@ -1959,6 +2208,9 @@ static void gm_update_dynamic_labels(menu_t *menu) {
              grid_more_is_fav ? "Unfavorite" : "Favorite", shown, FAVORITES_COUNT);
     snprintf(gm_autosort_lbl, sizeof(gm_autosort_lbl), "Always sort A-Z: %s",
              menu->settings.always_sort_az ? "Yes" : "No");
+    static const char *tn[7] = { "Paint", "Pikachu", "Japan Box", "Classic", "iQue", "Grape", "Showcase" };
+    int t = menu->settings.theme; if (t < 0 || t > 6) t = 2;
+    snprintf(gm_theme_lbl, sizeof(gm_theme_lbl), "Theme: %s", tn[t]);
 }
 
 /* Close the More menu and clean up the target path */
@@ -2326,6 +2578,19 @@ static void gm_fav_sort(menu_t *menu, void *arg) {
     (void)menu; (void)arg;
     gm_gs_row = GM_GS_ROW_SORT;
     show_confirm_sort = true;   /* the context menu closes; confirm takes over */
+}
+
+static void gm_set_theme(menu_t *menu, void *arg) {
+    int t = (int)(intptr_t)arg;
+    if (t < 0 || t > 6) t = 2;
+    if (menu->settings.theme != t) {
+        menu->settings.theme = t;
+        settings_save(&menu->settings);          /* in-place rewrite: config.ini never grows */
+        gv_is_box = is_box_view(gm_grid_view(menu));
+        gm_invalidate_all_art();                 /* themes use box fronts, Original the grid setting */
+        insp_boxart_fav = -1;
+    }
+    sound_play_effect(SFX_SETTING);
 }
 
 static void gm_fav_clear(menu_t *menu, void *arg) {
@@ -2761,6 +3026,7 @@ static void ss_activate(menu_t *menu) {
     ss_wake_lock    = 12;                       /* ~0.2 s so the trigger buttons don't wake it */
     ss_lr_start_ms  = 0;
     ss_rng         ^= ((uint32_t)get_ticks() | 1u);   /* seed */
+    if (menu->settings.theme != 7) { ks_activate(menu); return; }   /* themes: key-art slideshow */
 
     /* Reclaim memory for the marquee, but KEEP the covers on the page you were looking at
        so returning from the screensaver is instant -- only off-screen covers are freed, and
@@ -2803,6 +3069,7 @@ static void ss_activate(menu_t *menu) {
 }
 
 static void ss_deactivate(void) {
+    if (ks_on) ks_deactivate();
     ss_free_tiles();
     if (ss_saved_sel >= 0 && ss_saved_sel < fav_count) sel_fav = ss_saved_sel;
     scroll_row = ss_saved_scroll;
@@ -2818,6 +3085,7 @@ static void ss_deactivate(void) {
    recycle any tile that has fully left the screen with fresh random art (infinite). */
 static void ss_step(menu_t *menu) {
     if (ss_wake_lock > 0) ss_wake_lock--;
+    if (ks_on) { ks_step(menu); return; }
 
     /* Fill at most ONE empty tile per frame so the initial populate (and any catch-up)
        never decodes a batch at once -- the cause of the entry "slam". */
@@ -3081,6 +3349,12 @@ static void process(menu_t *menu) {
         return;
     }
 
+    /* -------- WELCOME CARD (first boot) -------- */
+    if (carousel_mode && wc_process(menu)) return;
+
+    /* -------- THEMED MENU (R in themes 0-6) -------- */
+    if (tm_active) { tm_process(menu); return; }
+
     /* -------- GRID MORE MENU (highest priority, overlays inspect/grid) -------- */
     if (grid_more_active) {
         static bool gm_cm_was_active = false;
@@ -3322,6 +3596,12 @@ static void process(menu_t *menu) {
     /* Carousel: B is "go to file browser" (matches the greeting's instructions);
        hold-to-move only exists in the tile grid. L = Surprise Me (random game). */
     if (carousel_mode) {
+        if (menu->actions.back && menu->settings.theme != 7) {
+            /* themes: no file browser on B (it lives under R > More options). B backs out of a
+               shelf to All; on All it does nothing. */
+            if (active_shelf != 0) { shelf_cycle(menu, -active_shelf); sound_play_effect(SFX_EXIT); }
+            return;
+        }
         if (menu->actions.back) {
             menu->next_mode = MENU_MODE_BROWSER;
             sound_play_effect(SFX_CURSOR);
@@ -3372,10 +3652,19 @@ static void process(menu_t *menu) {
         }
     } else if (menu->actions.options) {
         /* R: open the universal More menu as an overlay on the grid */
-        if (fav_count > 0) {
+        if (fav_count > 0 && menu->settings.theme != 7) {
+            tm_open(menu);
+        } else if (fav_count > 0) {
             sound_play_effect(SFX_SETTING);
             gm_open(menu, false);
         }
+    } else if (carousel_mode && menu->settings.theme != 7 && menu->actions.star && fav_count > 0) {
+        /* C-Right: star / unstar (Genesis-menu pop). On the Starred shelf the list keeps the game
+           until you leave the shelf, so an accidental unstar can be undone in place. */
+        star_toggle(menu, fav_indices[sel_fav]);
+    } else if (carousel_mode && menu->settings.theme != 7 && menu->actions.go_fast &&
+               (menu->actions.go_left || menu->actions.go_right)) {
+        /* themes: C-Left/C-Right held do nothing (C-Right is the star) */
     } else if (carousel_mode && menu->actions.go_fast && (menu->actions.go_up || menu->actions.go_down)) {
         /* C-up/down: cycle mood shelves (same as L, both directions). */
         shelf_cycle(menu, menu->actions.go_down ? 1 : -1);
@@ -3442,8 +3731,10 @@ static void draw_screensaver(menu_t *menu) {
        plain black (any input still wakes via the normal path). */
     if (ss_started_ms && (uint32_t)get_ticks_ms() - ss_started_ms > SS_BLACKOUT_MS) {
         rdpq_clear(RGBA32(0, 0, 0, 0xFF));
+        sound_music_level(0.0f);                 /* the room goes quiet with the screen */
         return;
     }
+    if (ks_on) { sound_music_level(0.7f); ks_draw(menu); return; }
     int grid_h = ss_rows * SS_CELL_H;
     int y0 = (DISPLAY_HEIGHT - grid_h) / 2;            /* centre; may be slightly negative */
 
@@ -3536,7 +3827,11 @@ void view_grid_screensaver_end   (menu_t *menu) { if (ss_active) ss_deactivate()
 #define CAR_TEXT_W       (VISIBLE_AREA_X1 - CAR_TEXT_X)
 
 
-static void draw_carousel(menu_t *menu) {
+/* Per-frame bookkeeping shared by every home-screen theme: smooth scroll, ROM info
+   and metadata for the selection, the settle-debounced screenshot load, save check. */
+#define CAR_SETTLE 6   /* frames the cursor must rest before the screenshot loads (~0.17 s) */
+static int car_settle_frames = 0;
+static grid_entry_t *car_prepare(menu_t *menu) {
     int sfi = fav_indices[sel_fav];
 
     /* Smooth scroll toward the selection (snap on big jumps, e.g. A-Z hops). */
@@ -3544,6 +3839,79 @@ static void draw_carousel(menu_t *menu) {
     if (dpos > 12.0f || dpos < -12.0f) car_pos = (float)sel_fav;
     else car_pos += dpos * 0.22f;
 
+    /* ---- Bottom band: screenshot + title + description of the selection ---- */
+    /* Make sure the ROM info + metadata for the selection are loaded (same pattern
+       as the inspect popup; shares its caches so opening inspect stays free). */
+    if (!fav_entry_cache[sfi].info_loaded) {
+        load_rom_info_into(&fav_entry_cache[sfi], sfi, menu);
+        fav_entry_cache[sfi].info_loaded = true;
+        inspect_fav_i_cached = -1;
+    }
+    grid_entry_t *ec = &fav_entry_cache[sfi];
+    if (sfi != inspect_fav_i_cached) {
+        inspect_fav_i_cached = sfi;
+        inspect_has_meta = gm_meta_lookup(menu, ec->game_code, ec->special, &inspect_meta);
+    }
+    /* SETTLE-DEBOUNCED screenshot load: loading a ~37KB snap on EVERY selection
+       change both stalls scrolling (SD reads block frames) and churns/fragments the
+       heap until art loading dies (the art_can_fit failure mode). While the cursor
+       is moving: no snap I/O at all — covers are already cached, so movement stays
+       instant. Only after the selection RESTS ~0.35s does its screenshot load. */
+    static int settle_sel = -1;
+    
+    if (sel_fav != settle_sel) {
+        settle_sel = sel_fav;
+        car_settle_frames = 0;
+        /* release the old snap right away -- except Showcase, whose old picture stays up
+           (dimmed) until the new one is ready, so the screen never flashes empty */
+        if (insp_boxart && menu->settings.theme != 6) gm_free_inspect_boxart();
+        sel_logo_free();
+    } else if (car_settle_frames > CAR_SETTLE && insp_boxart_fav != sfi) {
+        /* settled, but the picture was dropped (theme switch, screensaver): settle again so it
+           reloads -- otherwise Showcase stays black until the cursor moves */
+        car_settle_frames = 0;
+        sel_logo_free();
+    } else if (car_settle_frames <= CAR_SETTLE) {
+        car_settle_frames++;
+        if (car_settle_frames == CAR_SETTLE) {
+            if (menu->settings.theme == 6 || menu->settings.theme == 3) sel_logo_load(sfi);
+            gm_load_inspect_boxart(menu, sfi);   /* inspect view type = Screenshot */
+        }
+    }
+
+    /* Save badge: does this game have a saves/<stem>.* file? Checked once per
+       game (cached), only after the selection settles (no I/O while scrolling). */
+    if (car_settle_frames == CAR_SETTLE && ec->has_save < 0) {
+        bookkeeping_item_t *bk = &menu->bookkeeping.favorite_items[sfi];
+        ec->has_save = 0;
+        if (bk->primary_path) {
+            path_t *sp = path_clone(bk->primary_path);
+            path_pop(sp);                       /* game's folder */
+            path_push(sp, "saves");
+            if (directory_exists(path_get(sp))) {
+                ec->has_save = 1;               /* folder exists = something saved nearby */
+            }
+            path_free(sp);
+        }
+    }
+    return ec;
+}
+
+/* Display title for the selection: DB name, then looked-up name, header, file name. */
+static const char *car_title(menu_t *menu, grid_entry_t *ec, int sfi) {
+    if (inspect_has_meta && inspect_meta.title && inspect_meta.title[0]) return inspect_meta.title;
+    if (ec->meta_name[0]) return ec->meta_name;
+    const char *t = ec->title;
+    while (*t == ' ') t++;
+    if (*t) return t;
+    bookkeeping_item_t *bk = &menu->bookkeeping.favorite_items[sfi];
+    return bk->primary_path ? path_last_get(bk->primary_path) : "";
+}
+
+static void draw_carousel(menu_t *menu) {
+    int sfi = fav_indices[sel_fav];
+    grid_entry_t *ec = car_prepare(menu);
+    int settle_frames = car_settle_frames; (void)settle_frames;
     /* ---- Top band: the carousel ---- */
     int band_yc = (VISIBLE_AREA_Y0 + CAR_SPLIT_Y) / 2;
     rdpq_set_scissor(0, VISIBLE_AREA_Y0, DISPLAY_WIDTH, CAR_SPLIT_Y);
@@ -3567,37 +3935,6 @@ static void draw_carousel(menu_t *menu) {
     ui_components_box_draw(VISIBLE_AREA_X0, CAR_SPLIT_Y, VISIBLE_AREA_X1, CAR_SPLIT_Y + 1,
                            RGBA32(0x3A, 0x40, 0x6A, 0xFF));
 
-    /* ---- Bottom band: screenshot + title + description of the selection ---- */
-    /* Make sure the ROM info + metadata for the selection are loaded (same pattern
-       as the inspect popup; shares its caches so opening inspect stays free). */
-    if (!fav_entry_cache[sfi].info_loaded) {
-        load_rom_info_into(&fav_entry_cache[sfi], sfi, menu);
-        fav_entry_cache[sfi].info_loaded = true;
-        inspect_fav_i_cached = -1;
-    }
-    grid_entry_t *ec = &fav_entry_cache[sfi];
-    if (sfi != inspect_fav_i_cached) {
-        inspect_fav_i_cached = sfi;
-        inspect_has_meta = gm_meta_lookup(menu, ec->game_code, ec->special, &inspect_meta);
-    }
-    /* SETTLE-DEBOUNCED screenshot load: loading a ~37KB snap on EVERY selection
-       change both stalls scrolling (SD reads block frames) and churns/fragments the
-       heap until art loading dies (the art_can_fit failure mode). While the cursor
-       is moving: no snap I/O at all — covers are already cached, so movement stays
-       instant. Only after the selection RESTS ~0.35s does its screenshot load. */
-    static int settle_sel = -1;
-    static int settle_frames = 0;
-    if (sel_fav != settle_sel) {
-        settle_sel = sel_fav;
-        settle_frames = 0;
-        if (insp_boxart) gm_free_inspect_boxart();   /* release the old snap right away */
-    } else if (settle_frames <= 21) {
-        settle_frames++;
-        if (settle_frames == 21) {
-            gm_load_inspect_boxart(menu, sfi);   /* inspect view type = Screenshot */
-        }
-    }
-
     /* Screenshot (or placeholder) */
     component_boxart_t *sb = insp_boxart;
     if (sb && !sb->loading && sb->image) {
@@ -3619,21 +3956,6 @@ static void draw_carousel(menu_t *menu) {
                                CAR_SHOT_Y + CAR_SHOT_H, RGBA32(0x10, 0x12, 0x24, 0xFF));
     }
 
-    /* Save badge: does this game have a saves/<stem>.* file? Checked once per
-       game (cached), only after the selection settles (no I/O while scrolling). */
-    if (settle_frames == 21 && ec->has_save < 0) {
-        bookkeeping_item_t *bk = &menu->bookkeeping.favorite_items[sfi];
-        ec->has_save = 0;
-        if (bk->primary_path) {
-            path_t *sp = path_clone(bk->primary_path);
-            path_pop(sp);                       /* game's folder */
-            path_push(sp, "saves");
-            if (directory_exists(path_get(sp))) {
-                ec->has_save = 1;               /* folder exists = something saved nearby */
-            }
-            path_free(sp);
-        }
-    }
     /* Right column, top to bottom (PixelMplus 12: ~11px ascent, 3px descent,
        ~14px per line; a box shows a line only if it fits completely):
          title  y 117..133  one line, SAVE tag right-aligned on the same line
@@ -3700,6 +4022,9 @@ static void draw_carousel(menu_t *menu) {
                              .align = ALIGN_LEFT },
         FNT_DEFAULT, CAR_TEXT_X, LAYOUT_ACTIONS_SEPARATOR_Y - 4, status);
 }
+
+#include "theme_paint.inc"
+#include "themes.inc"
 
 static void draw(menu_t *menu, surface_t *d) {
     rdpq_attach(d, NULL);
@@ -3780,7 +4105,7 @@ static void draw(menu_t *menu, surface_t *d) {
                                      "%s^00", rainbow);
         }
     } else if (carousel_mode && !move_mode) {
-        draw_carousel(menu);
+        draw_home_theme(menu);
     } else {
         int lastr   = visible_last_row();
         int tile_x0 = GRID_X0;
@@ -3818,7 +4143,23 @@ static void draw(menu_t *menu, surface_t *d) {
         rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
     }
 
-    if (show_history) {
+#ifdef EMU_SD
+    if (emu_notice_t0 && get_ticks_ms() - emu_notice_t0 < 2200) {
+        ui_components_box_draw(130, 98, 510, 136, RGBA32(0x10, 0x10, 0x14, 0xFF));
+        rdpq_text_print(&(rdpq_textparms_t){ .width = 380, .align = ALIGN_CENTER, .style_id = STL_WHITE },
+                        FNT_SMALL, 130, 113, "Games don't start in the\nemulator. On the N64 they do.");
+    }
+#endif
+    if (toast_t0 && get_ticks_ms() - toast_t0 < 2600) {
+        int w = p_text_w(FNT_SMALL, toast_msg) + 40; if (w > 560) w = 560;
+        int x0 = (DISPLAY_WIDTH - w) / 2;
+        t_rshade(x0 + 3, 196, x0 + w + 3, 218, 8, RGBA32(0, 0, 0, 0x80));
+        t_rshade(x0, 193, x0 + w, 215, 8, RGBA32(0x18, 0x18, 0x20, 0xF0));
+        t_text(FNT_SMALL, x0, 208, w, ALIGN_CENTER, RGBA32(0xFF, 0xFF, 0xFF, 0xFF), RGBA32(0, 0, 0, 0), toast_msg);
+    }
+    if (tm_active) {
+        tm_draw(menu);
+    } else if (show_history) {
         draw_history_panel(menu);
     } else if (show_metadata) {
         draw_metadata_panel(menu);
@@ -3882,7 +4223,9 @@ static void draw(menu_t *menu, surface_t *d) {
         /* Short labels: the wide 240p font overprints neighbouring slots with the
            full-length 480-era strings. */
         bool az = menu->settings.always_sort_az;
-        if (carousel_mode) {
+        if (carousel_mode && menu->settings.theme != 7) {
+            /* Themes draw their own button hints (7 = Original keeps the action bar). */
+        } else if (carousel_mode) {
             /* A Info retired (A launches now); version lives in the status line. */
             ui_components_actions_bar_buttons_draw(
                 "A Play", "B Files", "L Shelf", "Z Rand", "R Menu");
@@ -3942,7 +4285,13 @@ static void draw(menu_t *menu, surface_t *d) {
         gs_popup_draw();
     }
 
+    /* first-boot welcome card: last, over everything */
+    if (carousel_mode && !splash_active) wc_draw(menu);
+
     rdpq_detach_show();
+    /* a requested video starts here, once this frame is handed back (the main loop holds a
+       screen buffer for the whole input+draw pass, and the player needs both). */
+    if (vid_pending) { vid_pending = false; vid_play(menu); }
 }
 
 /* Public: draw grid tiles + background without overlays, for other views to use
@@ -4158,7 +4507,7 @@ void view_games_grid_init(menu_t *menu) {
     }
     grid_sq              = menu->settings.grid_square_tiles;
     grid_large           = menu->settings.grid_large_tiles;
-    gv_is_box            = is_box_view(menu->settings.image_view_grid);
+    gv_is_box            = is_box_view(gm_grid_view(menu));
     inspect_fav_i_cached = -1;
     if (inspect_logo) { sprite_free(inspect_logo); inspect_logo = NULL; }
     inspect_logo_fav     = -1;
@@ -4183,6 +4532,7 @@ void view_games_grid_init(menu_t *menu) {
         }
     }
     sig ^= (uint32_t)menu->settings.image_view_grid;  sig *= 16777619u;
+    sig ^= (uint32_t)menu->settings.theme;            sig *= 16777619u;
     sig ^= (uint32_t)menu->settings.grid_square_tiles; sig *= 16777619u;
 
     if (sig != last_grid_sig) {

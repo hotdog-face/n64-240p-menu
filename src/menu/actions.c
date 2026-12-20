@@ -27,6 +27,7 @@ static void actions_clear (menu_t *menu) {
     menu->actions.options = false;
     menu->actions.settings = false;
     menu->actions.lz_context = false;
+    menu->actions.star = false;
     menu->actions.alt = false;
 }
 
@@ -129,6 +130,9 @@ static void actions_update_buttons (menu_t *menu) {
         }
     }
 
+    if (pressed.c_right) {
+        menu->actions.star = true;     /* alongside go_fast/go_right; the home screen picks */
+    }
     if (pressed.a) {
         menu->actions.enter = true;
     } else if (pressed.b) {

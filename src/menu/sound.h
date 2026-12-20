@@ -99,5 +99,8 @@ void sound_deinit(void);
  * This function polls the sound system, updating its state as necessary.
  */
 void sound_poll(void);
+void sound_music_play(const char *storage_prefix, const char *name);
+void sound_music_stop(void);
+void sound_music_level(float level);
 
 #endif /* SOUND_H__ */

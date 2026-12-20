@@ -6,6 +6,7 @@
 
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 #include <libdragon.h>
 #include "mp3_player.h"
 #include "sound.h"
@@ -168,11 +169,59 @@ void sound_play_effect(sound_effect_t sfx) {
     }
 }
 
+/* ---- Menu music: one looping wav64 streamed from the SD card (menu/music/<name>.wav64).
+   Channel 4 (SFX 0, MP3 player 2-3). Fades in; stops before a game or the MP3 player runs. ---- */
+#define SOUND_MUSIC_CHANNEL 4
+static wav64_t music_wav;
+static bool    music_open = false;
+static char    music_name[16] = "";
+static float   music_vol = 0.0f, music_target = 0.0f;
+
+void sound_music_play (const char *storage_prefix, const char *name) {
+    if (!sound_initialized || !name) return;
+    if (music_open && strcmp(music_name, name) == 0) { music_target = 0.34f; return; }
+    static char missing[16] = "";                 /* don't hit the SD card every frame for a file that isn't there */
+    if (strcmp(missing, name) == 0) return;
+    sound_music_stop();
+    char p[160];
+    snprintf(p, sizeof(p), "%s/menu/music/%s.wav64", storage_prefix, name);
+    if (!file_exists(p)) { debugf("[MUSIC] missing %s\n", p); snprintf(missing, sizeof missing, "%s", name); return; }
+    debugf("[MUSIC] play %s\n", p);
+    wav64_open(&music_wav, p);
+    wav64_set_loop(&music_wav, true);
+    mixer_ch_set_limits(SOUND_MUSIC_CHANNEL, 16, 48000, 0);
+    music_vol = 0.0f; music_target = 0.34f;
+    mixer_ch_set_vol(SOUND_MUSIC_CHANNEL, 0.0f, 0.0f);
+    wav64_play(&music_wav, SOUND_MUSIC_CHANNEL);
+    snprintf(music_name, sizeof music_name, "%s", name);
+    music_open = true;
+}
+
+void sound_music_stop (void) {
+    if (!music_open) return;
+    mixer_ch_stop(SOUND_MUSIC_CHANNEL);
+    wav64_close(&music_wav);
+    music_open = false; music_name[0] = 0; music_vol = 0.0f;
+}
+
+/* duck under the screensaver / a menu, or fade back up */
+void sound_music_level (float level) { if (music_open) music_target = 0.34f * level; }
+
+static void sound_music_tick (void) {
+    if (!music_open) return;
+    if (music_vol != music_target) {
+        float d = music_target - music_vol;
+        music_vol += (d > 0.012f) ? 0.012f : (d < -0.012f) ? -0.012f : d;
+        mixer_ch_set_vol(SOUND_MUSIC_CHANNEL, music_vol, music_vol);
+    }
+}
+
 /**
  * @brief Deinitialize the sound system.
  */
 void sound_deinit (void) {
     if (sound_initialized) {
+        sound_music_stop();
         sound_deinit_grid_sfx();
         if (sfx_enabled) {
             wav64_close(&sfx_cursor);
@@ -193,6 +242,7 @@ void sound_deinit (void) {
 void sound_poll (void) {
     if (sound_initialized) {
         
+        sound_music_tick();
         // Check whether one audio buffer is ready, otherwise wait for next
         // frame to perform mixing.
         mixer_try_play();

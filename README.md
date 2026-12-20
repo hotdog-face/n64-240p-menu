@@ -15,23 +15,35 @@ Case study: [mitchellv.me/work/n64-240p-menu](https://www.mitchellv.me/work/n64-
 - **240p output.** 640×240, non-interlaced, 16-bit, no filtering. Every vertical layout budget
   is halved, art is drawn at half height so the CRT's tall pixels make it look right, and the
   fonts are pre-stretched to double width so text keeps its shape.
-- **Carousel home screen.** Covers scroll along the top half; the selected game's screenshot
-  and description fill the bottom half.
-- **Mood shelves.** All, Homebrew, Party, Racing, Action, Adventure, Sports and Chill.
-- **Small ROM, art on the SD card.** Cover art and screenshots load from one indexed file
-  (`sd:/menu/boxart.pak`), so the menu itself stays under the V3 bootloader's size limit.
-- **Starts on the last game played**, with a pinned 240p test suite tile and save badges.
+- **Seven themes**, picked from the R menu and saved on the card:
+  - **Japan Box** (default): a big, sharp Japanese box cover, an info card and a cover strip.
+  - **Showcase**: full-screen key art behind the game list, with the game's logo.
+  - **Paint**: chunky toolbox icons for shelves, a framed screenshot canvas and a die-cut cover sticker.
+  - **Pikachu**, **Classic**, **iQue** and **Grape**.
+- **Shelves.** All, Starred, Homebrew, Party, Racing, Action, Adventure and Chill. Starred only
+  appears once a game has a star.
+- **Stars.** C-Right stars or un-stars a game. Stars are kept in `config.ini`, edited in place.
+- **Screensaver.** After a while idle, full Japanese box illustrations drift past.
+- **Music and video.** Three original synthesized loops (`tools/240p/make_music.py`), and an optional
+  gameplay clip per game (`sd:/menu/video/<GAMECODE>.m1v`, made with libdragon's videoconv64).
+- **Romhacks and translations** get their own titles, credits, dates and art through
+  [src/menu/game_special.c](src/menu/game_special.c), so a hack never shows the base game's cover.
+- **Small ROM, art on the SD card.** Covers, screenshots, logos and key art load from one indexed
+  file (`sd:/menu/boxart.pak`), so the menu itself stays under the V3 bootloader's size limit.
+- **Starts on the last game played**, with save badges and a pinned 240p test suite tile.
 
 ## Controls
 
 | Button | Action |
 | --- | --- |
 | A | Play |
-| B | File browser |
+| B | Back out of a shelf to All |
+| C-Right | Star / un-star |
 | L | Next shelf |
-| Z | Random game |
-| C-up / C-down | Cycle shelves |
-| R | Menu |
+| Z | Surprise me (random game) |
+| R | Menu: play, star, theme, shelf, music, video, more options |
+
+The Original v28 carousel is still in the code, but it can no longer be picked from the menu.
 
 ## Quick start
 
@@ -90,7 +102,8 @@ crashing the menu.
 
 **No ROMs, box art or screenshots are included.** The scripts in [tools/240p](tools/240p)
 build the SD-side art pak, bake screenshots, make the custom romhack covers and generate the
-curated shelf from your own card.
+curated shelf from your own card. `bps_apply.py` applies a BPS romhack patch and checks all
+three of its CRCs, and `make_music.py` synthesizes the menu music.
 
 ## Credits and licence
 

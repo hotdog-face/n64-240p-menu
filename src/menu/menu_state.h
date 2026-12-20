@@ -119,6 +119,7 @@ typedef struct {
         bool options;
         bool settings;
         bool lz_context;
+        bool star;           /* C-Right, one shot per press: star / unstar (themes) */
         bool alt;         /**< L trigger (Z keeps lz_context): carousel Surprise Me */
     } actions;
 

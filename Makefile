@@ -33,6 +33,7 @@ SRCS = \
 	flashcart/ed64/ed64_vseries.c \
 	flashcart/ed64/ed64_xseries.c \
 	flashcart/flashcart.c \
+	flashcart/emu_sd.c \
 	flashcart/sc64/sc64_ll.c \
 	flashcart/sc64/sc64.c \
 	libs/libspng/spng/spng.c \
@@ -97,13 +98,16 @@ SRCS = \
 
 FONTS = \
 	Firple-Bold.ttf \
-	PixelMplus12-Bold.ttf
+	PixelMplus12-Bold.ttf \
+	PixelMplus12-Big.ttf \
+	PixelMplus12-Small.ttf
 
 IMAGES = \
 	splash.png \
 	placeholder-cart.png \
 	placeholder-disc.png \
 	credits_logo.png
+IMAGES += $(notdir $(wildcard $(ASSETS_DIR)/images/paint_*.png))
 
 SOUNDS = \
 	cursorsound.wav \
@@ -149,6 +153,9 @@ $(MINIZ_OBJS): N64_CFLAGS+=-Wno-unused-function -fcompare-debug-second
 $(SPNG_OBJS): N64_CFLAGS+=-DSPNG_USE_MINIZ -fcompare-debug-second
 $(FILESYSTEM_DIR)/Firple-Bold.font64: MKFONT_FLAGS+=--compress 1 --outline 1 --size 9 --charset $(ASSETS_DIR)/fonts/charset.txt --ellipsis 2026,1
 $(FILESYSTEM_DIR)/PixelMplus12-Bold.font64: MKFONT_FLAGS+=--compress 1 --monochrome --outline 1 --size 12 --charset $(ASSETS_DIR)/fonts/charset.txt --ellipsis 2026,1
+$(FILESYSTEM_DIR)/PixelMplus12-Big.font64: MKFONT_FLAGS+=--compress 1 --monochrome --size 24 --range 20-7E --ellipsis 2E,3
+$(FILESYSTEM_DIR)/PixelMplus12-Small.font64: MKFONT_FLAGS+=--compress 1 --monochrome --size 12 --charset $(ASSETS_DIR)/fonts/theme_charset.txt --ellipsis 2026,1
+$(FILESYSTEM_DIR)/paint_%.sprite: MKSPRITE_FLAGS+=--format RGBA16 --compress 1
 $(FILESYSTEM_DIR)/placeholder-cart.sprite: MKSPRITE_FLAGS+=--format RGBA32
 $(FILESYSTEM_DIR)/placeholder-disc.sprite: MKSPRITE_FLAGS+=--format RGBA32
 $(FILESYSTEM_DIR)/credits_logo.sprite: MKSPRITE_FLAGS+=--format RGBA32

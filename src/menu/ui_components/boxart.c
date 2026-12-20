@@ -672,12 +672,46 @@ component_boxart_t *ui_components_boxart_init(const char *storage_prefix, const 
 
         /* 2. Built-in ROM DFS sprite (special-edition redirect applied). */
         if (try_dfs_sprite(b, dfs_code, t)) return b;
+        /* 2b. A special edition with no gameplay shot of its own shows the base game's
+           (Amped Up plays like Mario Kart 64): better than an empty screen. */
+        if (t == IMAGE_SCREENSHOT && dfs_code != game_code && try_dfs_sprite(b, game_code, t)) return b;
 
         /* 3. SD-card metadata-folder PNG. */
         if (try_metadata_png(b, storage_prefix, game_code, rom_title, t)) return b;
     }
 
     free(b);
+    return NULL;
+}
+
+/* Screensaver picture (pak type 5): a full-screen 640x240 composition baked on the Mac
+   (tools/make_saver_art.py). Loaded synchronously; the caller checks memory first. Tries the
+   game's own region byte, then the common ones, like the covers. */
+component_boxart_t *ui_components_boxart_load_pak_type (const char *game_code, int tid);
+component_boxart_t *ui_components_boxart_load_saver (const char *game_code) {
+    return ui_components_boxart_load_pak_type(game_code, 5);
+}
+/* Any pak type by id, synchronously (5 = screensaver picture, 6 = Japan Box hero cover). */
+component_boxart_t *ui_components_boxart_load_pak_type (const char *game_code, int tid) {
+    pak_open();
+    if (pak_n <= 0 || !pak_file || !game_code || !game_code[0]) return NULL;
+    static const char regions[] = { 'E', 'J', 'P', 'U', 'A', 'X', 'F', 'D', 'I', 'S' };
+    char order[1 + sizeof(regions)]; int no = 0;
+    order[no++] = game_code[3];
+    for (size_t i = 0; i < sizeof(regions); i++) if (regions[i] != game_code[3]) order[no++] = regions[i];
+    for (int i = 0; i < no; i++) {
+        const pak_rec_t *r = pak_find(art_code_key(game_code[0], game_code[1], game_code[2], order[i]), tid);
+        if (!r) continue;
+        if (fseek(pak_file, (long)r->offset, SEEK_SET) != 0) return NULL;
+        int sz = (int)r->size;
+        void *abuf = asset_loadf(pak_file, &sz);
+        if (!abuf) return NULL;
+        component_boxart_t *bx = calloc(1, sizeof(component_boxart_t));
+        if (!bx) { free(abuf); return NULL; }
+        if (sprite_into_boxart(bx, abuf, sz)) return bx;
+        free(bx);
+        return NULL;
+    }
     return NULL;
 }
 

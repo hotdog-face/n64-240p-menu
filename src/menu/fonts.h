@@ -19,6 +19,8 @@
  */
 typedef enum {
     FNT_DEFAULT = 1, /**< Default font type */
+    FNT_BIG = 2,     /**< Big title font (PixelMplus at 24, ASCII) */
+    FNT_SMALL = 3,   /**< Theme text: PixelMplus at 12 without the outline (ASCII + Latin-1) */
 } menu_font_type_t;
 
 /**
@@ -41,6 +43,10 @@ typedef enum {
    rdpq_font auto-grows its style table to 16, so 7..13 are safe to use. */
 #define STL_RAINBOW_BASE   7
 #define STL_RAINBOW_COUNT  7
+
+/* Theme ink: dark text for light themes (slot 14; slots up to 15 exist). */
+#define STL_INK   14
+#define STL_WHITE 15
 
 /**
  * @brief Initialize fonts.
@@ -66,5 +72,7 @@ void fonts_reload(bool use_legacy_font);
  *        greeting signoff). @p style_id should be in the STL_RAINBOW_BASE range.
  */
 void fonts_set_style_color(uint8_t style_id, color_t color);
+
+void fonts_load_big (void);
 
 #endif /* FONTS_H__ */

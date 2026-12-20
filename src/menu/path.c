@@ -20,13 +20,19 @@
  * @param min_length Minimum length to accommodate.
  */
 static void path_resize (path_t *path, size_t min_length) {
-    path->capacity = min_length > PATH_CAPACITY_INITIAL ? min_length : PATH_CAPACITY_INITIAL;
+    /* v29: an EMPTY new path starts small (31). The favorites list keeps 2 empty paths per
+       unused slot (1024 slots); at 255 each that was ~600 KB of a 4 MB console's RAM and the
+       list failed to load without the Expansion Pak. Real paths still start at 255. */
+    size_t floor_cap = (path->buffer == NULL && min_length == 0) ? 31 : PATH_CAPACITY_INITIAL;
+    size_t root_off = path->buffer ? (size_t)(path->root - path->buffer) : 0;
+    path->capacity = min_length > floor_cap ? min_length : floor_cap;
     size_t alignment = path->capacity % PATH_CAPACITY_ALIGNMENT;
     if (alignment != (PATH_CAPACITY_ALIGNMENT - 1)) {
         path->capacity += PATH_CAPACITY_ALIGNMENT - alignment;
     }
     path->buffer = realloc(path->buffer, (path->capacity + 1) * sizeof(char));
     assert(path->buffer != NULL);
+    path->root = path->buffer + root_off;   /* realloc may move the buffer: keep root valid */
 }
 
 /**

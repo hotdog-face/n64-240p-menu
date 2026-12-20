@@ -355,6 +355,8 @@ file_image_type_t ui_components_boxart_view_to_type(int view);
  * @brief True if any cover art exists for the given 4-char game code (any region).
  */
 bool ui_components_boxart_exists(const char *game_code);
+component_boxart_t *ui_components_boxart_load_saver(const char *game_code);
+component_boxart_t *ui_components_boxart_load_pak_type(const char *game_code, int tid);
 
 /**
  * @brief Number of art directories found on the SD card (diagnostic; -1 never scanned).

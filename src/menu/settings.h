@@ -117,6 +117,17 @@ typedef struct {
     /** @brief Idle screensaver mode on the games grid (Off / Drift / Spotlight). */
     screensaver_mode_t screensaver_mode;
 
+    /** Home screen theme (themes.inc THEME_*). 2 = Japan Box, the default. */
+    int theme;
+    /** Menu music (menu/music/NAME.wav64 on the SD card). */
+    bool music;
+    /** The first-run welcome card has been seen. */
+    bool welcomed;
+
+    /** Starred games: comma-separated 8-hex FNV-1a hashes of the ROM file names (C-Right). */
+    char *stars;
+    char *hidden;   /* comma list of hex hashes of ROM file names hidden from the home screen */
+
     /** @brief Idle screensaver pulls only from favorited games (not the whole library). */
     bool screensaver_favorites_only;
 

@@ -1,8 +1,19 @@
 # Status and handoff
 
-Where the project stands, what's open, and how to pick it up. Last updated 2026-11-12.
+Where the project stands, what's open, and how to pick it up. Last updated 2026-12-20.
 
-## Current build: v28
+## Current build: v33 (themes)
+
+v29 to v32 were card-only builds while the themes were made. v33 is the first public build since
+v28: seven themes (Japan Box default, Showcase, Paint, Pikachu, Classic, iQue, Grape), shelves,
+stars, screensaver, music and video, and romhack/translation entries with their own art.
+1,998,848 bytes (`size_pad.txt` = 23,616 spaces). On the card Dec 20, not yet booted on hardware.
+
+To check on hardware: the Expansion Pak shows in R → More → N64 information; Peach's Fury boots
+(black screen in ares); GoldenEye X keeps its save (16K EEPROM is a guess).
+
+## Older builds
+
 
 | Build | Size (bytes) | State |
 | --- | --- | --- |
@@ -22,7 +33,8 @@ spaces at `filesystem/size_pad.txt` (v28 used 40,960 bytes), then `rm build/*.df
    v28's black box logs raw button presses; press each button once in order
    (A, B, Z, L, R, Start, C-up, C-down, C-left, C-right, D-pad up/down/left/right) and read
    the `btn` lines.
-2. **Mario Kart 64: Amped Up v2.92 doesn't start.** The menu loads it and hands off (it's in
+2. **Mario Kart 64: Amped Up v2.92 doesn't start.** (v33: replaced by v3.30, which needs the
+   Expansion Pak and a 16K EEPROM; the homebrew header now sets both.) The menu loads it and hands off (it's in
    `history.ini`), and it has a save from earlier play. v28 logs a `launch:` line with CIC,
    save type and Expansion Pak flags. Suspects: save type from the MK64 game code (`NKTE`),
    Expansion Pak requirement.

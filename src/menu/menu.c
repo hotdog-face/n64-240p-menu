@@ -95,12 +95,15 @@ static long diag_pos = 0;
 static long diag_cap = 0;
 
 void menu_diag_log (const char *fmt, ...) {
-    if (!diag_ok || diag_pos >= diag_cap) return;
     char line[160];
     va_list va;
     va_start(va, fmt);
     int n = vsnprintf(line, sizeof(line), fmt, va);
     va_end(va);
+#ifdef EMU_SD
+    debugf("%s", line);   /* emulator: the black box goes to the ISViewer log */
+#endif
+    if (!diag_ok || diag_pos >= diag_cap) return;
     if (n <= 0) return;
     if (n > (int)sizeof(line) - 1) n = (int)sizeof(line) - 1;
     if (diag_pos + n > diag_cap) n = (int)(diag_cap - diag_pos);
@@ -163,6 +166,12 @@ static void diag_run_probes (const char *prefix) {
  *
  * @param boot_params Pointer to the boot parameters structure.
  */
+#ifdef EMU_AUTOSTEP
+int emu_heap_used[8];
+#define HEAPMARK(i) do { heap_stats_t _h; sys_get_heap_stats(&_h); emu_heap_used[i] = _h.used / 1024; } while (0)
+#else
+#define HEAPMARK(i) do {} while (0)
+#endif
 static void menu_init (boot_params_t *boot_params) {
     menu = calloc(1, sizeof(menu_t));
     assert(menu != NULL);
@@ -186,6 +195,7 @@ static void menu_init (boot_params_t *boot_params) {
         menu->next_mode = MENU_MODE_FAULT;
     }
     bt_flash = get_ticks_ms();
+    HEAPMARK(0);
     if (menu->flashcart_err == FLASHCART_OK) {
         diag_run_probes(menu->storage_prefix);
     }
@@ -221,6 +231,7 @@ static void menu_init (boot_params_t *boot_params) {
     settings_load(&menu->settings);
     path_pop(path);
     bt_pre = get_ticks_ms();
+    HEAPMARK(1);
 
     /* Favorites + history are split into separate files under /menu/n64ever.
        The pre-split combined file (/menu/history.ini) is used to migrate. */
@@ -272,11 +283,13 @@ static void menu_init (boot_params_t *boot_params) {
     
     display_set_fps_limit(FPS_LIMIT);
     bt_disp = get_ticks_ms();
+    HEAPMARK(2);
 
     path_push(path, MENU_CUSTOM_FONT_FILE);
     fonts_init(path_get(path), menu->settings.use_legacy_font);
     path_pop(path);
     bt_font = get_ticks_ms();
+    HEAPMARK(3);
 
     path_push(path, MENU_CACHE_DIRECTORY);
     directory_create(path_get(path));
@@ -296,6 +309,7 @@ static void menu_init (boot_params_t *boot_params) {
     }
     rdpq_detach_show();
     bt_splash = get_ticks_ms();
+    HEAPMARK(4);
 
     /* Migrate reset: wipe favorites + history once so migrating users land on the empty-grid
        greeting (which carries the how-to info), and a stale carried-over list can't drag out
@@ -328,6 +342,7 @@ static void menu_init (boot_params_t *boot_params) {
     free(favorites_bk_path);
     free(history_bk_path);
     bt_book = get_ticks_ms();
+    HEAPMARK(5);
 
     debugf("[BOOT] menu_init phases (ms): flashcart=%llu coreinit=%llu display=%llu "
            "fonts=%llu bg+splash=%llu bookkeeping=%llu | total=%llu\n",

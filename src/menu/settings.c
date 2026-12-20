@@ -45,6 +45,10 @@ static settings_t init = {
     .use_legacy_font = false,
     .show_file_size    = false,
     .screensaver_mode  = SCREENSAVER_ON,
+    .theme = 2,
+    .music = true,
+    .stars = "",
+    .hidden = "",
     .screensaver_favorites_only = false,
     .screensaver_timeout_sec    = 180,
     .image_view_grid   = GRID_IMAGE_BOX_FRONT,
@@ -113,6 +117,14 @@ void settings_load (settings_t *settings) {
     settings->use_legacy_font = ini_get_bool(ini, "menu", "use_legacy_font", init.use_legacy_font);
     settings->show_file_size    = ini_get_bool(ini, "menu", "show_file_size", init.show_file_size);
     settings->screensaver_mode  = (screensaver_mode_t)ini_get_int(ini, "menu", "screensaver_mode", (int)init.screensaver_mode);
+    settings->theme = ini_get_int(ini, "menu", "theme", init.theme);
+    if (settings->theme < 0 || settings->theme > 6) settings->theme = init.theme;   /* the old "Original" (7) is gone */
+    settings->music = ini_get_bool(ini, "menu", "music", init.music);
+    settings->welcomed = ini_get_bool(ini, "menu", "welcomed", init.welcomed);
+    free(settings->stars);
+    settings->stars = strdup(ini_get_string(ini, "menu", "stars", init.stars));
+    free(settings->hidden);
+    settings->hidden = strdup(ini_get_string(ini, "menu", "hidden", init.hidden));
     settings->screensaver_favorites_only = ini_get_bool(ini, "menu", "screensaver_favorites_only", init.screensaver_favorites_only);
     settings->screensaver_timeout_sec    = ini_get_int(ini, "menu", "screensaver_timeout_sec", init.screensaver_timeout_sec);
     settings->image_view_grid   = (grid_image_view_t)ini_get_int(ini, "menu", "image_view_grid",    (int)init.image_view_grid);
@@ -172,6 +184,11 @@ void settings_save (settings_t *settings) {
     ini_set_bool(ini, "menu", "use_legacy_font", settings->use_legacy_font);
     ini_set_bool(ini, "menu", "show_file_size",      settings->show_file_size);
     ini_set_int(ini,  "menu", "screensaver_mode",    (int)settings->screensaver_mode);
+    ini_set_int(ini,  "menu", "theme",               settings->theme);
+    ini_set_bool(ini, "menu", "music",               settings->music);
+    ini_set_bool(ini, "menu", "welcomed",            settings->welcomed);
+    ini_set_string(ini, "menu", "stars",             settings->stars ? settings->stars : "");
+    ini_set_string(ini, "menu", "hidden",            settings->hidden ? settings->hidden : "");
     ini_set_bool(ini, "menu", "screensaver_favorites_only", settings->screensaver_favorites_only);
     ini_set_int(ini,  "menu", "screensaver_timeout_sec",    settings->screensaver_timeout_sec);
     ini_set_int(ini,  "menu", "image_view_grid",     (int)settings->image_view_grid);

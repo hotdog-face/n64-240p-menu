@@ -31,3 +31,8 @@
 # --- N64ever: exclude build output + host tools (the box-art library IS tracked) ---
 /filesystem/
 /.hosttools/
+
+# Emulator test builds (tools/build_emu.sh)
+/build-emu/
+/fs-emu/
+/output-emu/

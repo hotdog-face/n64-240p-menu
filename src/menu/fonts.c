@@ -34,6 +34,8 @@ static rdpq_font_t *build_font (bool use_legacy) {
         rdpq_font_style(font, STL_RAINBOW_BASE + i, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF) }));
     }
 
+    rdpq_font_style(font, STL_INK,   &((rdpq_fontstyle_t) { .color = RGBA32(0x18, 0x14, 0x1C, 0xFF), .outline_color = RGBA32(0x18, 0x14, 0x1C, 0x00) }));
+    rdpq_font_style(font, STL_WHITE, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF), .outline_color = RGBA32(0x18, 0x14, 0x1C, 0xFF) }));
     return font;
 }
 
@@ -52,6 +54,7 @@ void fonts_init (char *custom_font_path, bool use_legacy_font) {
     }
     current_font = build_font(use_legacy_font);
     rdpq_text_register_font(FNT_DEFAULT, current_font);
+
 }
 
 
@@ -70,4 +73,24 @@ void fonts_reload (bool use_legacy_font) {
     }
     current_font = build_font(use_legacy_font);
     rdpq_text_register_font(FNT_DEFAULT, current_font);
+}
+
+/* Big title font for the themes: loaded on first use, not at boot (boot RAM is tight
+   on a 4 MB console without the Expansion Pak). */
+void fonts_load_big (void) {
+    static bool loaded = false;
+    if (loaded) return;
+    rdpq_font_t *big = rdpq_font_load("rom:/PixelMplus12-Big.font64");
+    rdpq_font_style(big, STL_DEFAULT, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF) }));
+    rdpq_font_style(big, STL_INK,   &((rdpq_fontstyle_t) { .color = RGBA32(0x18, 0x14, 0x1C, 0xFF), .outline_color = RGBA32(0x18, 0x14, 0x1C, 0x00) }));
+    rdpq_font_style(big, STL_WHITE, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF), .outline_color = RGBA32(0x18, 0x14, 0x1C, 0xFF) }));
+    rdpq_text_register_font(FNT_BIG, big);
+    /* Theme body text: the same face with no outline. The boot font's 1 px outline,
+       drawn in ink, fills the counters of 12 px letters and turns them to mud. */
+    rdpq_font_t *sm = rdpq_font_load("rom:/PixelMplus12-Small.font64");
+    rdpq_font_style(sm, STL_DEFAULT, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF) }));
+    rdpq_font_style(sm, STL_INK,   &((rdpq_fontstyle_t) { .color = RGBA32(0x18, 0x14, 0x1C, 0xFF) }));
+    rdpq_font_style(sm, STL_WHITE, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF) }));
+    rdpq_text_register_font(FNT_SMALL, sm);
+    loaded = true;
 }
