@@ -1,0 +1,1145 @@
+[
+ {
+  "file": "Ms. Pac-Man - Maze Madness (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "D-pad: Move Ms. Pac-Man",
+   "A: Confirm; fire in bonus rounds",
+   "B: Cancel; zoom camera in",
+   "C-Down: Zoom camera out",
+   "Z: View stats",
+   "R: View stats",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Ms. Pac-Man keeps moving once you point her, so tap the next turn a little before you reach the corner.",
+   "Save Power Pellets until ghosts crowd you; eating several in one go is worth far more than one at a time.",
+   "Push left or right on a switch to throw it, then look around the maze to see what has opened up."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/mspacmanmazemadness/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Mystical Ninja Starring Goemon (USA)",
+  "players": 1,
+  "genre": "Adventure",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move and swim",
+   "A: Jump",
+   "B: Attack",
+   "Z: Lie down and crawl; grab ledges",
+   "C-Left: Change weapon",
+   "C-Down: Change character",
+   "C-Up: Use magic",
+   "C-Right: Show or hide map",
+   "R + C buttons: Rotate and zoom camera"
+  ],
+  "tips": [
+   "Talk to people in every town; they give the hints that show you where to go next.",
+   "Swap characters with C-Down. Each friend has skills that open paths the others cannot.",
+   "Hold on to your money for healing food and armor before you head into a long castle."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/mysticalninjastarringgoemon/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Namco Museum 64 (USA)",
+  "players": 2,
+  "genre": "Action",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move",
+   "D-pad: Move",
+   "A: Fire or accelerate; 1-player start",
+   "B: Brake; 2-player start",
+   "Z: Fire (Galaga, Dig Dug)",
+   "R: Shift gear in Pole Position",
+   "C-Right: Insert credit",
+   "Start: Pause or options"
+  ],
+  "tips": [
+   "In Galaga, let an enemy capture your ship, then shoot the captor to win it back and fire twice as much.",
+   "In Dig Dug, dropping one rock on several enemies scores much more than pumping them one by one.",
+   "Each Pac-Man ghost chases differently. Learn their habits and you can lead them away from dots."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/namcomuseum64/misc/controls/"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "New Tetris, The (USA)",
+  "players": 4,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "D-pad: Move piece",
+   "D-pad Up: Instant drop",
+   "D-pad Down: Drop faster",
+   "A: Rotate clockwise",
+   "B: Rotate counterclockwise",
+   "L: Hold piece",
+   "C-Left / C-Right: Pick garbage target",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Build 4x4 squares out of whole pieces. Lines cleared through them earn many bonus lines.",
+   "Press L to stash an awkward piece and bring it back when you have a good spot for it.",
+   "Keep the stack low and even while you learn. Start building squares once you feel in control."
+  ],
+  "sources": [
+   "https://archive.org/download/Nintendo64Manuals_201812/New%20Tetris%2C%20The%20%28USA%29_text.pdf",
+   "https://almarsguides.com/retro/walkthroughs/n64/games/thenewtetris/misc/controls/"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "NFL Blitz 2000 (USA) (Rev 1)",
+  "players": 4,
+  "genre": "Sports",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move player",
+   "A: Hike, pass or change player",
+   "B: Jump, hurdle or dive tackle",
+   "Z: Turbo; tap twice to spin",
+   "Z + A: Stiff arm or push",
+   "C-Down: Call an audible",
+   "C buttons: Blitz passing",
+   "Start: Pause"
+  ],
+  "tips": [
+   "You need 30 yards for a first down, so throwing deep is often better than grinding short runs.",
+   "Turbo runs out. Save it for breaking away from a tackler or rushing the quarterback.",
+   "Late hits are legal here. On defense, keep the pressure on the passer and go for the ball."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/nflblitz2000/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Ogre Battle 64 - Person of Lordly Caliber (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Strategy",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move cursor",
+   "A: Confirm",
+   "B: Cancel or close windows",
+   "R: Open command menu",
+   "L: Search units on the map",
+   "C-Up / C-Down: Change map view",
+   "C-Right: Mini map",
+   "Start: Stop or resume time"
+  ],
+  "tips": [
+   "Send out only a few units at first. Every unit on the field costs upkeep as the days pass.",
+   "Put tough fighters in the front row and archers or mages in the back so each attacks more often.",
+   "Visit towns and keep an eye on alignment; who liberates a town changes how people see you."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/ogrebattle64personoflordlycaliber/misc/controls/",
+   "https://archive.org/download/Nintendo64Manuals_201812/Ogre%20Battle%2064%20-%20Person%20of%20Lordly%20Caliber%20%28USA%29%20%28Rev%20A%29_text.pdf"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Paper Mario (USA)",
+  "players": 1,
+  "genre": "RPG",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump, talk, confirm",
+   "B: Swing hammer",
+   "C-Down: Use partner's ability",
+   "C-Right: Change partner",
+   "C-Up: Party and item menu",
+   "Z: Spin dash",
+   "Start: Pause menu"
+  ],
+  "tips": [
+   "Press A just before a hit lands to block it. Timed attacks also do extra damage.",
+   "Hit enemies with a jump or hammer before the fight starts to get a free first strike.",
+   "Tap trees and bushes with your hammer. Coins, items and badges hide in all sorts of places."
+  ],
+  "sources": [
+   "https://www.nintendo.com/eu/media/downloads/games_8/emanuals/nintendo_8/Manual_Nintendo64_PaperMario_EN.pdf",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Peach's Fury 1.1",
+  "players": 1,
+  "genre": "Platform",
+  "time": "medium",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move Mario",
+   "A: Jump",
+   "B: Punch, grab and throw",
+   "Z: Crouch; ground pound in the air",
+   "Z + A: Backflip or long jump",
+   "C buttons: Move camera",
+   "R: Change camera mode",
+   "Start: Pause"
+  ],
+  "tips": [
+   "The map is small and open, so go after whichever star challenge catches your eye first.",
+   "Run, press Z, then A right away to long jump across wide gaps much faster than walking around.",
+   "Use the C buttons to swing the camera before a tricky jump so you can judge the distance."
+  ],
+  "sources": [
+   "https://cdromance.org/n64-roms/peachs-fury-hack/"
+  ],
+  "unsure": [
+   "rumble",
+   "controls",
+   "time"
+  ]
+ },
+ {
+  "file": "Perfect Dark (USA) (Rev 1)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "required",
+  "cpak": true,
+  "controls": [
+   "Stick: Move and turn",
+   "C buttons: Look and sidestep",
+   "Z: Fire",
+   "R: Aim",
+   "A: Next weapon",
+   "B: Use, open, reload",
+   "Start: Pause menu"
+  ],
+  "tips": [
+   "Start on Agent difficulty. Harder settings add new objectives as well as tougher enemies.",
+   "Visit the Carrington Institute firing range to learn each weapon and its secondary function.",
+   "Most guns have a second mode. Hold B and press Z to switch and see what it does."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Perfect_Dark",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Pilotwings 64 (USA)",
+  "players": 1,
+  "genre": "Sim",
+  "time": "medium",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer and tilt",
+   "A: Thrust, throttle or fire cannon",
+   "B: Weak jet, brake or parachute",
+   "Z: Photo, hover or missile",
+   "R: Change viewpoint",
+   "C buttons: Look around",
+   "Start: Flight menu"
+  ],
+  "tips": [
+   "Gentle stick movements work best. Jerking the controls throws away speed and height.",
+   "Landing counts for a lot of your score, so slow down early and come in level and soft.",
+   "Check the flight map before you take off to find your targets and plan a smooth route."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/pilotwings64/misc/controls/"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Plug-N-Repair",
+  "players": 1,
+  "genre": "Action",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Port 1: Plug in to charge laptop 1",
+   "Port 2: Plug in to charge laptop 2",
+   "Port 3: Plug in to charge laptop 3",
+   "Port 4: Plug in to charge laptop 4",
+   "Unplug: Move on to another laptop"
+  ],
+  "tips": [
+   "You never press a button. Play by moving one controller between the four ports on the console.",
+   "If any laptop runs out of battery the game ends, so check all four charge levels often.",
+   "Bigger repairs drain more battery but score more points. Keep those laptops topped up."
+  ],
+  "sources": [
+   "https://drludos.itch.io/plug-n-repair",
+   "https://n64squid.com/homebrew/roms/plug-n-repair/"
+  ],
+  "unsure": [
+   "rumble",
+   "genre"
+  ]
+ },
+ {
+  "file": "Pokemon Puzzle League (USA)",
+  "players": 2,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move cursor",
+   "D-pad: Move cursor",
+   "A: Swap two blocks",
+   "B: Swap two blocks",
+   "L: Raise the stack",
+   "R: Raise the stack",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Match three or more blocks of one color by swapping side to side. You cannot swap up and down.",
+   "Set up chains, where falling blocks make new matches, to drop big garbage on your rival.",
+   "Practice in Puzzle University to learn how to plan a few swaps ahead."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/pokemonpuzzleleague/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Pokemon Snap (USA)",
+  "players": 1,
+  "genre": "Adventure",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Aim the view",
+   "Z: Hold to look through camera",
+   "A: Take photo, or throw apple",
+   "B: Throw Pester Ball",
+   "C-Down: Play Poke Flute",
+   "R: Dash Engine speed boost",
+   "Start: Pause"
+  ],
+  "tips": [
+   "A Pokemon that is large, centered and facing you scores much higher in Professor Oak's review.",
+   "Photos with several of the same Pokemon in frame earn a bonus, so try to gather them together.",
+   "Replay courses after you get new items. They can make Pokemon do things you have not seen."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pok%C3%A9mon_Snap",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "controls",
+   "rumble"
+  ]
+ },
+ {
+  "file": "Pokemon Stadium (USA) (Rev 2)",
+  "players": 4,
+  "genre": "Strategy",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move cursor",
+   "A: Confirm; open move list",
+   "B: Back; switch Pokemon",
+   "C buttons: Choose a move or Pokemon",
+   "R: Hold to view details",
+   "Start: Pause or menu"
+  ],
+  "tips": [
+   "Type matchups decide most battles. Water beats Fire, Fire beats Grass, and Grass beats Water.",
+   "Try rental Pokemon to build a balanced team that covers several different types.",
+   "The mini-games in Kids Club are a quick way for four players to have fun together."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pok%C3%A9mon_Stadium",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "Pokemon Stadium 2 (USA)",
+  "players": 4,
+  "genre": "Strategy",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Move cursor",
+   "A: Confirm; open move list",
+   "B: Back; switch Pokemon",
+   "C buttons: Choose a move or Pokemon",
+   "R: Hold to view details",
+   "Start: Pause or menu"
+  ],
+  "tips": [
+   "Visit Earl's Pokemon Academy to learn type matchups and how battles work before the big cups.",
+   "Give each Pokemon a held item. A well chosen berry can turn a close match your way.",
+   "Keep a mix of types on your team so one strong opponent cannot sweep all of your Pokemon."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pok%C3%A9mon_Stadium_2",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "pop-parade",
+  "players": 4,
+  "genre": "Party",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move your ring",
+   "D-pad: Move your ring",
+   "A: Join or leave; pop balloon",
+   "Z: Pop balloon",
+   "Start: Begin round or play again"
+  ],
+  "tips": [
+   "Press A on the title screen to claim your seat. Any empty seats are played by the computer.",
+   "Gold star balloons are worth five points, so rush over as soon as one drifts onto the screen.",
+   "Look before you pop. A black bomb balloon takes away three points."
+  ],
+  "sources": [
+   "file: n64-visual-menu/homebrew/pop-parade/pop.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Puyo Puyo Sun 64 (J) T+Eng v1.1 Zoinkity",
+  "players": 2,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move falling pair",
+   "D-pad Down: Drop faster",
+   "A: Rotate pair",
+   "B: Rotate the other way",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Connect four or more Puyos of one color, in any shape, to clear them.",
+   "Stack colors so one clear causes another. Chains send far more garbage than single clears.",
+   "Keep the column where new pieces appear low, or your game ends quickly."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Puyo_Puyo_Sun",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "players",
+   "controls",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Quake (USA)",
+  "players": 2,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move and turn",
+   "Z: Attack",
+   "A: Next weapon",
+   "B: Previous weapon",
+   "C-Left / C-Right: Sidestep",
+   "C-Down: Jump or swim up",
+   "R: Hold to look around",
+   "Start: Pause menu"
+  ],
+  "tips": [
+   "Keep sidestepping while you shoot. Many enemy attacks miss a target that is moving.",
+   "Look for odd walls and switches. Secret areas often hide armor, ammo and better weapons.",
+   "Do not fire explosives at close range, and save them for tough enemies or groups."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/quake/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html",
+   "https://en.wikipedia.org/wiki/Quake_(video_game)"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Quake II (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Look and turn",
+   "C buttons: Move and sidestep",
+   "Z: Fire",
+   "R: Jump or swim up",
+   "A: Change weapon",
+   "B: Change weapon",
+   "Start: Pause menu"
+  ],
+  "tips": [
+   "Check your objectives when you enter a new area so you know what you are looking for.",
+   "Shoot suspicious walls and crates. Secrets often hold health, armor and ammunition.",
+   "You can remap the buttons or pick another preset in the options if aiming feels awkward."
+  ],
+  "sources": [
+   "http://www.pennoaks.net/archive64/N64_Reviews/P-R/Quake_II.htm",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "Rakugakids (Japan)",
+  "players": 2,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move, jump and guard",
+   "B: Weak punch",
+   "C-Left: Medium punch",
+   "C-Up: Strong punch",
+   "A: Weak kick",
+   "C-Down: Medium kick",
+   "C-Right: Strong kick",
+   "R: Magic",
+   "Z: Taunt"
+  ],
+  "tips": [
+   "Hold away from your opponent to guard. Blocking well matters as much as attacking.",
+   "Press R with forward to attack with magic, or with back to use your defensive magic.",
+   "Press up again in mid-air to double jump and dodge or surprise your opponent."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/rakuga-kids/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Rayman 2 - The Great Escape (USA) (En,Fr,De,Es,It)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Move Rayman",
+   "A: Jump; again in air to hover",
+   "B: Shoot; hold to charge",
+   "Z: Lock on and sidestep",
+   "C-Left / C-Right: Rotate camera",
+   "C-Up: First-person view",
+   "C-Down: Camera behind Rayman",
+   "Start: Menu"
+  ],
+  "tips": [
+   "Press A again in mid-air to spin Rayman's hair and glide over long gaps.",
+   "Hold Z to lock on to an enemy, then strafe around its shots while you fire back.",
+   "Collect the yellow Lums as you go. Some paths stay shut until you have enough."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/rayman2thegreatescape/misc/controls/",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Ready 2 Rumble Boxing (USA)",
+  "players": 2,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move boxer",
+   "A: Low block",
+   "B: High block",
+   "C-Up / C-Left: High punches",
+   "C-Down / C-Right: Low punches",
+   "A + B: Rumble Mode when spelled out",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Mix high and low punches. An opponent who only blocks one height is easy to hit.",
+   "Watch your stamina. Wild swinging tires you out and leaves you open to a counter.",
+   "Land big hits to earn letters. Spell RUMBLE, then press A and B for a burst of power."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/ready2rumbleboxing/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Resident Evil 2 (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Action",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk, run and turn",
+   "A: Action, fire, confirm",
+   "Z: Action or fire",
+   "B: Cancel",
+   "R: Hold to draw weapon and aim",
+   "C-Left: Map",
+   "C-Down: Auto-target",
+   "Start: Inventory screen"
+  ],
+  "tips": [
+   "Ammo is scarce. It is often safer to run past a zombie than to stop and kill it.",
+   "Check your health on the status screen and save healing items for when you really need them.",
+   "Item boxes share their contents, so store what you do not need and travel light."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/residentevil2/misc/controls/",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Rocket - Robot on Wheels (USA)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Run",
+   "A: Jump; press twice to double jump",
+   "B: Tractor beam: grab and throw",
+   "R: Drop held object",
+   "Z + A: Freeze nearby object",
+   "Z + B: Grapple beam, once learned",
+   "Start: Pause, totals and hints"
+  ],
+  "tips": [
+   "Grab things with your tractor beam and try throwing them; many puzzles rely on weight and physics.",
+   "Collect Tinker Tokens to buy new moves. Some areas need a move you do not have yet.",
+   "Read the signs with B. They explain how to use the park's machines and vehicles."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/rocketrobotonwheels/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "RR64 - Ridge Racer 64 (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "R: Shift up (manual)",
+   "Z: Shift down (manual)",
+   "C-Up: Change view",
+   "C-Left: Rearview mirror (cockpit)",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Start with automatic transmission while you learn where the corners are.",
+   "To drift, let off the gas as you turn into a bend, then press it again.",
+   "Beating cars in the Grand Prix unlocks more to drive, so work through the early races first."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/ridgeracer64/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Rush 2 - Extreme Racing USA (USA)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "C-Down: Reverse",
+   "Z: Shift down",
+   "R: Shift up",
+   "C-Up: Abort and reset car",
+   "L: Change view",
+   "C-Right: Horn"
+  ],
+  "tips": [
+   "Hunt for shortcuts off the main road. Many of them save several seconds a lap.",
+   "Find hidden cans and keys on the tracks to unlock new cars and more.",
+   "If you wreck or get stuck, press C-Up to get back on the road quickly."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/rush2extremeracingusa/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "San Francisco Rush - Extreme Racing (USA) (En,Fr,De) (Rev 1)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "C-Down: Reverse",
+   "Z: Shift down",
+   "R: Shift up",
+   "C-Up: Abort and reset car",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Explore side streets and ramps. The shortcuts are a big part of winning.",
+   "Ease off before hill crests so you land straight and do not flip the car.",
+   "Automatic transmission is the easiest choice until you know the tracks well."
+  ],
+  "sources": [
+   "https://archive.org/download/Nintendo64Manuals_201812/San%20Francisco%20Rush%20-%20Extreme%20Racing%20%28USA%29%20%28En%2CFr%2CDe%29_text.pdf",
+   "https://almarsguides.com/retro/walkthroughs/n64/games/sanfranciscorush/misc/controls/"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "San Francisco Rush 2049 (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "C-Left: Reverse",
+   "Z: Open wings in air; fire in Battle",
+   "R: Shift up (manual)",
+   "C-Down: Shift down (manual)",
+   "L: Change camera",
+   "C-Up: Abort; drop weapon"
+  ],
+  "tips": [
+   "Hold Z after a big jump to open your wings, then use the stick to level out before landing.",
+   "Collect the silver and gold coins hidden around tracks to unlock new cars and parts.",
+   "Try the Stunt arena to get a feel for flips and landings without worrying about a race."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/sanfranciscorush2049/misc/controls/",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Shadow Man (USA)",
+  "players": 1,
+  "genre": "Adventure",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Move",
+   "A: Jump",
+   "Z: Use left hand weapon",
+   "B: Use right hand weapon",
+   "R: Strafe",
+   "C-Left: Action",
+   "C-Right: Inventory",
+   "C-Down: Crouch",
+   "C-Up: Sniper view"
+  ],
+  "tips": [
+   "Put a weapon or tool in each hand from the inventory. You can use both at once.",
+   "Hold R to lock your facing and circle enemies while you keep firing.",
+   "Return to earlier areas after gaining new powers. Many paths open up later."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/shadowman/misc/controls/",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Shiren the Wanderer 2 (J) T+Eng v1.02",
+  "players": 1,
+  "genre": "RPG",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Dash",
+   "D-pad: Move Shiren and cursor",
+   "A: Attack, talk, confirm",
+   "B: Cancel; hold to change facing",
+   "Start: Pause or menu"
+  ],
+  "tips": [
+   "Monsters move only when you do, so stop and think before every step when things look bad.",
+   "Eat before your hunger runs out, and always try to carry a spare rice ball.",
+   "Fight from a corridor so enemies must come at you one at a time."
+  ],
+  "sources": [
+   "https://sharksnack.github.io/shiren-2/guides/faq",
+   "https://gamefaqs.gamespot.com/n64/577498-fushigi-no-dungeon-fuurai-no-shiren-2-oni-shuurai-shiren-jou/faqs/79181"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Sin And Punishment (J) English T-Eng v1 Zoinkity",
+  "players": 2,
+  "genre": "Shooter",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Aim the sights",
+   "Z: Shoot; sword when close",
+   "D-pad: Move left and right",
+   "L: Jump; press twice to double jump",
+   "R: Jump",
+   "A: Switch manual or lock-on aim",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Lock-on aim is easier but weaker. Switch to manual aim when you want more damage.",
+   "Swing your sword at incoming missiles to knock them back at whoever fired them.",
+   "Try the training stage first to get used to aiming and moving at the same time."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Sin_and_Punishment",
+   "https://www.giantbomb.com/games/3030-7393/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "SM64 Beyond the Cursed Mirror 1.3.1",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move Mario",
+   "A: Jump",
+   "B: Punch, grab and throw",
+   "Z: Crouch; ground pound in the air",
+   "Z + A: Backflip or long jump",
+   "C buttons: Move camera",
+   "R: Change camera mode",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Read signs and talk to characters; this hack explains its new ideas as you meet them.",
+   "This is harder than the original game, so practice long jumps and wall kicks early.",
+   "If one star has you stuck, try another course and come back to it later."
+  ],
+  "sources": [
+   "https://gamesdb.launchbox-app.com/games/details/401457-super-mario-64-beyond-the-cursed-mirror"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "expansion"
+  ]
+ },
+ {
+  "file": "SM64 Last Impact V1.2",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move Mario",
+   "A: Jump",
+   "B: Punch, grab and throw",
+   "Z: Crouch; ground pound in the air",
+   "Z + A: Backflip or long jump",
+   "C buttons: Move camera",
+   "R: Change camera mode",
+   "Start: Pause"
+  ],
+  "tips": [
+   "New power-ups appear as you explore. Experiment with each one to see what it can reach.",
+   "You have less health than in the original game, so grab coins whenever you are hurt.",
+   "Swim carefully: air is tracked on its own meter, so know where you can surface."
+  ],
+  "sources": [
+   "https://mario64hacks.fandom.com/wiki/SM64:_Last_Impact",
+   "https://www.pcgamer.com/super-mario-64-rom-hack-last-impact-is-the-sequel-we-never-got"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Smash_Remix_2.0.1",
+  "players": 4,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick: Move; flick up to jump",
+   "A: Attack",
+   "B: Special move",
+   "C buttons: Jump",
+   "Z: Shield",
+   "R: Grab",
+   "L: Taunt",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Damage makes fighters fly farther. Build it up, then use a smash attack to knock them out.",
+   "Flick the stick and press A together for a strong smash attack.",
+   "Use up and B to get back to the stage after you have been knocked off."
+  ],
+  "sources": [
+   "https://www.ssbwiki.com/Smash_Remix",
+   "https://newreleases.io/project/github/JSsixtyfour/smashremix/release/2.0.1"
+  ],
+  "unsure": [
+   "controls",
+   "rumble"
+  ]
+ },
+ {
+  "file": "Snowboard Kids (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer; tricks in the air",
+   "A: Jump; hold then release",
+   "B: Use item",
+   "Z: Fire shot",
+   "C buttons: Grab tricks in the air",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Hold A before a ramp and let go at the lip for a bigger jump and more trick time.",
+   "Land tricks to earn money, then spend it on items at the next item box.",
+   "Ride through both kinds of item boxes: red ones give shots and blue ones give items."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/snowboardkids/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Snowboard Kids 2 (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer; spin tricks",
+   "A: Hold then release to jump",
+   "B: Use item",
+   "Z: Fire shot",
+   "R: Look or aim behind",
+   "C buttons: Grab tricks in the air",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Tap A as you push up on the stick to pick up a little extra speed.",
+   "Do tricks off jumps to earn coins, which you need to pick up new items and shots.",
+   "Hold R to look back, so you can aim at whoever is chasing you."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/snowboardkids2/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "SpaceStation Silicon Valley (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Main animal ability",
+   "B: Second animal ability",
+   "R: Enter or leave an animal",
+   "Z: First-person view",
+   "C-Left / C-Right: Rotate camera",
+   "C-Up / C-Down: Zoom out or in",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Evo is just a chip. Disable an animal, then hop in to borrow its body and abilities.",
+   "Each animal can do different things, so swap bodies when you get stuck.",
+   "Watch your host's health and find a fresh body before the current one gives out."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/spacestationsiliconvalley/misc/controls/",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Spider-Man (USA)",
+  "players": 1,
+  "genre": "Action",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Move Spider-Man",
+   "A: Jump",
+   "B: Zip-line",
+   "C-Down: Punch",
+   "C-Left: Kick",
+   "C-Up: Web attacks and switches",
+   "R: Web swing",
+   "Z: Web targeting mode"
+  ],
+  "tips": [
+   "Web cartridges run out. Punch and kick ordinary thugs and save webbing for trouble.",
+   "Zip up to the ceiling to get out of danger or slip past enemies unseen.",
+   "Try Kid Mode or an easier setting if the swinging and fighting feel like too much at first."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/spiderman/misc/controls/",
+   "https://en.wikipedia.org/wiki/Nintendo_64_accessories",
+   "https://www.nintendo64ever.com/Nintendo-64-Games-Rumble-Pak.html"
+  ],
+  "unsure": []
+ }
+]

@@ -286,8 +286,7 @@ static int pak_type_id (file_image_type_t t) {
 }
 
 extern void menu_diag_log (const char *fmt, ...);
-static void pak_open (void) {
-    if (pak_n >= 0) return;
+static void pak_open_once (void) {
     pak_n = 0;
     FILE *f = fopen(ART_PAK_PATH, "rb");
     if (!f) { menu_diag_log("pak: fopen failed errno=%d\n", errno); return; }
@@ -335,6 +334,16 @@ static void pak_open (void) {
     menu_diag_log("pak: loaded %d entries\n", pak_n);
 }
 
+/* A read error at boot must not cost the whole session's art: try a few times. */
+static void pak_open (void) {
+    if (pak_n >= 0) return;
+    for (int t = 0; t < 4; t++) {
+        pak_open_once();
+        if (pak_n > 0) return;
+        wait_ms(5 << t);
+    }
+}
+
 /* bsearch over records sorted by (key, type). */
 static const pak_rec_t *pak_find (uint32_t key, int type) {
     int lo = 0, hi = pak_n - 1;
@@ -345,6 +354,32 @@ static const pak_rec_t *pak_find (uint32_t key, int type) {
         else if (r->key > key || r->type > type)               hi = mid - 1;
         else return r;
     }
+    return NULL;
+}
+
+/* Read one record's asset. A failed read kills the open FILE for good (FatFs latches the error),
+   so close it, reopen the pak and try again. Never retires the pak: one bad read used to cost
+   every hack/homebrew cover and all the key art until the next boot (seen on hardware Dec 23). */
+int ui_components_boxart_io_fails = 0;   /* the grid tries those covers again a little later */
+static void *pak_load (const pak_rec_t *r, int *sz) {
+    for (int t = 0; t < 4; t++) {
+        if (!pak_file) pak_file = fopen(ART_PAK_PATH, "rb");
+#ifdef EMU_PAK_FAIL
+        if (t < 2 && rand() % 3 == 0 && pak_file) { fclose(pak_file); pak_file = NULL; continue; }   /* pretend the card glitched */
+#endif
+        if (pak_file) {
+            *sz = (int)r->size;
+            if (fseek(pak_file, (long)r->offset, SEEK_SET) == 0) {
+                void *abuf = asset_loadf(pak_file, sz);
+                if (abuf) return abuf;
+            }
+            fclose(pak_file);
+            pak_file = NULL;
+        }
+        menu_diag_log("pak: read retry %d at %lu errno=%d\n", t + 1, (unsigned long)r->offset, errno);
+        wait_ms(2 << t);
+    }
+    ui_components_boxart_io_fails++;
     return NULL;
 }
 
@@ -518,19 +553,10 @@ static bool try_dfs_sprite(component_boxart_t *b, const char *game_code, file_im
             const pak_rec_t *r = pak_find(
                 art_code_key(game_code[0], game_code[1], game_code[2], order[i]), tid);
             if (!r) continue;   /* this region has no such art; try the next */
-            if (fseek(pak_file, (long)r->offset, SEEK_SET) == 0) {
-                int sz = (int)r->size;
-                void *abuf = asset_loadf(pak_file, &sz);
-                if (abuf) return sprite_into_boxart(b, abuf, sz);
-            }
-            /* Pak I/O failed (seen on hardware: FatFS FR_INT_ERR on seek).
-               Retire the pak for this session and fall through to the proven
-               per-file path -- art gets slower, the menu keeps running. The
-               art index stays valid: pak and shard dirs hold the same set. */
-            debugf("[BOXART] pak I/O failed, falling back to per-file art\n");
-            fclose(pak_file);
-            pak_file = NULL;
-            pak_n = 0;
+            int sz;
+            void *abuf = pak_load(r, &sz);
+            if (abuf) return sprite_into_boxart(b, abuf, sz);
+            continue;   /* this picture is unreadable right now; the rest of the pak stays in use */
         }
         snprintf(path, sizeof(path), ART_SHARD_FMT,
                  game_code[1], game_code[0], game_code[1], game_code[2], order[i], tn);
@@ -694,7 +720,7 @@ component_boxart_t *ui_components_boxart_load_saver (const char *game_code) {
 /* Any pak type by id, synchronously (5 = screensaver picture, 6 = Japan Box hero cover). */
 component_boxart_t *ui_components_boxart_load_pak_type (const char *game_code, int tid) {
     pak_open();
-    if (pak_n <= 0 || !pak_file || !game_code || !game_code[0]) return NULL;
+    if (pak_n <= 0 || !game_code || !game_code[0]) return NULL;
     static const char regions[] = { 'E', 'J', 'P', 'U', 'A', 'X', 'F', 'D', 'I', 'S' };
     char order[1 + sizeof(regions)]; int no = 0;
     order[no++] = game_code[3];
@@ -702,9 +728,8 @@ component_boxart_t *ui_components_boxart_load_pak_type (const char *game_code, i
     for (int i = 0; i < no; i++) {
         const pak_rec_t *r = pak_find(art_code_key(game_code[0], game_code[1], game_code[2], order[i]), tid);
         if (!r) continue;
-        if (fseek(pak_file, (long)r->offset, SEEK_SET) != 0) return NULL;
-        int sz = (int)r->size;
-        void *abuf = asset_loadf(pak_file, &sz);
+        int sz;
+        void *abuf = pak_load(r, &sz);
         if (!abuf) return NULL;
         component_boxart_t *bx = calloc(1, sizeof(component_boxart_t));
         if (!bx) { free(abuf); return NULL; }
@@ -720,6 +745,9 @@ component_boxart_t *ui_components_boxart_load_pak_type (const char *game_code, i
  */
 void ui_components_boxart_free(component_boxart_t *b) {
     if (b) {
+        /* The RDP may still be drawing the last frame from this picture: freeing it now lets the next
+           load overwrite it mid-draw, which shows as a flash of the wrong art. */
+        if (b->image) rspq_wait();
         if (b->loading) {
             png_decoder_abort();
         }

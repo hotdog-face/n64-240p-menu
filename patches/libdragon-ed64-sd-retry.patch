@@ -1,0 +1,254 @@
+diff --git a/src/libcart/cart.c b/src/libcart/cart.c
+index 47315063f..f445452de 100644
+--- a/src/libcart/cart.c
++++ b/src/libcart/cart.c
+@@ -1115,6 +1115,10 @@ static int __ed_spi(int val)
+     return io_read(ED_SPI_REG);
+ }
+ 
++/* Polls to wait while the card is busy. It may hold the bus for hundreds of ms after a write;
++   65536 polls ran out first, and the card was then left in the middle of the transfer. */
++#define ED_SD_BUSY (1 << 20)
++
+ static int __ed_sd_cmd(int cmd, uint32_t arg)
+ {
+     int i;
+@@ -1166,10 +1170,10 @@ static int __ed_sd_close(int flag)
+     }
+     /* Wait for card */
+     __ed_sd_mode(ED_SD_DAT_RD, ED_SD_DAT_8b);
+-    n = 65536;
++    n = ED_SD_BUSY;
+     do
+     {
+-        if (--n == 0) break;
++        if (--n == 0) return -1;
+     }
+     while ((__ed_sd_dat_rd() & 0xFF) != 0xFF);
+     return 0;
+@@ -1305,42 +1309,110 @@ int ed_card_init(void)
+     return 0;
+ }
+ 
+-int ed_card_rd_dram(void *dram, uint32_t lba, uint32_t count)
++/* N64 240p Menu: checked, retried SD reads.
++   The card sends a CRC after every block; stock libcart throws it away and gives up on the
++   first timeout. One bad block then killed an open file (FatFs marks it dead) for the session.
++   4-bit SD mode: one CRC-16 per data line, interleaved = 64 bits. Enforced only once this
++   cart has delivered matching CRCs, so an unexpected cart/firmware just reads as before. */
++unsigned int ed_sd_stat_retry, ed_sd_stat_crc, ed_sd_stat_fail, ed_sd_crc_ok;
++#define ED_SD_TRIES 5
++
++static uint64_t __ed_sd_crc4(const uint8_t *p)
+ {
+-    char *addr = dram;
++    uint32_t hi = 0, lo = 0;
++    int i;
++    for (i = 0; i < 128; i++, p += 4)
++    {
++        uint32_t o = hi ^ ((uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]);
++        uint64_t x;
++        o ^= o >> 16;
++        x = (uint64_t)o ^ ((uint64_t)o << 20) ^ ((uint64_t)o << 48);
++        hi = lo ^ (uint32_t)(x >> 32);
++        lo = (uint32_t)x;
++    }
++    return (uint64_t)hi << 32 | lo;
++}
++
++static void __ed_sd_recover(int t)
++{
++    /* Leave a half-finished multi-block read, whatever state it is in */
++    int i;
++    __cart_acs_get();
++    __ed_sd_close(1);
++    __ed_sd_mode(ED_SD_CMD_WR, ED_SD_CMD_8b);
++    for (i = 0; i < 10; i++) __ed_sd_cmd_wr(0xFF);
++    __cart_acs_rel();
++    if (t >= 2) ed_card_init();     /* still stuck: start the card from scratch */
++}
++
++/* Returns the number of good blocks at the start of dram (== count: all fine) */
++static uint32_t __ed_card_rd_dram(void *dram, uint32_t lba, uint32_t count, int last)
++{
++    uint8_t *addr = dram;
++    uint32_t done;
+     int i;
+     int n;
++    uint64_t crc;
+     __cart_acs_get();
+     /* SDSC takes byte address, SDHC takes LBA */
+     if (!__sd_flag) lba *= 512;
+     /* CMD18: READ_MULTIPLE_BLOCK */
+-    if (__ed_sd_cmd(CMD18, lba) < 0) CART_ABORT();
+-    while (count-- > 0)
++    if (__ed_sd_cmd(CMD18, lba) < 0) { __cart_acs_rel(); return 0; }
++    for (done = 0; done < count; done++)
+     {
+         /* Wait for card */
+         __ed_sd_mode(ED_SD_DAT_RD, ED_SD_DAT_1b);
+-        n = 65536;
++        n = ED_SD_BUSY;
+         do
+         {
+-            if (--n == 0) CART_ABORT();
++            if (--n == 0) { __cart_acs_rel(); return done; }
+         }
+         while (__ed_sd_dat_rd() & 1);
+         /* Read data */
+         __ed_sd_mode(ED_SD_DAT_RD, ED_SD_DAT_8b);
+         for (i = 0; i < 512; i++) addr[i] = __ed_sd_dat_rd();
+-        /* SPI: 1x16-bit CRC (2 byte) */
++        /* SPI: 1x16-bit CRC (2 byte), not checked */
+         /* SD:  4x16-bit CRC (8 byte) */
+-        /* We ignore the CRC */
+         n = !__sd_type ? 2 : 8;
+-        for (i = 0; i < n; i++) __ed_sd_dat_rd();
++        crc = 0;
++        for (i = 0; i < n; i++) crc = crc << 8 | (__ed_sd_dat_rd() & 0xFF);
++        if (__sd_type)
++        {
++            if (crc == __ed_sd_crc4(addr)) ed_sd_crc_ok++;
++            else if (ed_sd_crc_ok >= 16)
++            {
++                ed_sd_stat_crc++;
++                __cart_acs_rel(); return done;
++            }
++        }
+         addr += 512;
+     }
+-    if (__ed_sd_close(1)) CART_ABORT();
++    /* All blocks are in; a failed stop is cleaned up by the next command's retry */
++    if (__ed_sd_close(1) && !last) { __cart_acs_rel(); return count - 1; }
+     __cart_acs_rel();
++    return count;
++}
++
++int ed_card_rd_dram(void *dram, uint32_t lba, uint32_t count)
++{
++    char *addr = dram;
++    int t = 0;
++    while (count > 0)
++    {
++        uint32_t got = __ed_card_rd_dram(addr, lba, count, t == ED_SD_TRIES - 1);
++        addr += got * 512;
++        lba += got;
++        count -= got;
++        if (count == 0) break;
++        if (got) t = 0;
++        else if (++t == ED_SD_TRIES) { ed_sd_stat_fail++; __ed_sd_recover(t); return -1; }
++        ed_sd_stat_retry++;
++        __ed_sd_recover(t);
++    }
+     return 0;
+ }
+ 
+-int ed_card_rd_cart(uint32_t cart, uint32_t lba, uint32_t count)
++static int __ed_card_rd_cart(uint32_t cart, uint32_t lba, uint32_t count)
+ {
+     int i;
+     int n;
+@@ -1406,7 +1478,20 @@ int ed_card_rd_cart(uint32_t cart, uint32_t lba, uint32_t count)
+     return 0;
+ }
+ 
+-int ed_card_wr_dram(const void *dram, uint32_t lba, uint32_t count)
++int ed_card_rd_cart(uint32_t cart, uint32_t lba, uint32_t count)
++{
++    int t;
++    for (t = 0; t < ED_SD_TRIES; t++)
++    {
++        if (__ed_card_rd_cart(cart, lba, count) == 0) return 0;
++        ed_sd_stat_retry++;
++        __ed_sd_recover(t);
++    }
++    ed_sd_stat_fail++;
++    return -1;
++}
++
++static int __ed_card_wr_dram(const void *dram, uint32_t lba, uint32_t count)
+ {
+     const char *addr = dram;
+     int i;
+@@ -1463,7 +1548,7 @@ int ed_card_wr_dram(const void *dram, uint32_t lba, uint32_t count)
+             __ed_sd_dat_wr(0xFF);
+             /* Wait for start of response */
+             __ed_sd_mode(ED_SD_DAT_RD, ED_SD_DAT_1b);
+-            n = 1024;
++            n = 65536;
+             do
+             {
+                 if (--n == 0) CART_ABORT();
+@@ -1476,7 +1561,7 @@ int ed_card_wr_dram(const void *dram, uint32_t lba, uint32_t count)
+         }
+         /* Wait for card */
+         __ed_sd_mode(ED_SD_DAT_RD, ED_SD_DAT_8b);
+-        n = 65536;
++        n = ED_SD_BUSY;
+         do
+         {
+             if (--n == 0) CART_ABORT();
+@@ -1489,7 +1574,22 @@ int ed_card_wr_dram(const void *dram, uint32_t lba, uint32_t count)
+     return 0;
+ }
+ 
+-int ed_card_wr_cart(uint32_t cart, uint32_t lba, uint32_t count)
++/* A write that fails half way must be stopped (CMD12) or the card ignores everything after it.
++   Writing the same blocks again is harmless. */
++int ed_card_wr_dram(const void *dram, uint32_t lba, uint32_t count)
++{
++    int t;
++    for (t = 0; t < ED_SD_TRIES; t++)
++    {
++        if (__ed_card_wr_dram(dram, lba, count) == 0) return 0;
++        ed_sd_stat_retry++;
++        __ed_sd_recover(t);
++    }
++    ed_sd_stat_fail++;
++    return -1;
++}
++
++static int __ed_card_wr_cart(uint32_t cart, uint32_t lba, uint32_t count)
+ {
+     int i;
+     int n;
+@@ -1538,7 +1638,7 @@ int ed_card_wr_cart(uint32_t cart, uint32_t lba, uint32_t count)
+             __ed_sd_dat_wr(0xFF);
+             /* Wait for start of response */
+             __ed_sd_mode(ED_SD_DAT_RD, ED_SD_DAT_1b);
+-            n = 1024;
++            n = 65536;
+             do
+             {
+                 if (--n == 0) CART_ABORT();
+@@ -1551,7 +1651,7 @@ int ed_card_wr_cart(uint32_t cart, uint32_t lba, uint32_t count)
+         }
+         /* Wait for card */
+         __ed_sd_mode(ED_SD_DAT_RD, ED_SD_DAT_8b);
+-        n = 65536;
++        n = ED_SD_BUSY;
+         do
+         {
+             if (--n == 0) CART_ABORT();
+@@ -1564,6 +1664,21 @@ int ed_card_wr_cart(uint32_t cart, uint32_t lba, uint32_t count)
+     return 0;
+ }
+ 
++/* A write that fails half way must be stopped (CMD12) or the card ignores everything after it.
++   Writing the same blocks again is harmless. */
++int ed_card_wr_cart(uint32_t cart, uint32_t lba, uint32_t count)
++{
++    int t;
++    for (t = 0; t < ED_SD_TRIES; t++)
++    {
++        if (__ed_card_wr_cart(cart, lba, count) == 0) return 0;
++        ed_sd_stat_retry++;
++        __ed_sd_recover(t);
++    }
++    ed_sd_stat_fail++;
++    return -1;
++}
++
+ #define SC_BASE_REG             0x1FFF0000
+ #define SC_BUFFER_REG           0x1FFE0000
+ 

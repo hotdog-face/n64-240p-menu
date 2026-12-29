@@ -2,7 +2,7 @@
    PAINT theme (default home screen). A toy paint-program look: thick ink
    outlines, chunky tool buttons (= mood shelves), a framed canvas holding the
    gameplay screenshot, the cover as a tilted die-cut sticker, tags, and a
-   palette tray of small covers with a cartoon glove pointing at the selection.
+   palette tray of small covers with the selection ringed in red.
    Included from games_grid.c (uses its statics). 640x240: every vertical size
    is half the square-pixel size; text is the pre-widened PixelMplus.
    Safe area on the user's CRT: x 32..608, y 30..216.
@@ -22,8 +22,9 @@
 #define P_WHITE RGBA32(0xFF, 0xFF, 0xFF, 0xFF)
 
 static void t_title(int x, int y, int w, int align, color_t c, color_t oc, const char *s);   /* themes.inc */
+static int t_title_lines;                                                       /* themes.inc */
 static sprite_t *p_tool[8][2];
-static sprite_t *p_glove, *p_pots, *p_squiggle, *p_dots;
+static sprite_t *p_pots, *p_squiggle, *p_dots;
 static bool p_loaded = false;
 
 static void paint_load(void) {
@@ -34,11 +35,18 @@ static void paint_load(void) {
         snprintf(path, sizeof path, "rom:/paint_tool_%s.sprite", names[i]);    p_tool[i][0] = sprite_load(path);
         snprintf(path, sizeof path, "rom:/paint_tool_%s_on.sprite", names[i]); p_tool[i][1] = sprite_load(path);
     }
-    p_glove    = sprite_load("rom:/paint_glove.sprite");
     p_pots     = sprite_load("rom:/paint_pots.sprite");
     p_squiggle = sprite_load("rom:/paint_squiggle.sprite");
     p_dots     = sprite_load("rom:/paint_dots.sprite");
     p_loaded = true;
+}
+
+static void paint_unload(void) {
+    if (!p_loaded) return;
+    rspq_wait();
+    for (int i = 0; i < 8; i++) for (int k = 0; k < 2; k++) { sprite_free(p_tool[i][k]); p_tool[i][k] = NULL; }
+    sprite_free(p_pots); sprite_free(p_squiggle); sprite_free(p_dots); p_pots = p_squiggle = p_dots = NULL;
+    p_loaded = false;
 }
 
 /* Filled box with rounded corners. r = corner radius in horizontal pixels; the
@@ -119,12 +127,15 @@ static int p_text_w(int font, const char *s) {
 
 /* A coloured tag with white outlined text; returns the x after it. */
 static int p_tag(int x, int y, const char *s, color_t c) {
-    int w = p_text_w(FNT_SMALL, s) + 20;
+    int w = p_text_w(t_fs, s) + 20;
     p_obox(x, y, x + w, y + 15, 8, c, 2);
-    rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_WHITE }, FNT_SMALL, x + 10, y + 12, s);
+    rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_WHITE }, t_fs, x + 10, y + 12, s);
     return x + w + 8;
 }
 
+static void paint_tri(const float *q) { rdpq_mode_push(); rdpq_set_mode_standard(); rdpq_mode_combiner(RDPQ_COMBINER_FLAT); rdpq_set_prim_color(P_GRN); rdpq_triangle(&TRIFMT_FILL, &q[0], &q[2], &q[4]); rdpq_mode_pop(); }
+static bool lv_draw(menu_t *menu, float x, float y, float w, float h);
+static void bdg_home(menu_t *menu, int x, int y, int xmax, color_t c);
 static void draw_carousel_paint(menu_t *menu) {
     paint_load();
     fonts_load_big();
@@ -163,7 +174,7 @@ static void draw_carousel_paint(menu_t *menu) {
     /* Each icon IS a shelf (L / C-up / C-down move between them; the pressed one is where you are).
        Icon per shelf by name: All folder, Starred star, Homebrew cart, Party balloon, Racing flag,
        Action bolt, Adventure map, Chill moon. */
-    for (int i = 0; i < SHELF_COUNT && i < 8; i++) {
+    for (int i0 = active_shelf > 7 ? active_shelf - 7 : 0, r_ = 0; r_ < 8 && i0 + r_ < SHELF_COUNT; r_++) { int i = i0 + r_;
         const char *n = shelves[i].name; int ic = 1;
         if      (!strcmp(n, "Starred"))   ic = 0;
         else if (!strcmp(n, "Homebrew"))  ic = 7;
@@ -172,15 +183,17 @@ static void draw_carousel_paint(menu_t *menu) {
         else if (!strcmp(n, "Action"))    ic = 4;
         else if (!strcmp(n, "Adventure")) ic = 5;
         else if (!strcmp(n, "Chill"))     ic = 6;
-        if (i == active_shelf) p_obox(30, 47 + i * 22, 90, 72 + i * 22, 9, P_WHITE, 2);   /* lit: sits in a white tray */
-        p_sprite(p_tool[ic][i == active_shelf ? 1 : 0], 34, 50 + i * 22);
+        if (i == active_shelf) p_obox(30, 47 + r_ * 22, 90, 72 + r_ * 22, 9, P_WHITE, 2);   /* lit: sits in a white tray */
+        p_sprite(p_tool[ic][i == active_shelf ? 1 : 0], 34, 50 + r_ * 22);
+        if (!strcmp(n, "Continue")) { ui_components_box_draw(46, 53 + r_ * 22, 74, 66 + r_ * 22, i == active_shelf ? P_WHITE : P_TRAY); const float q[6] = { 52, 53.f + r_ * 22, 72, 59.5f + r_ * 22, 52, 66.f + r_ * 22 }; paint_tri(q); }
     }
 
     /* ---- Canvas: framed gameplay screenshot ---- */
     p_rbox(100, 55, 344, 138, 8, P_INK);                       /* chunky drop */
     p_obox(96, 52, 340, 135, 8, P_PAPER, 3);
     component_boxart_t *sb = insp_boxart;
-    if (sb && !sb->loading && sb->image) {
+    if (lv_draw(menu, 106, 56, 228, 70)) { }
+    else if (sb && !sb->loading && sb->image) {
         int dw, dh;
         p_art(sb->image, 106, 56, 228, 70, 0.0f, &dw, &dh);
         (void)dw; (void)dh;
@@ -221,7 +234,7 @@ static void draw_carousel_paint(menu_t *menu) {
     rdpq_mode_push();
         rdpq_set_mode_standard();
         rdpq_mode_alphacompare(1);
-        rdpq_sprite_blit(p_squiggle, 96, 163, &(rdpq_blitparms_t){ .width = tw < 300 ? tw : 300 });
+        if (t_title_lines < 2) rdpq_sprite_blit(p_squiggle, 96, 163, &(rdpq_blitparms_t){ .width = tw < 300 ? tw : 300 });
     rdpq_mode_pop();
     int x = 96;
     char tag[32];
@@ -237,6 +250,7 @@ static void draw_carousel_paint(menu_t *menu) {
         }
     }
     if (ec->has_save > 0) x = p_tag(x, 174, "Saved", P_PUR);
+    bdg_home(menu, x + 2, 186, 436, P_INK);
 
     /* ---- Hints card ---- */
 #if defined(EMU_AUTOSTEP) && !defined(EMU_CLEAN)
@@ -248,33 +262,32 @@ static void draw_carousel_paint(menu_t *menu) {
                          "%d %d %d %d %d %d", emu_heap_used[0], emu_heap_used[1],
                          emu_heap_used[2], emu_heap_used[3], emu_heap_used[4], emu_heap_used[5]); }
 #endif
-    p_obox(446, 144, 610, 189, 8, P_WHITE, 3);
-    rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_INK }, FNT_SMALL, 458, 158, "A  Play");
-    rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_INK }, FNT_SMALL, 458, 171, "R  Menu");
-    rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_INK }, FNT_SMALL, 458, 184, "Z  Surprise!");
+    p_obox(440, 144, 610, 189, 8, P_WHITE, 3);
+    rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_INK }, FNT_SMALL, 451, 158, "A  Play");
+    rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_INK }, FNT_SMALL, 451, 171, "R  Menu");
+    rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_INK }, FNT_SMALL, 451, 184, "Z  Surprise!");
 
-    /* ---- Palette tray: small covers, the selection raised under the glove ---- */
+    /* ---- Palette tray: small covers; the selection sits in the middle, bigger, ringed in red ---- */
     p_obox(96, 192, 448, 216, 10, P_TRAY, 3);
     rdpq_set_scissor(100, 192, 444, 216);
-    const int slot = 52, mid = 330, gap = 64;   /* room left of the selection for the glove */
+    const int slot = 52, mid = 272, gap = 13;   /* extra room either side of the bigger one */
     for (int i = sel_fav - 4; i <= sel_fav + 4; i++) {
-        if (i < 0 || i >= fav_count) continue;
+        if (i < 0 || i >= fav_count || i == sel_fav) continue;
         float d = (float)i - car_pos;
-        float g = d < -1.0f ? 1.0f : (d < 0.0f ? -d : 0.0f);
-        int x0 = mid + (int)(d * slot - g * gap) - 22;
-        bool on = (i == sel_fav);
-        int y0 = on ? 195 : 198;
+        float g = d < -1.0f ? -1.0f : (d > 1.0f ? 1.0f : d);
+        int x0 = mid + (int)(d * slot + g * gap) - 22, y0 = 196;
         component_boxart_t *b = boxart_cache[fav_indices[i]];
-        if (on) ui_components_box_draw(x0 - 3, y0 - 3, x0 + 47, y0 + 20, P_WHITE);   /* lifted, with a paper edge */
         ui_components_box_draw(x0 - 1, y0 - 1, x0 + 45, y0 + 18, P_INK);
-        if (b && !b->loading && b->image) {
-            int dw, dh;
-            p_art(b->image, x0, y0, 44, 17, 0.0f, &dw, &dh);
-        }
+        if (b && !b->loading && b->image) p_art(b->image, x0, y0, 44, 17, 0.0f, NULL, NULL);
     }
     rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-    if (p_glove) {
-        int bob = (int)(sinf(get_ticks_ms() / 220.0f) * 2.0f);   /* a little poke */
-        p_sprite(p_glove, mid - 22 - p_glove->width - 2 + bob, 195);
+    {
+        const int w = 62, h = 23, x0 = mid - w / 2, y0 = 192;
+        component_boxart_t *b = boxart_cache[fav_indices[sel_fav]];
+        p_rbox(x0 - 8, y0 - 4, x0 + w + 8, y0 + h + 4, 8, P_INK);
+        p_rbox(x0 - 6, y0 - 3, x0 + w + 6, y0 + h + 3, 6, P_RED);
+        ui_components_box_draw(x0 - 2, y0 - 1, x0 + w + 2, y0 + h + 1, P_WHITE);
+        ui_components_box_draw(x0, y0, x0 + w, y0 + h, P_INK);
+        if (b && !b->loading && b->image) p_art(b->image, x0, y0, w, h, 0.0f, NULL, NULL);
     }
 }

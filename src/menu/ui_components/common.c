@@ -423,6 +423,59 @@ static void draw_rainbow_border_inset(int x0, int y0, int x1, int y1, uint8_t hu
     }
 }
 
+/* Popups in the active theme's colours. Set every frame by the home screen (dialog_theme_sync in
+   themes.inc); .on = false keeps the original black box with the rainbow rim. */
+ui_dialog_pal_t ui_dialog_pal = { .on = false };
+
+static void dlg_rbox(int x0, int y0, int x1, int y1, int r, color_t c) {
+    int ry = r / 2;
+    rdpq_mode_push();
+        rdpq_set_mode_standard();
+        rdpq_mode_combiner(RDPQ_COMBINER_FLAT);
+        rdpq_mode_blender(RDPQ_BLENDER_MULTIPLY);
+        rdpq_set_prim_color(c);
+        for (int k = 0; k < ry; k++) {
+            float dy = (float)r - (2.0f * k + 1.0f);
+            int ix = (int)((float)r - sqrtf((float)(r * r) - dy * dy) + 0.5f);
+            rdpq_fill_rectangle(x0 + ix, y0 + k, x1 - ix, y0 + k + 1);
+            rdpq_fill_rectangle(x0 + ix, y1 - k - 1, x1 - ix, y1 - k);
+        }
+        rdpq_fill_rectangle(x0, y0 + ry, x1, y1 - ry);
+    rdpq_mode_pop();
+}
+
+/* The small font has ASCII + Latin-1 only; anything else (file names) uses the full font. */
+int ui_dialog_face = FNT_SMALL;   /* the active theme's text font */
+int ui_dialog_font (const char *s) {
+    if (!ui_dialog_pal.on || !rdpq_text_get_font(ui_dialog_face)) return FNT_DEFAULT;
+    for (; s && *s; s++) if ((unsigned char)*s >= 0x80) return FNT_DEFAULT;
+    return ui_dialog_face;
+}
+
+/* Point the two dialog text styles (ink, selected row) at the theme's colours; restore = back to normal. */
+void ui_dialog_styles (int font, bool restore) {
+    if (!ui_dialog_pal.on) return;
+    rdpq_font_t *f = (rdpq_font_t *)rdpq_text_get_font(font);
+    if (!f) return;
+    rdpq_font_style(f, STL_INK, &(rdpq_fontstyle_t){ .color = restore ? RGBA32(0x18, 0x14, 0x1C, 0xFF) : ui_dialog_pal.ink,
+        .outline_color = restore ? RGBA32(0, 0, 0, 0) : ui_dialog_pal.panel });   /* the full font has an outline: hide it */
+    rdpq_font_style(f, STL_WHITE, &(rdpq_fontstyle_t){ .color = restore ? RGBA32(0xFF, 0xFF, 0xFF, 0xFF) : ui_dialog_pal.sel_ink,
+        .outline_color = restore ? RGBA32(0x18, 0x14, 0x1C, 0xFF) : ui_dialog_pal.sel });
+}
+
+void ui_dialog_row (int x0, int y0, int x1, int y1) { dlg_rbox(x0, y0, x1, y1, 5, ui_dialog_pal.sel); }
+
+/* The box behind message boxes and context menus: themed when a theme is on. Popups that draw their
+   own (white) text call ui_components_dialog_draw and stay black. */
+void ui_dialog_box (int width, int height) {
+    if (!ui_dialog_pal.on) { ui_components_dialog_draw(width, height); return; }
+    int x0 = DISPLAY_CENTER_X - (width / 2), x1 = DISPLAY_CENTER_X + (width / 2);
+    int y0 = DISPLAY_CENTER_Y - (height / 2), y1 = DISPLAY_CENTER_Y + (height / 2);
+    dlg_rbox(x0 + 4, y0 + 4, x1 + 4, y1 + 4, 8, RGBA32(0, 0, 0, 0x90));
+    dlg_rbox(x0 - 2, y0 - 2, x1 + 2, y1 + 2, 9, ui_dialog_pal.edge);
+    dlg_rbox(x0, y0, x1, y1, 8, ui_dialog_pal.panel);
+}
+
 void ui_components_dialog_draw (int width, int height) {
     int x0 = DISPLAY_CENTER_X - (width / 2);
     int y0 = DISPLAY_CENTER_Y - (height / 2);
@@ -451,26 +504,30 @@ void ui_components_messagebox_draw (char *fmt, ...) {
     va_end(va);
 
     int paragraph_nbytes = nbytes;
+    int font = ui_dialog_font(formatted);
 
     rdpq_paragraph_t *paragraph = rdpq_paragraph_build(&(rdpq_textparms_t) {
+        .style_id = ui_dialog_pal.on ? STL_INK : 0,
         .width = MESSAGEBOX_MAX_WIDTH,
         .height = VISIBLE_AREA_HEIGHT,
         .align = ALIGN_CENTER,
         .valign = VALIGN_CENTER,
         .wrap = WRAP_WORD,
         .line_spacing = TEXT_LINE_SPACING_ADJUST,
-    }, FNT_DEFAULT, formatted, &paragraph_nbytes);
+    }, font, formatted, &paragraph_nbytes);
 
     if (formatted != buffer) {
         free(formatted);
     }
 
-    ui_components_dialog_draw(
-        paragraph->bbox.x1 - paragraph->bbox.x0 + MESSAGEBOX_MARGIN,
+    ui_dialog_box(
+        paragraph->bbox.x1 - paragraph->bbox.x0 + MESSAGEBOX_MARGIN + (ui_dialog_pal.on ? 24 : 0),
         paragraph->bbox.y1 - paragraph->bbox.y0 + MESSAGEBOX_MARGIN
     );
 
+    ui_dialog_styles(font, false);
     rdpq_paragraph_render(paragraph, DISPLAY_CENTER_X - (MESSAGEBOX_MAX_WIDTH / 2), VISIBLE_AREA_Y0);
+    ui_dialog_styles(font, true);
 
     rdpq_paragraph_free(paragraph);
 }
@@ -566,13 +623,14 @@ void ui_components_actions_bar_text_draw (menu_font_type_t style, rdpq_align_t a
 }
 
 /* Draw one button hint at a fixed slot in the actions bar. */
+static int actions_bar_font = FNT_DEFAULT;
 static void actions_bar_slot_draw (const char *txt, int x, int width, rdpq_align_t align) {
     if (!txt || !txt[0]) {
         return;
     }
     rdpq_text_print(
         &(rdpq_textparms_t) {
-            .style_id = STL_DEFAULT,
+            .style_id = ui_dialog_pal.on ? STL_INK : STL_DEFAULT,
             .width = width,
             .height = VISIBLE_AREA_Y1 - LAYOUT_ACTIONS_SEPARATOR_Y - BORDER_THICKNESS - (TEXT_MARGIN_VERTICAL * 2),
             .align = align,
@@ -580,7 +638,7 @@ static void actions_bar_slot_draw (const char *txt, int x, int width, rdpq_align
             .wrap = WRAP_NONE,
             .line_spacing = TEXT_LINE_SPACING_ADJUST,
         },
-        FNT_DEFAULT,
+        actions_bar_font,
         x,
         LAYOUT_ACTIONS_SEPARATOR_Y + BORDER_THICKNESS + TEXT_MARGIN_VERTICAL + TEXT_OFFSET_VERTICAL,
         txt
@@ -602,21 +660,33 @@ static void actions_bar_slot_draw (const char *txt, int x, int width, rdpq_align
  * @param r Label for the R slot (right-anchored), e.g. "R: Menu".
  */
 void ui_components_actions_bar_buttons_draw (const char *a, const char *b, const char *s, const char *c, const char *r) {
-    actions_bar_backdrop_draw();
+    if (ui_dialog_pal.on) {   /* over a themed home screen: the theme's colours */
+        ui_components_box_draw(0, 197, DISPLAY_WIDTH, DISPLAY_HEIGHT, ui_dialog_pal.panel);   /* below the list box */
+        ui_components_box_draw(0, 197, DISPLAY_WIDTH, 199, ui_dialog_pal.sel);
+    } else actions_bar_backdrop_draw();
     /* Extra inset: the user's CRT crops past VISIBLE_AREA on the right, which
        ate the tail of the right-aligned slot. 14px each side keeps all five
        labels on glass. */
     int x0 = VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL + 14;
     int w  = VISIBLE_AREA_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2) - 28;
-    int q  = w / 5;
 
-    /* Five EQUAL slots so labels can never overprint each other (the 240p wide
-       font overflowed the old overlapping layout into unreadable glyph soup). */
-    actions_bar_slot_draw(a, x0,         q, ALIGN_LEFT);
-    actions_bar_slot_draw(b, x0 + q,     q, ALIGN_CENTER);
-    actions_bar_slot_draw(s, x0 + 2 * q, q, ALIGN_CENTER);
-    actions_bar_slot_draw(c, x0 + 3 * q, q, ALIGN_CENTER);
-    actions_bar_slot_draw(r, x0 + 4 * q, q, ALIGN_RIGHT);
+    /* The first label sits on the left edge, the last on the right, and the space left over is
+       shared equally between them, so labels of different lengths never run together. */
+    actions_bar_font = ui_dialog_pal.on ? ui_dialog_font("") : FNT_DEFAULT;
+    const char *lab[5] = { a, b, s, c, r }; int lw[5], n = 0, sum = 0;
+    for (int k = 0; k < 5; k++) {
+        if (!lab[k] || !lab[k][0]) continue;
+        int nb = strlen(lab[k]);
+        rdpq_paragraph_t *par = rdpq_paragraph_build(&(rdpq_textparms_t){ 0 }, actions_bar_font, lab[k], &nb);
+        lab[n] = lab[k]; lw[n] = par ? (int)(par->bbox.x1 - par->bbox.x0 + 0.5f) : 0;
+        if (par) rdpq_paragraph_free(par);
+        sum += lw[n++];
+    }
+    ui_dialog_styles(actions_bar_font, false);
+    int gap = n > 1 ? (w - sum) / (n - 1) : 0, x = x0;
+    for (int k = 0; k < n; k++) { actions_bar_slot_draw(lab[k], x, 0, ALIGN_LEFT); x += lw[k] + gap; }
+    ui_dialog_styles(actions_bar_font, true);
+    actions_bar_font = FNT_DEFAULT;
 }
 
 /**

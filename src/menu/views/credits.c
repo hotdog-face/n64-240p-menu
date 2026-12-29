@@ -24,11 +24,12 @@
 #endif
 
 /* One scrollable list inside the system black/rainbow popup, over the live screensaver. */
-#define CR_BOX_W        340       /* narrower popup; still clears the 242px logo + padding */
-#define CR_BOX_H        352
+#define CR_BOX_W        540       /* wide enough for about 36 letters a line */
+#define CR_BOX_H        180       /* 240p: inside the picture-safe area, y 30 to 210 */
 #define CR_PAD          18
-#define CR_GAP          10        /* logo -> text gap */
-#define CR_SCROLL_STEP  26
+#define CR_PAD_Y        9         /* lines are twice as tall as dots are wide */
+#define CR_GAP          6         /* logo -> text gap */
+#define CR_SCROLL_STEP  20
 
 static sys_version_t sdk_version = {0};
 static sprite_t *cr_logo = NULL;
@@ -63,8 +64,8 @@ static void draw (menu_t *menu, surface_t *d) {
     ui_components_dialog_draw(CR_BOX_W, CR_BOX_H);
     int bx0 = DISPLAY_CENTER_X - CR_BOX_W / 2;
     int by0 = DISPLAY_CENTER_Y - CR_BOX_H / 2;
-    int cx0 = bx0 + CR_PAD,            cy0 = by0 + CR_PAD;
-    int cx1 = bx0 + CR_BOX_W - CR_PAD, cy1 = by0 + CR_BOX_H - CR_PAD;
+    int cx0 = bx0 + CR_PAD,            cy0 = by0 + CR_PAD_Y;
+    int cx1 = bx0 + CR_BOX_W - CR_PAD, cy1 = by0 + CR_BOX_H - CR_PAD_Y;
     int cw  = cx1 - cx0,               ch  = cy1 - cy0;
 
     /* libdragon version: build-time value, else the rompak section, else unknown. */
@@ -83,15 +84,15 @@ static void draw (menu_t *menu, surface_t *d) {
        separate L/Z screen -- they're just further down this list). */
     char body[1400];
     snprintf(body, sizeof(body),
-        "N64ever fork by Bjerreman and contributors,\n"
-        "based on N64FlashcartMenu\n"
-        "by Robin Jones (NetworkFusion) and Mateusz\n"
-        "Faderewski (Polprzewodnikowy), and all\n"
+        "N64ever fork by Bjerreman and contributors, "
+        "based on N64FlashcartMenu "
+        "by Robin Jones (NetworkFusion) and Mateusz "
+        "Faderewski (Polprzewodnikowy), and all "
         "contributors.\n"
         "\n"
         "N64ever pre-release:\n"
         "https://github.com/bjerreman\n"
-        "N64FlashcartMenu-N64ever - steal my code,\n"
+        "N64FlashcartMenu-N64ever - steal my code, "
         "this is my only planned release.\n"
         "\n"
         "Original project:\n"
@@ -100,7 +101,7 @@ static void draw (menu_t *menu, surface_t *d) {
         "\n"
         "Licensed under the GNU AGPL-3.0 License.\n"
         "\n"
-        "OSS: libdragon, libspng, minimp3, miniz,\n"
+        "OSS: libdragon, libspng, minimp3, miniz, "
         "PixelMplus & Firple fonts.\n"
         "\n"
         "N64ever build:  %s\n"

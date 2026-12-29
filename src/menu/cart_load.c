@@ -73,7 +73,7 @@ char *cart_load_convert_error_message (cart_load_err_t err) {
     switch (err) {
         case CART_LOAD_OK: return "Cart load OK";
         case CART_LOAD_ERR_ROM_LOAD_FAIL: return "Error occured during ROM loading";
-        case CART_LOAD_ERR_SAVE_LOAD_FAIL: return "Error occured during save loading";
+        case CART_LOAD_ERR_SAVE_LOAD_FAIL: return "The save could not be set up. Start the game again to play without saving.";
         case CART_LOAD_ERR_BOOT_MODE_FAIL: return "Error occured during boot mode setting";
         case CART_LOAD_ERR_64DD_PRESENT: return "64DD accessory is connected to the N64";
         case CART_LOAD_ERR_64DD_IPL_NOT_FOUND: return "Required 64DD IPL file was not found";

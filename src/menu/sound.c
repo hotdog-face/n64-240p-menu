@@ -133,7 +133,28 @@ void sound_use_sfx(bool state) {
  * 
  * @param sfx The sound effect to play.
  */
+/* ---- Theme sounds: every home-screen theme has its own move / choose / back / change (rom:/t<theme><m|o|b|s>.wav64,
+   made by tools/make_sfx.py). While a set is on it replaces the general ones. ---- */
+static wav64_t tset[5]; static int tset_id = -1;
+void sound_theme_set (int theme) {
+    if (!sound_initialized || theme == tset_id) return;
+    if (tset_id >= 0) { mixer_ch_stop(SOUND_SFX_CHANNEL); for (int k = 0; k < 5; k++) wav64_close(&tset[k]); }
+    tset_id = -1;
+    if (theme < 0) return;
+    char p[24]; snprintf(p, sizeof p, "rom:/t%ds.wav64", theme);
+    if (!file_exists(p)) return;
+    for (int k = 0; k < 4; k++) { snprintf(p, sizeof p, "rom:/t%d%c.wav64", theme, "mobs"[k]); wav64_open(&tset[k], p); }
+    wav64_open(&tset[4], "rom:/la.wav64");
+    mixer_ch_set_limits(SOUND_SFX_CHANNEL, 16, DEFAULT_FREQUENCY, 0);
+    mixer_ch_set_vol(SOUND_SFX_CHANNEL, 0.5f, 0.5f);
+    tset_id = theme;
+}
 void sound_play_effect(sound_effect_t sfx) {
+    if (tset_id >= 0 && sfx != SFX_ERROR) {
+        static const int8_t map[] = { [SFX_CURSOR] = 0, [SFX_ENTER] = 1, [SFX_EXIT] = 2, [SFX_SETTING] = 3, [SFX_GRID_MOVE] = 0, [SFX_GRID_ENTER] = 1, [SFX_GRID_BACK] = 2, [SFX_LAUNCH] = 4 };
+        if ((unsigned)sfx < sizeof map) wav64_play(&tset[map[sfx]], SOUND_SFX_CHANNEL);
+        return;
+    }
     if(sfx_enabled) {
         switch (sfx) {
             case SFX_CURSOR:
@@ -222,6 +243,7 @@ static void sound_music_tick (void) {
 void sound_deinit (void) {
     if (sound_initialized) {
         sound_music_stop();
+        sound_theme_set(-1);
         sound_deinit_grid_sfx();
         if (sfx_enabled) {
             wav64_close(&sfx_cursor);

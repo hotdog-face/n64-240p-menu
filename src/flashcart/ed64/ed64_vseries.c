@@ -9,6 +9,7 @@
 #include "utils/utils.h"
 
 #include "../flashcart_utils.h"
+#include "../save_job.h"
 #include "ed64_vseries_ll.h"
 #include "ed64_vseries.h"
 
@@ -41,6 +42,7 @@ static flashcart_err_t ed64_vseries_init (void) {
 }
 
 static flashcart_err_t ed64_vseries_deinit (void) {
+    ed64_vseries_ll_lock();
     return FLASHCART_OK;
 }
 
@@ -139,13 +141,83 @@ static flashcart_err_t ed64_vseries_load_file (char *file_path, uint32_t rom_off
     return FLASHCART_OK;
 }
 
-static flashcart_err_t ed64_vseries_load_save (char *save_path) {
-    // FIXME: the savetype will be none.
+/*
+ * SAVES. The cart keeps a game's save in its own memory and does not know the SD card, so the menu copies it to
+ * the .sav file the next time it runs (see save_job.h).
+ */
+#define SAVE_RECORD_PATH    "sd:/menu/n64ever/save_job.txt"
+#define SAVE_ASIDE_PATH     "sd:/menu/n64ever/leftover.sav"     /* 128 KB, put there from a computer; the menu never makes it */
+
+static flashcart_save_type_t current_save_type = FLASHCART_SAVE_TYPE_NONE;
+
+static bool save_hw_select (int type) {
+    if (type <= FLASHCART_SAVE_TYPE_NONE || type >= __FLASHCART_SAVE_TYPE_END) {
+        return false;
+    }
+    ed64_vseries_ll_set_save_type(type);
+    return true;
+}
+
+static bool save_hw_read (int type, uint32_t offset, void *data, size_t length) {
+    return ed64_vseries_ll_save_read(type, offset, data, length);
+}
+
+static bool save_hw_write (int type, uint32_t offset, const void *data, size_t length) {
+    return ed64_vseries_ll_save_write(type, offset, data, length);
+}
+
+static const save_job_hw_t save_hw = { save_hw_select, save_hw_read, save_hw_write };
+
+static flashcart_save_result_t ed64_vseries_store_save (void) {
+    /* Only the first look counts: storing sets a save type itself. */
+    static int power_off = -1;
+    if (power_off < 0) {
+        power_off = !ed64_vseries_ll_has_save_type();
+    }
+    switch (save_job_finish(&save_hw, SAVE_RECORD_PATH, power_off, SAVE_ASIDE_PATH)) {
+        case SAVE_JOB_NOTHING: return FLASHCART_SAVE_RESULT_NONE;
+        case SAVE_JOB_UNCHANGED: return FLASHCART_SAVE_RESULT_UNCHANGED;
+        case SAVE_JOB_STORED: return FLASHCART_SAVE_RESULT_STORED;
+        case SAVE_JOB_BLANK: return FLASHCART_SAVE_RESULT_KEPT_OLD;
+        case SAVE_JOB_STORED_POWER_OFF: return FLASHCART_SAVE_RESULT_STORED_POWER_OFF;
+        default: return FLASHCART_SAVE_RESULT_FAILED;
+    }
+}
+
+/* Both checks below stop the first try with a message. Trying again goes on without them: a cart or card that
+   cannot save must not make the games unplayable. */
+static flashcart_err_t ed64_vseries_set_save_type (flashcart_save_type_t save_type) {
+    static bool warned = false;
+
+    if (save_job_is_waiting(SAVE_RECORD_PATH)) {
+        ed64_vseries_store_save();
+        if (save_job_is_waiting(SAVE_RECORD_PATH)) {
+            if (!warned) {
+                warned = true;
+                return FLASHCART_ERR_LOAD;
+            }
+            save_job_drop(SAVE_RECORD_PATH);
+        }
+    }
+
+    current_save_type = save_type;
+    ed64_vseries_ll_set_save_type(save_type);
+
     return FLASHCART_OK;
 }
 
-static flashcart_err_t ed64_vseries_set_save_type (flashcart_save_type_t save_type) {
-    // FIXME: the savetype will be none.
+static flashcart_err_t ed64_vseries_load_save (char *save_path) {
+    static bool warned = false;
+
+    if (save_job_start(&save_hw, SAVE_RECORD_PATH, save_path, current_save_type, file_get_size(save_path))) {
+        return FLASHCART_OK;
+    }
+    if (!warned) {
+        warned = true;
+        return FLASHCART_ERR_LOAD;
+    }
+    /* play without saving: the game sees no save memory, so it can say so itself */
+    ed64_vseries_ll_set_save_type(FLASHCART_SAVE_TYPE_NONE);
     return FLASHCART_OK;
 }
 
@@ -162,6 +234,7 @@ static flashcart_t flashcart_ed64_vseries = {
     .load_64dd_disks = NULL,
     .set_save_type = ed64_vseries_set_save_type,
     .set_save_writeback = NULL,
+    .store_save = ed64_vseries_store_save,
     .set_next_boot_mode = NULL,
 };
 

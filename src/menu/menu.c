@@ -4,6 +4,9 @@
  * @ingroup menu
  */
 
+#ifdef SOFT_RETURN
+#include "boot/soft_return.h"
+#endif
 #include <errno.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -26,6 +29,7 @@
 #include "settings.h"
 #include "sound.h"
 #include "usb_comm.h"
+#include "utils/fat_hint.h"
 #include "utils/fs.h"
 #include "views/views.h"
 
@@ -89,6 +93,7 @@ static void migrate_legacy_layout (const char *prefix) {
    each boot and never grows it, so the FAT is never touched -- unlike the v10
    append-mode log, whose growth corrupted the card on the ED64 V3. Delete the
    file to turn logging off. */
+const char *menu_save_notice = NULL;     /* shown once by the game list */
 static char diag_path[64];
 static bool diag_ok = false;
 static long diag_pos = 0;
@@ -152,7 +157,7 @@ static void diag_run_probes (const char *prefix) {
     diag_cap -= 64;                      /* keep a newline tail so the file stays readable */
     diag_pos = 0;
     diag_ok = true;
-    menu_diag_log("=== v28 boot t=%llu ms ===\n", get_ticks_ms());
+    menu_diag_log("=== v45 boot t=%llu ms ===\n", get_ticks_ms());
     diag_probe_dir("sd:/");
     diag_probe_dir("sd:/menu");
     diag_probe_dir("sd:/menu/boxart");
@@ -173,6 +178,17 @@ int emu_heap_used[8];
 #define HEAPMARK(i) do {} while (0)
 #endif
 static void menu_init (boot_params_t *boot_params) {
+#ifdef EMU_DP_TEST
+    /* emulator only: leave a finished SYNC_FULL behind, as a game can when RESET is pressed (1: without the fix below, 2: with it) */
+    {
+        static uint64_t left[2] __attribute__((aligned(16)));
+        ((volatile uint64_t *) UncachedAddr(left))[0] = 0x2900000000000000ull;
+        *(volatile uint32_t *) 0xA4100000 = PhysicalAddr(left);
+        *(volatile uint32_t *) 0xA4100004 = PhysicalAddr(left) + 8;
+        wait_ms(50);
+        debugf("DP_TEST MI interrupts pending=%02lx\n", *MI_INTERRUPT);
+    }
+#endif
     menu = calloc(1, sizeof(menu_t));
     assert(menu != NULL);
 
@@ -194,16 +210,42 @@ static void menu_init (boot_params_t *boot_params) {
     if (menu->flashcart_err != FLASHCART_OK) {
         menu->next_mode = MENU_MODE_FAULT;
     }
+#ifdef SOFT_RETURN
+    if (soft_return_find()) { soft_return_place(get_tv_type()); }      /* test builds: before anything reads the menu's own files from the cart */
+#endif
     bt_flash = get_ticks_ms();
     HEAPMARK(0);
     if (menu->flashcart_err == FLASHCART_OK) {
         diag_run_probes(menu->storage_prefix);
+        fat_hint_free_space();      /* before the first new file: the .bak of a save, a new .sav */
     }
 
     joypad_init();
+    if (menu->flashcart_err == FLASHCART_OK) {
+        uint32_t t_save = get_ticks_ms();
+        flashcart_save_result_t saved = flashcart_store_save();
+        menu_diag_log("last save: result=%d in %lu ms\n", (int) saved, (unsigned long) (get_ticks_ms() - t_save));
+        menu_save_notice = (saved == FLASHCART_SAVE_RESULT_STORED) ? "Game saved" :
+                           (saved == FLASHCART_SAVE_RESULT_KEPT_OLD) ? "The last game left no save. Your old save was kept." :
+                           (saved == FLASHCART_SAVE_RESULT_STORED_POWER_OFF) ? "Saved after power-off. Old save kept too." :
+                           (saved == FLASHCART_SAVE_RESULT_FAILED) ? "The last save is not on the card yet. Press RESET." : NULL;
+#ifdef EMU_NOTICE
+        menu_save_notice = "Saved after power-off. Old save kept too.";
+#endif
+#ifdef SOFT_RETURN
+        static char note[64];
+        snprintf(note, sizeof note, "T %.10s back:%lu rom:%d cic:%lu %08lx reg:%lu res:%d", menu_save_notice ? menu_save_notice : "-", 
+                 soft_return_note[0], soft_return_rom, soft_return_note[2], soft_return_note[1], soft_return_note[3] & 0xFFFF, (int) saved);
+        menu_save_notice = note;
+#endif
+    }
     timer_init();
     rtc_init();
     rspq_init();
+#if !defined(EMU_DP_TEST) || EMU_DP_TEST != 1
+    /* RESET does not clear a graphics interrupt the game left waiting: rdpq_init would take it for its own and stop ("Unexpected RDP interrupt"). */
+    *MI_MODE = MI_WMODE_CLR_DPINT;
+#endif
     rdpq_init();
     dfs_init(DFS_DEFAULT_LOCATION);
 
@@ -491,6 +533,14 @@ void menu_run (boot_params_t *boot_params) {
             if (menu->mode == MENU_MODE_BOOT) {
                 break;
             }
+#ifdef SOFT_RETURN
+            if (soft_return_wanted) {
+                debugf("SOFT_RETURN from the menu\n");
+                menu->boot_params->device_type = BOOT_DEVICE_TYPE_ROM;
+                menu_deinit(menu);
+                soft_return_now(get_tv_type());
+            }
+#endif
 
             while (menu->mode != menu->next_mode) {
                 menu->mode = menu->next_mode;

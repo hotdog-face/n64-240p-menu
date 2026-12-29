@@ -8,6 +8,9 @@
 #include "boot_io.h"
 #include "cheats.h"
 #include "vr4300_asm.h"
+#ifdef SOFT_RETURN
+#include "soft_return.h"
+#endif
 
 #define HIT_INVALIDATE_I ((4 << 2) | 0)
 #define HIT_WRITE_BACK_D ((6 << 2) | 1)
@@ -361,6 +364,50 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list) {
             }
         }
     }
+
+#ifdef SOFT_RETURN
+    if (soft_return_rom == 1) {
+    /* Controller 1's last answer is still in the PIF's memory: FF 01 04 01, two bytes of buttons, the stick. */
+    *engine_p++ = I_LUI(REG_K0, 0xA480);
+    *engine_p++ = I_LW(REG_K1, 0x18, REG_K0);
+    *engine_p++ = I_ANDI(REG_K1, REG_K1, 3);
+    *engine_p++ = I_BNE(REG_K1, REG_ZERO, 33);
+    *engine_p++ = I_NOP();
+    *engine_p++ = I_LUI(REG_K0, 0xBFC0);
+    *engine_p++ = I_LW(REG_K1, 0x7C0, REG_K0);
+    *engine_p++ = I_LUI(REG_K0, 0xFF01);
+    *engine_p++ = I_ORI(REG_K0, REG_K0, 0x0401);
+    *engine_p++ = I_BNE(REG_K1, REG_K0, 27);
+    *engine_p++ = I_LUI(REG_K0, 0xBFC0);
+    *engine_p++ = I_LW(REG_K1, 0x7C4, REG_K0);
+    *engine_p++ = I_SRL(REG_K1, REG_K1, 16);
+    *engine_p++ = I_ORI(REG_K0, REG_ZERO, SOFT_RETURN_BUTTONS);
+    *engine_p++ = I_BNE(REG_K1, REG_K0, 22);
+    *engine_p++ = I_NOP();
+    /* pressed: load the code from the cart (it needs nothing from the game any more) */
+    *engine_p++ = I_LUI(REG_K0, 0xA460);
+    *engine_p++ = I_LW(REG_K1, 0x10, REG_K0);
+    *engine_p++ = I_ANDI(REG_K1, REG_K1, 3);
+    *engine_p++ = I_BNE(REG_K1, REG_ZERO, -3);
+    *engine_p++ = I_NOP();
+    *engine_p++ = I_LUI(REG_T3, (SOFT_RETURN_ROM | 0xA0000000) >> 16);
+    *engine_p++ = I_LUI(REG_T4, SOFT_RETURN_CODE >> 16);
+    *engine_p++ = I_ORI(REG_T5, REG_ZERO, SOFT_RETURN_SIZE);
+    *engine_p++ = I_LW(REG_K1, 0, REG_T3);
+    *engine_p++ = I_SW(REG_K1, SOFT_RETURN_CODE & 0xFFFF, REG_T4);
+    *engine_p++ = I_ADDIU(REG_T3, REG_T3, 4);
+    *engine_p++ = I_ADDIU(REG_T5, REG_T5, -4);
+    *engine_p++ = I_BNE(REG_T5, REG_ZERO, -5);
+    *engine_p++ = I_ADDIU(REG_T4, REG_T4, 4);
+    *engine_p++ = I_LUI(REG_SP, SOFT_RETURN_STACK >> 16);
+    *engine_p++ = I_ORI(REG_SP, REG_SP, SOFT_RETURN_STACK & 0xFFFF);
+    *engine_p++ = I_LUI(REG_K0, SOFT_RETURN_CODE >> 16);
+    *engine_p++ = I_ORI(REG_K0, REG_K0, SOFT_RETURN_CODE & 0xFFFF);
+    *engine_p++ = I_ORI(REG_A0, REG_K0, 0x800);
+    *engine_p++ = I_JR(REG_K0);
+    *engine_p++ = I_NOP();
+    }
+#endif
 
     *engine_p++ = I_J(RELOCATED_EXCEPTION_HANDLER_ADDRESS);
     *engine_p++ = I_NOP();

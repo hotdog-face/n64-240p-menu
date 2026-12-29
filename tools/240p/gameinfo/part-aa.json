@@ -1,0 +1,1167 @@
+[
+ {
+  "file": "007 - The World Is Not Enough (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Move and turn",
+   "C-Left/C-Right: Strafe",
+   "Z: Fire or use item",
+   "A: Next weapon",
+   "B: Action and reload",
+   "R + Stick: Aim",
+   "C-Up: Jump",
+   "C-Down: Crouch or stand",
+   "Start: Pause and objectives"
+  ],
+  "tips": [
+   "Read the mission briefing first. Objectives matter as much as shooting, and missing one can fail the level.",
+   "Hold R to aim by hand when an enemy is far off. A careful shot beats spraying from the hip.",
+   "B opens doors and works switches. Press it on anything that looks important."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/007theworldisnotenough/misc/controls/"
+  ],
+  "unsure": [
+   "expansion",
+   "cpak"
+  ]
+ },
+ {
+  "file": "1080 Snowboarding (Japan, USA) (En,Ja)",
+  "players": 2,
+  "genre": "Sports",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer and set up spins",
+   "A: Jump (charge for height)",
+   "B + Stick: Grab tricks",
+   "R + Stick: Spin",
+   "C-Up: Change camera",
+   "C-Down: Look behind",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Hold A to crouch before a ramp and let go at the lip for a much bigger jump.",
+   "Line the board up with the slope before you land, or you will wipe out and lose speed.",
+   "Try Training mode first. C-Right shows the trick list there so you can practice each move."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/1080snowboarding/misc/controls/",
+   "https://en.wikipedia.org/wiki/1080%C2%B0_Snowboarding"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "19XX_1.6_Tournament_Edition",
+  "players": 4,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move and jump",
+   "A: Normal attack",
+   "B: Special attack",
+   "Z: Shield",
+   "R: Grab",
+   "C buttons: Jump",
+   "Start (hold): Pause"
+  ],
+  "tips": [
+   "Damage builds up as a percent. The higher it is, the farther you fly when hit.",
+   "If you are knocked off the stage, use your second jump and then Up + B to get back.",
+   "This tournament hack uses stock matches with a timer. Press Z on stage select to turn hazards off."
+  ],
+  "sources": [
+   "https://www.ssbwiki.com/19XX"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "240pSuite-newer",
+  "players": 1,
+  "genre": "Tool",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move through menus",
+   "A: Select",
+   "B: Back out of a submenu",
+   "Start: Help or test options",
+   "Z: Toggle option in some tests"
+  ],
+  "tips": [
+   "Use this to check picture alignment, colors and lag on your TV rather than to play.",
+   "Open Help from the main menu, or press Start on a test screen, to learn what each pattern shows.",
+   "Turn the TV volume down before running audio tests, since some tones are loud and sharp."
+  ],
+  "sources": [
+   "https://github.com/ArtemioUrbina/240pTestSuite/blob/master/240psuite/N64/240pSuite.c",
+   "https://www.junkerhq.net/xrgb/index.php/240p_test_suite"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "expansion",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Amped_Up_v3.30",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "required",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake and reverse",
+   "R: Hop and drift",
+   "Z: Use item",
+   "C-Up: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Hold A just as the start light turns blue for a rocket start, much as in the original Mario Kart 64.",
+   "Hold R through a long bend and wiggle the stick to charge a mini-turbo, then let go to boost.",
+   "Trail a banana or shell behind you by holding Z. It blocks a shell fired from the back."
+  ],
+  "sources": [
+   "https://gamebanana.com/mods/613207",
+   "https://retrorgb.com/mario-kart-64-amped-up-homebrew-hack.html",
+   "https://patch.wedarobi.com/mk64_amped_up"
+  ],
+  "unsure": [
+   "controls",
+   "expansion",
+   "cpak",
+   "rumble",
+   "tips"
+  ]
+ },
+ {
+  "file": "Animal Forest - Doubutsu no Mori (J) T-Eng Zoinkity 2010-12-02",
+  "players": 4,
+  "genre": "Sim",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Walk",
+   "Z + Stick: Run",
+   "A: Talk, use item, confirm",
+   "B: Pick up items or pull weeds",
+   "R: Map",
+   "Start: Open pockets",
+   "C buttons: Camera indoors"
+  ],
+  "tips": [
+   "Talk to your neighbors often. They hand out errands that earn you furniture and Bells.",
+   "The game follows the console clock, so shops close at night and events happen on set dates.",
+   "Save before turning off the console, using the in-game save option, or someone will scold you."
+  ],
+  "sources": [
+   "https://nookipedia.com/wiki/Doubutsu_no_Mori"
+  ],
+  "unsure": [
+   "rumble",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Army Men - Air Combat (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Fly the helicopter",
+   "Z: Fire machine gun",
+   "A: Fire secondary weapon",
+   "B: Raise or lower the winch",
+   "C-Left/C-Right: Strafe",
+   "C-Up: Overhead map",
+   "C-Down: Change secondary weapon",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Check the overhead map with C-Up so you know where the next objective is before flying off.",
+   "Use the winch gently. Slow down and hover over the cargo or soldier before you lower it.",
+   "Strafe with the C buttons to circle turrets while your guns stay pointed at them."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/armymenaircombat/misc/controls/",
+   "https://archive.org/download/Nintendo64Manuals_201812/Army%20Men%20-%20Air%20Combat%20%28USA%29_text.pdf"
+  ],
+  "unsure": [
+   "cpak",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Bangai-O (EN) v2.0",
+  "players": 1,
+  "genre": "Shooter",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move and fly",
+   "C buttons: Fire in that direction",
+   "Z: Charge and fire missile burst",
+   "A: Jump",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Hold the burst button while surrounded. The closer the danger, the bigger your missile swarm.",
+   "You can shoot down most enemy missiles, so keep firing even when the screen fills up.",
+   "Grab the fruit dropped by wrecked buildings to refill the special attack gauge."
+  ],
+  "sources": [
+   "https://www.hardcoregaming101.net/bangai-o/",
+   "https://www.romhacking.net/translations/7509/",
+   "https://en.wikipedia.org/wiki/Bangai-O"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "cpak",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Banjo-Kazooie (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump (hold to flutter)",
+   "B: Attack",
+   "Z: Crouch",
+   "Z + A: High backflip",
+   "Z + C-Left: Talon Trot",
+   "C-Up: First-person look",
+   "C-Left/C-Right: Rotate camera",
+   "R: Camera behind you"
+  ],
+  "tips": [
+   "Talk to Bottles at every molehill. He teaches the moves you need to reach new places.",
+   "Notes reset if you leave a world or lose a life, so try to collect them all in one visit.",
+   "Press Z and C-Left for Talon Trot to run fast and climb steep slopes."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Banjo-Kazooie"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Banjo-Tooie (USA)",
+  "players": 4,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump",
+   "B: Attack",
+   "Z: Crouch and special moves",
+   "R: Center the camera",
+   "C-Up: First-person look",
+   "C-Left/C-Right: Rotate camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Learn each new move from Jamjars. Many prizes need a skill you pick up in a later world.",
+   "Warp pads save lots of walking, so activate each one as soon as you find it.",
+   "You can play the minigames with up to four people from the main menu."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Banjo-Tooie"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "BattleTanx - Global Assault (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Drive and aim",
+   "Z: Fire main gun",
+   "A: Fire special weapon",
+   "B: Cycle special weapons",
+   "R: Toggle strafe mode",
+   "L: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Pick up crates for guided missiles, lasers and more, then press B to choose which one to use.",
+   "Hold A after launching a guided missile to steer it into your target with the stick.",
+   "Watch for enemy turrets and keep moving. Standing still gets your tank destroyed quickly."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/battletanxglobalassault/misc/controls/",
+   "https://en.wikipedia.org/wiki/BattleTanx:_Global_Assault"
+  ],
+  "unsure": [
+   "expansion",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Beetle Adventure Racing! (USA) (En,Fr,De)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "C-Down: Handbrake",
+   "A + Z: Reverse",
+   "R/Z: Shift up/down (manual)",
+   "C-Up: Change camera",
+   "C-Right: Horn",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Tracks are full of shortcuts. Try driving through anything that looks breakable.",
+   "Smash the crates as you go. They hide points and continues that help you in Championship.",
+   "Tap B while holding A into a sharp turn to power slide without losing much speed."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/beetleadventureracing/misc/controls/",
+   "https://en.wikipedia.org/wiki/Beetle_Adventure_Racing"
+  ],
+  "unsure": [
+   "cpak",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Blast Corps (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Action",
+  "time": "medium",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer or move",
+   "A: Forward",
+   "B: Reverse",
+   "Z: Get out of the vehicle",
+   "R: Vehicle special move",
+   "C-Up/C-Down: Zoom",
+   "C-Left/C-Right: Rotate camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Clear only what stands in the carrier's path first. You can return for the rest later.",
+   "Each vehicle destroys differently. The Ramdozer pushes straight, while others slide or drop.",
+   "Press Z to hop out and switch vehicles when one is better suited to the job."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/blastcorps/misc/controls/",
+   "https://en.wikipedia.org/wiki/Blast_Corps"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Body Harvest (USA)",
+  "players": 1,
+  "genre": "Action",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move or drive",
+   "A: Interact or accelerate",
+   "B: Reverse vehicle",
+   "Z: Fire weapon",
+   "R (hold): Aim mode",
+   "C-Down: Enter or exit vehicle",
+   "D-pad Up/Down: Switch weapon",
+   "C-Left/C-Right: Rotate camera"
+  ],
+  "tips": [
+   "Get into a vehicle whenever you can. It protects you and lets you shoot while moving.",
+   "Keep an eye on fuel, and refill or swap rides before you run dry far from help.",
+   "Protect the civilians. Losing too many people to the aliens will end the mission."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/bodyharvest/misc/controls/",
+   "https://en.wikipedia.org/wiki/Body_Harvest"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Bomberman 64 (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Set or kick a bomb",
+   "B: Pick up and throw",
+   "Z: Detonate remote bomb",
+   "R: Stop a kicked bomb",
+   "C-Left/C-Right: Rotate camera",
+   "C-Up/C-Down: Zoom",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Press A again and again while holding a bomb to pump it up for a bigger blast.",
+   "Bombs can be stepping stones and tools. Try one anywhere you cannot reach by walking.",
+   "Turn the camera with the C buttons before judging a jump or a throw."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/bomberman64/misc/controls/",
+   "https://en.wikipedia.org/wiki/Bomberman_64_(1997_video_game)"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "Bomberman 64 - Arcade Edition (J) T+Eng v1.2 Zoinkity",
+  "players": 4,
+  "genre": "Action",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "D-pad: Move",
+   "A: Place a bomb",
+   "B: Detonate or special action",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Never drop a bomb without first picking the square you will run to when it goes off.",
+   "Blow up soft blocks early to find fire and bomb upgrades before your rivals grab them.",
+   "A kick or glove power-up changes the fight, so learn what each icon does."
+  ],
+  "sources": [
+   "https://n64gamespedia.github.io/gdx/b/bomberman-64-arcade-edition-2001",
+   "https://www.romhacking.net/translations/2755/"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "cpak",
+   "tips"
+  ]
+ },
+ {
+  "file": "Bomberman 64 - The Second Attack! (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Place a bomb",
+   "B: Pick up and throw",
+   "Z: Detonate remote bomb",
+   "R: Stop a kicked bomb",
+   "C-Down: Choose bomb type",
+   "C-Up: Call Pommy",
+   "Start: Pause and map"
+  ],
+  "tips": [
+   "Hold a bomb and spin the stick to make it grow faster before you throw it.",
+   "Feed Pommy items. What you give him changes how he grows and fights.",
+   "A second player can take over Pommy in story mode. Switch from the pause screen."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/bomberman64thesecondattack/misc/controls/"
+  ],
+  "unsure": [
+   "expansion"
+  ]
+ },
+ {
+  "file": "Bomberman Hero (USA)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk and run",
+   "A: Jump",
+   "B: Throw a bomb",
+   "R or C-Down: Set or kick a bomb",
+   "Z: Detonate remote bomb",
+   "C-Left/C-Right: Look around",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Hold B briefly and release to roll a bomb along the ground at enemies ahead of you.",
+   "Jump with A and press B in the air to drop bombs on targets below.",
+   "Collect the gems and crystals. A high score on a stage earns a better rank."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/bombermanhero/misc/controls/",
+   "https://en.wikipedia.org/wiki/Bomberman_Hero"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "Bust-A-Move '99 (USA)",
+  "players": 4,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick/D-pad: Aim the launcher",
+   "A: Fire bubble",
+   "L or Z: Fine aim left",
+   "R: Fine aim right",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Match three or more of one color to pop them. Anything hanging below falls off too.",
+   "Bank shots off the side walls to reach bubbles that are blocked from straight ahead.",
+   "Watch the next bubble and plan two shots ahead instead of firing right away."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/bustamove99/misc/controls/",
+   "https://en.wikipedia.org/wiki/Bust-A-Move_99"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Bust-A-Move 2 - Arcade Edition (USA)",
+  "players": 2,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick/D-pad: Aim the launcher",
+   "A: Fire bubble",
+   "L or Z: Fine aim left",
+   "R: Fine aim right",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Match three of a color to pop them, and aim to cut loose big clusters below.",
+   "Use the walls for bank shots when a straight line is blocked.",
+   "The ceiling drops over time, so clear the top anchors before you run out of room."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Bust-A-Move_2"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Castlevania - Legacy of Darkness (USA)",
+  "players": 1,
+  "genre": "Action",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Move",
+   "A: Jump and grab ledges",
+   "B: Long-range attack",
+   "C-Left: Short-range attack",
+   "C-Down: Use sub-weapon",
+   "C-Right: Open, search, pick up",
+   "R: Camera behind you",
+   "Z: Crouch and slide",
+   "Start: Items"
+  ],
+  "tips": [
+   "Break torches and candles to find sub-weapons, jewels and healing items.",
+   "Press R often to swing the camera behind you, especially before jumps.",
+   "Save at the white crystals whenever you pass one, and keep some healing items spare."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/castlevanialegacyofdarkness/misc/controls/",
+   "https://en.wikipedia.org/wiki/Castlevania:_Legacy_of_Darkness"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Chameleon Twist (J) T+Eng v1 Zoinkity",
+  "players": 4,
+  "genre": "Platform",
+  "time": "medium",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move and guide tongue",
+   "A: Jump",
+   "B: Shoot out tongue",
+   "Z: Stand on your tongue",
+   "R: Aim",
+   "L: Change camera mode",
+   "C buttons: Move and zoom camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Visit the training room first. The tongue moves take a little practice to feel natural.",
+   "Hold B near a wooden post to latch on, then swing across gaps.",
+   "Lick up enemies and spit them back out to knock out other enemies."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/chameleontwist/misc/controls/",
+   "https://en.wikipedia.org/wiki/Chameleon_Twist"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Conker's Bad Fur Day (USA)",
+  "players": 4,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump (hold to hover)",
+   "B: Attack or context action",
+   "Z: Crouch",
+   "Z + A: High jump",
+   "R: Aim with weapons",
+   "C-Left/C-Right: Rotate camera",
+   "C-Up: Zoom",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Stand on a B pad and press B. Conker pulls out whatever the situation calls for.",
+   "Press A again in mid-air and hold it to spin your tail and soften a long fall.",
+   "This one is for grown-ups: crude jokes and gore, so check who is watching."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/conkersbadfurday/misc/controls/",
+   "https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Cruis'n USA (USA) (Rev 2)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "Z: Accelerate",
+   "L or R: Brake",
+   "A: Change view",
+   "B: Change music",
+   "C-Up/C-Down: Shift (manual)",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Pick automatic transmission while you are still learning how the roads twist and turn.",
+   "Watch for oncoming traffic on the two-way stretches and pass when you have room.",
+   "Reach each checkpoint before the clock runs out to keep the race going."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/cruisnusa/misc/controls/",
+   "https://en.wikipedia.org/wiki/Cruis%27n_USA"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Cruis'n World (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "A + tap B: Drift",
+   "C-Down: Turbo",
+   "R: Shift down (manual)",
+   "L or Z: Horn",
+   "C-Up/C-Right: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Save your turbos for long straights, where they gain you the most ground.",
+   "Tap B while holding A to drift through tight bends without braking to a crawl.",
+   "Choose automatic at first, then try manual once you know the tracks."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/cruisnworld/misc/controls/",
+   "https://en.wikipedia.org/wiki/Cruis%27n_World"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Custom Robo (J) T+Eng v1 Binkers87",
+  "players": 2,
+  "genre": "RPG",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move and aim launch",
+   "A: Fire gun",
+   "B (hold, release): Bomb",
+   "Z: Launch pod",
+   "R: Jump and air dash",
+   "C-Down: Melee attack",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Swap gun, bomb, pod, body and legs to suit each opponent. A lost fight is a clue.",
+   "Use walls and blocks as cover, then pop out to fire while your rival reloads.",
+   "Hold B to move the bomb's landing spot and release it where your foe is heading."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/custom-robo-v2/misc/controls/",
+   "https://en.wikipedia.org/wiki/Custom_Robo_(1999_video_game)"
+  ],
+  "unsure": [
+   "controls",
+   "players",
+   "rumble",
+   "cpak",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Densha de Go! 64 (Japan)",
+  "players": 1,
+  "genre": "Sim",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad Up/Down: Change power",
+   "B: Apply more brake",
+   "A: Ease off brake",
+   "C-Up: Emergency brake",
+   "C-Down: Sound horn",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Start braking well before the platform. Stopping on the mark takes early, gentle steps.",
+   "Obey speed limit signs and signals, since breaking them costs you points and time.",
+   "Sound the horn when you pass the sign with an X on a yellow square."
+  ],
+  "sources": [
+   "https://gamefaqs.gamespot.com/n64/575848-densha-de-go-64/faqs/78618",
+   "https://tcrf.net/Densha_de_GO!_64"
+  ],
+  "unsure": [
+   "controls",
+   "cpak",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Diddy Kong Racing (USA) (En,Fr) (Rev 1)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake and reverse",
+   "R: Hop or sharp drift",
+   "Z: Use item or horn",
+   "C-Up/C-Down: Camera",
+   "L: Toggle map",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Press A just as Get Ready fades out to get a starting boost.",
+   "Let go of A right before a boost pad or blue balloon boost for extra speed.",
+   "Grab balloons for items. Picking the same color again upgrades what you carry."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/diddykongracing/misc/controls/",
+   "https://en.wikipedia.org/wiki/Diddy_Kong_Racing"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Donald Duck - Goin' Quackers (USA) (En,Fr,De,Es,It)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk and run",
+   "A: Jump (hold for height)",
+   "A, A: Double jump",
+   "B: Attack or interact",
+   "R: Inventory",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Jump twice in quick succession to reach higher ledges and clear wide gaps.",
+   "Search each level for Huey, Dewey and Louie's toys to unlock more.",
+   "Gyro's Lab is where you save and load, so stop by before you quit."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/donaldduckgoinquackers/misc/controls/",
+   "https://en.wikipedia.org/wiki/Donald_Duck:_Goin%27_Quackers"
+  ],
+  "unsure": [
+   "rumble",
+   "expansion",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Donkey Kong 64 (USA)",
+  "players": 4,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump",
+   "B: Attack",
+   "Z: Crouch",
+   "R: Center the camera",
+   "Z + C-Left: Draw weapon",
+   "Z + C-Up: Play instrument",
+   "C-Left/C-Right: Rotate camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Each Kong collects only bananas of their own color. Swap at the barrels marked with faces.",
+   "Visit Cranky, Funky and Candy to buy new moves, guns and instruments.",
+   "The Expansion Pak must be in the console or the game will not start."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/donkeykong64/misc/controls/",
+   "https://en.wikipedia.org/wiki/Donkey_Kong_64"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Doom 64 (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move and turn",
+   "Z: Fire",
+   "L/R: Strafe",
+   "C-Right: Open doors and use",
+   "C-Left: Run",
+   "A/B: Change weapon",
+   "C-Up: Map",
+   "Start: Pause and menu"
+  ],
+  "tips": [
+   "Press C-Right against walls that look odd. Many hide secret rooms with supplies.",
+   "Keep sidestepping with L and R to dodge fireballs while you keep shooting.",
+   "The game is very dark, so raise the brightness in the options if you cannot see."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/doom64/misc/controls/",
+   "https://en.wikipedia.org/wiki/Doom_64"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "Dr. Mario 64 (USA)",
+  "players": 4,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick/D-pad: Move capsule",
+   "A: Rotate one way",
+   "B: Rotate the other way",
+   "D-pad Down: Drop faster",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Line up four of one color, using capsules and viruses, to clear them.",
+   "Keep the middle of the bottle low. A pile under the neck ends the game.",
+   "Set up chain reactions so falling halves clear more viruses and send junk to rivals."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dr._Mario_64"
+  ],
+  "unsure": [
+   "rumble",
+   "controls",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Duke Nukem - Zero Hour (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Turn and look",
+   "C-Up/C-Down: Move forward and back",
+   "C-Left/C-Right: Strafe",
+   "Z: Fire",
+   "R: Jump",
+   "L: Use item",
+   "B: Open doors, reload",
+   "A + Stick: Choose weapon",
+   "Start: Menu"
+  ],
+  "tips": [
+   "Press B on doors and suspicious objects, and use it to reload some pistols.",
+   "Strafe with the C buttons around corners so enemies cannot line you up.",
+   "Try other control styles in the options if the default layout feels awkward."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/dukenukemzerohour/misc/controls/",
+   "https://en.wikipedia.org/wiki/Duke_Nukem:_Zero_Hour"
+  ],
+  "unsure": [
+   "controls",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Duke Nukem 64 (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Look and turn",
+   "C-Up/C-Down: Move forward and back",
+   "C-Left/C-Right: Sidestep",
+   "Z: Fire",
+   "R: Jump",
+   "B: Crouch",
+   "A: Open and activate",
+   "D-pad: Pick weapon or item",
+   "Start: Menu"
+  ],
+  "tips": [
+   "Press A on switches, doors and odd walls. Secrets are everywhere.",
+   "Save your medkit and jetpack for when you need them, not the first scratch.",
+   "Throw a pipe bomb, then press fire again to set it off when enemies walk near."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/dukenukem64/misc/controls/",
+   "https://en.wikipedia.org/wiki/Duke_Nukem_64"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "Excitebike 64 (USA) (Rev 1)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer and set landing angle",
+   "A: Accelerate",
+   "B: Brake or back up",
+   "R: Power slide",
+   "Z or L: Turbo",
+   "C-Up: Change camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Watch the engine temperature. Too much turbo overheats the bike and slows you down.",
+   "Land with the bike matching the slope, adjusting with the stick, to keep your speed.",
+   "Ease off the turbo on tight sections. It is most useful on long, open straights."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/excitebike64/misc/controls/",
+   "https://en.wikipedia.org/wiki/Excitebike_64"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Extreme-G (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "Z: Accelerate",
+   "B: Brake",
+   "A: Fire primary weapon",
+   "C-Right: Fire secondary weapon",
+   "C-Down: Nitro boost",
+   "R: Power slide",
+   "C-Up: Change view"
+  ],
+  "tips": [
+   "You only get a few nitros per race, so use them on straights and not before tight bends.",
+   "Hold R through sharp corners to slide around them without scraping the walls.",
+   "Watch your shield energy and drive over recharge strips when it runs low."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/extremeg/misc/controls/",
+   "https://en.wikipedia.org/wiki/Extreme-G"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Extreme-G XG2 (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "Z: Accelerate",
+   "A: Fire primary weapon",
+   "C-Right: Fire secondary weapon",
+   "C-Down: Nitro boost",
+   "R: Slide",
+   "C-Up: Rear view",
+   "D-pad Up/Down: Camera distance"
+  ],
+  "tips": [
+   "Hold the primary fire button to charge a stronger shot, then release it.",
+   "Save nitro for long straights. Using it in twisting sections sends you into the walls.",
+   "Press R on the bike select screen if you want to remap the buttons."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/extremeg2/misc/controls/",
+   "https://en.wikipedia.org/wiki/Extreme-G_2"
+  ],
+  "unsure": [
+   "controls",
+   "expansion"
+  ]
+ },
+ {
+  "file": "F-1 World Grand Prix (USA)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "Z or L + A: Reverse",
+   "R: Shift up (manual)",
+   "Z or L: Shift down (manual)",
+   "C-Up: Change view",
+   "C-Left/C-Right/C-Down: Mirrors",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Turn on the driving aids and automatic gears until you learn each circuit.",
+   "Brake before the corner, not in it, and get back on the throttle on the way out.",
+   "Double tap B for anti-lock braking when you come in too fast."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/f1worldgrandprix/misc/controls/",
+   "https://en.wikipedia.org/wiki/F-1_World_Grand_Prix"
+  ],
+  "unsure": [
+   "players",
+   "rumble",
+   "cpak",
+   "expansion"
+  ]
+ }
+]

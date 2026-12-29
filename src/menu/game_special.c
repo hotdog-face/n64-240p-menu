@@ -206,12 +206,46 @@ static const game_special_t specials[] = {
         .description = "A party pack of minigames made by the N64brew community for 1 to 4 "
                        "players, with CPU players filling empty seats. Coin rushes, rhythm "
                        "games, brawls and more." },
+    {   .tokens = { "240psuite", NULL, NULL, NULL }, .art_code = "240P",
+        .title = "240p Test Suite", .developer = "Artemio Urbina",
+        .description = "Test patterns and tools for setting up your TV: sharpness, colour, "
+                       "overscan, scrolling, lag and sound sync." },
     {   .tokens = { "pop-parade", NULL, NULL, NULL }, .art_code = "HPOP",
         .title = "Pop Parade", .developer = "n64-240p-menu",
         .release_jp = "2026-12-19", .release_us = "2026-12-19", .release_eu = "2026-12-19",
         .description = "Pop balloons for 60 seconds with up to four friends. Gold stars are "
                        "worth five, bombs cost three. Press A on the title to join; CPU "
                        "players fill the empty seats." },
+    {   .tokens = { "pandemonium", NULL, NULL, NULL }, .art_code = "HPAN",
+        .title = "Pandemonium", .developer = "Boxingbruin & team",
+        .release_jp = "2026-02-02", .release_us = "2026-02-02", .release_eu = "2026-02-02",
+        .description = "A dark-fantasy boss fight built from scratch for the N64. You are a knight bound to the De"
+                       "mon King; dodge, lock on and strike your way past the Guardian of the Shackled Sun." },
+    {   .tokens = { "botboy", NULL, NULL, NULL }, .art_code = "HBOT",
+        .title = "BotBoy! 64", .developer = "cypressru & team",
+        .release_jp = "2026-12-19", .release_us = "2026-12-19", .release_eu = "2026-12-19",
+        .description = "BotBoy falls into a mine run by rogue machines and loses his limbs. Every part you win bac"
+                       "k changes how he moves. Six levels, ranked times and two-player split screen." },
+    {   .tokens = { "teeworlds", NULL, NULL, NULL }, .art_code = "HTEE",
+        .title = "Teeworlds 64", .developer = "elohmeier",
+        .release_jp = "2026-08-23", .release_us = "2026-08-23", .release_eu = "2026-08-23",
+        .description = "The PC arena shooter with grappling hooks, on an N64 cartridge. Five modes including Captu"
+                       "re the Flag, computer opponents, and split screen for up to four." },
+    {   .tokens = { "blobby", NULL, NULL, NULL }, .art_code = "HBLB",
+        .title = "Blobby 64", .developer = "Guido Scheffler",
+        .release_jp = "2026-12-15", .release_us = "2026-12-15", .release_eu = "2026-12-15",
+        .description = "Two blobs, one ball, one net. The classic Blobby Volley 2 brought to the N64, with a frien"
+                       "d or against the computer at six difficulty levels." },
+    {   .tokens = { "voidstrider", NULL, NULL, NULL }, .art_code = "HVST",
+        .title = "VoidStrider64", .developer = "Amanda Hariette-Scott",
+        .release_jp = "2026-07-03", .release_us = "2026-07-03", .release_eu = "2026-07-03",
+        .description = "A neon arena shooter that floats over an endless tunnel. Fly with the stick, fire with the"
+                       " C buttons, collect shards and keep your multiplier alive. Early version." },
+    {   .tokens = { "capture-the-flag", NULL, NULL, NULL }, .art_code = "HCTF",
+        .title = "Capture the Flag", .developer = "gmcnaught",
+        .release_jp = "2026-10-19", .release_us = "2026-10-19", .release_eu = "2026-10-19",
+        .description = "Red against blue in one small arena, for two to four players or the computer. Steal three "
+                       "flags, carry them home, and kick anyone running off with yours." },
 };
 
 #define N_SPECIAL ((int)(sizeof(specials) / sizeof(specials[0])))

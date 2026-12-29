@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include <libdragon.h>
 
 #include "boot_io.h"
@@ -5,6 +7,9 @@
 #include "cheats.h"
 #include "cic.h"
 #include "reboot.h"
+#ifdef SOFT_RETURN
+#include "soft_return.h"
+#endif
 
 /**
  * Selects the base IO address for the configured boot device.
@@ -20,7 +25,28 @@ static io32_t *boot_get_device_base (boot_params_t *params) {
     return device_base_address;
 }
 
-static cic_type_t boot_detect_cic (boot_params_t *params) {
+/* Where the original boot code leaves the memory size, and where an EverDrive looks for it after RESET. */
+#define LOWMEM_MEMORY_SIZE  (*(volatile uint32_t *) (0xA0000318))
+
+/**
+ * Tells whether the IPL3 is libdragon's own (used by most new homebrew).
+ *
+ * On a cold start that IPL3 clears all of the memory and does not store the memory size
+ * again. The EverDrive's bootloader reads it after RESET, finds 0 and hangs without a
+ * picture. Such a game is started without resetting the memory: its IPL3 then leaves
+ * the first 0x400 bytes alone, the same way the bootloader starts this menu.
+ */
+static bool boot_is_libdragon_ipl3 (const uint8_t *ipl3) {
+    static const char id[] = "Libdragon IPL3";
+    for (int i = 0; i + (int) (sizeof(id)) - 1 <= IPL3_LENGTH; i++) {
+        if (memcmp(&ipl3[i], id, sizeof(id) - 1) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static cic_type_t boot_detect_cic (boot_params_t *params, bool *libdragon_ipl3) {
     io32_t *base = boot_get_device_base(params);
 
     uint8_t ipl3[IPL3_LENGTH] __attribute__((aligned(8)));
@@ -28,6 +54,8 @@ static cic_type_t boot_detect_cic (boot_params_t *params) {
     data_cache_hit_writeback_invalidate(ipl3, sizeof(ipl3));
     dma_read_raw_async(ipl3, (uint32_t) (&base[16]), sizeof(ipl3));
     dma_wait();
+
+    *libdragon_ipl3 = boot_is_libdragon_ipl3(ipl3);
 
     return cic_detect(ipl3);
 }
@@ -40,7 +68,11 @@ static cic_type_t boot_detect_cic (boot_params_t *params) {
  * @param params Boot configuration and state. Fields read include device_type, tv_type, detect_cic_seed, and cheat_list. On return this function may modify params->tv_type (when passthrough normalization is applied) and params->cic_seed (when detect_cic_seed is true).
  */
 void boot (boot_params_t *params) {
-    cic_type_t cic_type = boot_detect_cic(params);
+    bool libdragon_ipl3 = false;
+    cic_type_t cic_type = boot_detect_cic(params, &libdragon_ipl3);
+#ifdef EMU_OLD_BOOT
+    libdragon_ipl3 = false;
+#endif
 
     if (params->detect_cic_seed) {
         params->cic_seed = cic_get_seed(cic_type);
@@ -127,6 +159,16 @@ void boot (boot_params_t *params) {
         cpu_io_write(&ipl3_dst[i], io_read((uint32_t) (&ipl3_src[i])));
     }
 
+    if (libdragon_ipl3) {
+        LOWMEM_MEMORY_SIZE = get_memory_size();
+    }
+
+#ifdef SOFT_RETURN
+    static uint32_t no_cheats[4] = { 0xFF000000 | (SOFT_RETURN_HOOK & 0xFFFFFF), 0, 0, 0 };   /* FF: where the engine goes */
+    if (soft_return_place(get_tv_type()) && !params->cheat_list) {
+        params->cheat_list = no_cheats;
+    }
+#endif
     bool cheats_installed = cheats_install(cic_type, params->cheat_list);
 
     register uint32_t skip_rdram_reset asm ("a0");
@@ -136,7 +178,7 @@ void boot (boot_params_t *params) {
     register uint32_t cic_seed asm ("s6");
     register uint32_t version asm ("s7");
 
-    skip_rdram_reset = cheats_installed;
+    skip_rdram_reset = cheats_installed || libdragon_ipl3;
     boot_device = (params->device_type & 0x01);
     tv_type = (params->tv_type & 0x03);
     reset_type = BOOT_RESET_TYPE_COLD;

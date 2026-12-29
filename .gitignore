@@ -36,3 +36,7 @@
 /build-emu/
 /fs-emu/
 /output-emu/
+/src/menu/views/emu_script.h
+/build-test/
+/fs-test/
+/output-test/

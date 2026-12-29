@@ -218,6 +218,13 @@ flashcart_err_t flashcart_deinit (void) {
 }
 
 /**
+ * @brief Copy the last game's save from the flashcart to the SD card, when the flashcart needs that.
+ */
+flashcart_save_result_t flashcart_store_save (void) {
+    return flashcart->store_save ? flashcart->store_save() : FLASHCART_SAVE_RESULT_NONE;
+}
+
+/**
  * @brief Check if the flashcart has a specific feature.
  * 
  * @param feature The feature to check.

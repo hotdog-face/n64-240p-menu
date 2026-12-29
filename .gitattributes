@@ -2,5 +2,7 @@
 # These are all bash scripts and should use lf
 *.sh text eol=lf
 *.yml text eol=lf
+# patches must match libdragon, which uses lf
+*.patch text eol=lf
 
 src/libs/** linguist-vendored

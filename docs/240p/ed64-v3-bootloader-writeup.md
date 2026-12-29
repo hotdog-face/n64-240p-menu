@@ -6,6 +6,10 @@ this project: the root cause of the intermittent `ERROR:91` boot failures on
 V-series carts, and a working true-240p (progressive scan) conversion of the menu.
 Patchset attached (`n64ever-240p-patchset.diff`, 14 files); details below.
 
+> **Update, December 2026:** size is not the only cause. A 1.9 MB build also gave ERROR:91 at every start while its file was
+> split into many pieces on the SD card (28 in the copy we measured), and started once the same file was stored in one piece.
+> See [ERROR:91 in the README](../../README.md#error91).
+
 ## Part 1 — ERROR:91 on ED64 V3 is a bootloader load-size problem
 
 **Symptom:** flashing a built `OS64.v64` sometimes produces

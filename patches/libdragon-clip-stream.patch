@@ -1,0 +1,13 @@
+diff --git a/src/video/mpeg1.c b/src/video/mpeg1.c
+index c3be9840e..d4113bf7e 100644
+--- a/src/video/mpeg1.c
++++ b/src/video/mpeg1.c
+@@ -145,7 +145,7 @@ static video_t *mpeg1_open(const char *fn, const video_parms_t *parms) {
+ 	// the data to flow directly from the DMA into the buffers
+ 	// without any intervening memcpy. We keep buffering on
+ 	// for other supports like SD cards.
+-	if (strncmp(fn, "rom:/", 5) == 0) {
++	if (strncmp(fn, "rom:/", 5) == 0 || strncmp(fn, "clip:/", 6) == 0) {
+ 		setvbuf(mp1->buf->fh, NULL, _IONBF, 0);
+ 	}
+ 

@@ -1,6 +1,9 @@
 #include <libdragon.h>
 
 #include "actions.h"
+#ifdef SOFT_RETURN
+#include "boot/soft_return.h"
+#endif
 
 
 /* Frames before the first auto-repeat after a press. Raised from 6 for the 60fps render: at
@@ -28,6 +31,7 @@ static void actions_clear (menu_t *menu) {
     menu->actions.settings = false;
     menu->actions.lz_context = false;
     menu->actions.star = false;
+    menu->actions.flip = false;
     menu->actions.alt = false;
 }
 
@@ -116,20 +120,7 @@ static void actions_update_buttons (menu_t *menu) {
         }
     }
 
-    /* v11 DIAGNOSTIC: log raw button words to the SD black box so aftermarket-pad
-       mappings (Brawler64) can be verified. Bounded; removed once mapping confirmed. */
-    if (pressed.raw) {
-        extern void menu_diag_log (const char *fmt, ...);
-        static int diag_presses = 0;
-        if (diag_presses < 300) {
-            diag_presses++;
-            menu_diag_log("btn a=%d b=%d z=%d start=%d L=%d R=%d cu=%d cd=%d cl=%d cr=%d du=%d dd=%d dl=%d dr=%d\n",
-                pressed.a, pressed.b, pressed.z, pressed.start, pressed.l, pressed.r,
-                pressed.c_up, pressed.c_down, pressed.c_left, pressed.c_right,
-                pressed.d_up, pressed.d_down, pressed.d_left, pressed.d_right);
-        }
-    }
-
+    if (pressed.c_left) menu->actions.flip = true;        /* home: the back of the box */
     if (pressed.c_right) {
         menu->actions.star = true;     /* alongside go_fast/go_right; the home screen picks */
     }
@@ -157,6 +148,11 @@ void actions_init (void) {
 
 void actions_update (menu_t *menu) {
     joypad_poll();
+#ifdef SOFT_RETURN
+    if (joypad_get_buttons(JOYPAD_PORT_1).raw == SOFT_RETURN_BUTTONS) {
+        soft_return_wanted = true;
+    }
+#endif
 
     actions_clear(menu);
     actions_update_direction(menu);

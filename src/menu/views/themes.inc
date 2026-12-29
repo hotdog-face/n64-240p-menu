@@ -16,12 +16,16 @@
 #define THEME_GRAPE     5
 #define THEME_DD        6
 #define THEME_ORIGINAL  7
-#define THEME_COUNT     8
+#define THEME_ICE       8
+#define THEME_ATOMIC    9
+#define THEME_KIOSK     10
+#define THEME_COUNT     11
 
 static const char *theme_names[THEME_COUNT] = {
     "Paint", "Pikachu", "Japan Box", "Classic", "iQue", "Grape", "Showcase", "Original",
 };
-#define THEME_PICK      7   /* themes the user can pick (Original is retired: no way back into it) */
+static const uint8_t theme_order[] = { 2, 0, 1, 3, 4, 5, 6, 8, 9, 10 };   /* the R menu's order; 7 (Original) is not in it */
+#define THEME_PICK      (int)sizeof theme_order   /* themes the user can pick (Original is retired: no way back into it) */
 
 #define RGB(r, g, b)  RGBA32((r), (g), (b), 0xFF)
 #define T_NONE        RGBA32(0, 0, 0, 0)
@@ -37,13 +41,52 @@ static void t_text(int font, int x, int y, int w, int align, color_t c, color_t 
                      font, x, y, s, strlen(s));
 }
 
+/* Distance between two baselines, in rows. */
+static int t_line_step(int font) {
+    int n = 3, st = 0;
+    rdpq_paragraph_t *p = rdpq_paragraph_build(&(rdpq_textparms_t){ 0 }, font, "A\nA", &n);
+    if (p) { if (p->nchars >= 2) st = abs(p->chars[1].y - p->chars[0].y); rdpq_paragraph_free(p); }
+    return st > 0 ? st : 13;
+}
+
 /* Wrapped text block (description etc.), clipped to h rows. */
 static void t_para(int font, int x, int y, int w, int h, color_t c, const char *s) {
     rdpq_font_t *f = (rdpq_font_t *)rdpq_text_get_font(font);
     if (!f || !s || !s[0]) return;
     rdpq_font_style(f, STL_INK, &(rdpq_fontstyle_t){ .color = c, .outline_color = T_NONE });
-    rdpq_text_printn(&(rdpq_textparms_t){ .style_id = STL_INK, .width = w, .height = h, .wrap = WRAP_WORD },
-                     font, x, y, s, strlen(s));
+    const rdpq_textparms_t tp = { .style_id = STL_INK, .width = w, .height = h, .wrap = WRAP_WORD };
+    int len = strlen(s);
+    /* Too long for the box: end on a whole word with "..." instead of stopping mid-sentence.
+       Worked out once per text; short strings (cover names) skip this. */
+    static char cut[400]; static const char *cs = NULL; static int cw = 0, ch = 0, clen = 0;
+    static char chead[24];
+    if (len > 40) {
+        if (cs != s || cw != w || ch != h || strncmp(chead, s, sizeof chead - 1)) {
+            cs = s; cw = w; ch = h; snprintf(chead, sizeof chead, "%s", s);
+            snprintf(cut, sizeof cut, "%s", s);
+            /* rows that fit: one line box, then a line step for each further row */
+            const int step = t_line_step(font), rows = h < step + 3 ? 1 : 1 + (h - step - 3) / step;
+            const rdpq_textparms_t free_h = { .style_id = STL_INK, .width = w, .wrap = WRAP_WORD };
+            bool dots = len > (int)sizeof cut - 1;
+            for (int guard = 0; guard < 80; guard++) {
+                int all = strlen(cut), n = all, lines = 0;
+                rdpq_paragraph_t *par = rdpq_paragraph_build(&free_h, font, cut, &n);
+                if (par) { int y0 = 9999, y1 = -9999;                     /* chars are sorted for drawing, not in reading order */
+                           for (int k = 0; k < par->nchars; k++) { int y = par->chars[k].y; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+                           lines = par->nchars ? 1 + (y1 - y0 + step / 2) / step : 0;
+                           rdpq_paragraph_free(par); }
+                if (lines <= rows && !(guard == 0 && dots)) break;
+                n = all - (guard > 0 || dots ? 4 : 1);                   /* drop the last word (and the old dots) */
+                if (lines > rows * 2) n = all * rows * 3 / 2 / lines;    /* far too long: jump closer first */
+                while (n > 0 && cut[n] != ' ') n--;
+                while (n > 0 && (cut[n - 1] == ' ' || cut[n - 1] == ',' || cut[n - 1] == '.')) n--;
+                strcpy(cut + n, "...");
+            }
+            clen = strlen(cut);
+        }
+        s = cut; len = clen;
+    }
+    rdpq_text_printn(&tp, font, x, y, s, len);
 }
 
 /* Translucent rectangle (alpha in c.a). */
@@ -93,7 +136,7 @@ typedef struct { int x0, y0, x1, y1; bool ok; } t_rect_t;
 static float t_aspect(int i) {
     if (i < 0 || i >= fav_count) return 1.0f;
     component_boxart_t *b = boxart_cache[fav_indices[i]];
-    if (b && !b->loading && b->image && b->image->height) return (float)b->image->width / b->image->height;
+    if (b && !b->loading && b->image && b->image->height) return (float)b->image->width / (b->image->height < 90 && b->image->width > 100 ? b->image->height * 2 : b->image->height);
     return fav_entry_cache[fav_indices[i]].destination_code == 'J' ? 112.0f / 158.0f : 158.0f / 112.0f;
 }
 static menu_t *t_menu = NULL;   /* set by draw_home_theme, for placeholder names */
@@ -122,7 +165,7 @@ static t_rect_t t_cover(int i, int x, int y, int w, int h, color_t ph) {
             char nb[64]; const char *nm = t_row_name(t_menu, i, nb, sizeof nb);
             int lum = ph.r * 3 + ph.g * 6 + ph.b;
             color_t ink = lum > 1300 ? RGBA32(0x30, 0x30, 0x38, 0xFF) : RGBA32(0xF0, 0xF0, 0xF0, 0xFF);
-            t_para(FNT_SMALL, r.x0 + 3, (r.y0 + r.y1) / 2 - 7, r.x1 - r.x0 - 6, 24, ink, nm);
+            t_para(t_fs, r.x0 + 3, (r.y0 + r.y1) / 2 - 7, r.x1 - r.x0 - 6, 24, ink, nm);
         }
     }
     return r;
@@ -282,29 +325,29 @@ static void t_title(int x, int y, int w, int align, color_t c, color_t oc, const
     int fit = w;
     /* A special edition's name IS its subtitle ("Mario Kart 64: Amped Up"): never cut it. */
     bool keep_sub = sel_fav >= 0 && sel_fav < fav_count && fav_entry_cache[fav_indices[sel_fav]].special >= 0;
-    if (!keep_sub && p_text_w(FNT_BIG, buf) > fit) {
+    if (!keep_sub && p_text_w(t_fb, buf) > fit) {
         const char *cuts[3] = { ": ", " - ", " (" };
         for (int k = 0; k < 3; k++) { char *p = strstr(buf, cuts[k]); if (p && p != buf) *p = 0; }
     }
-    if (p_text_w(FNT_BIG, buf) <= fit) {
+    if (p_text_w(t_fb, buf) <= fit) {
         int sx = (align == ALIGN_CENTER) ? x - 12 : (align == ALIGN_RIGHT) ? x - 24 : x;
-        t_text(FNT_BIG, sx, y, w + 24, align, c, oc, buf);
-        int tw = p_text_w(FNT_BIG, buf);
+        t_text(t_fb, sx, y, w + 24, align, c, oc, buf);
+        int tw = p_text_w(t_fb, buf);
         int x1 = (align == ALIGN_CENTER) ? x + (w + tw) / 2 : (align == ALIGN_RIGHT) ? x + w : x + tw;
         t_star_at((x1 + 16 < x + w + 14) ? x1 + 16 : x + w + 14, y - 9);
         return; }
     /* still too long for the big letters: the whole title in the regular font */
-    int tw = p_text_w(FNT_SMALL, s);
+    int tw = p_text_w(t_fs, s);
     if (tw <= w) {
-        t_text(FNT_SMALL, x, y - 4, w, align, c, oc, s);
+        t_text(t_fs, x, y - 4, w, align, c, oc, s);
         int x1 = (align == ALIGN_CENTER) ? x + (w + tw) / 2 : (align == ALIGN_RIGHT) ? x + w : x + tw;
         t_star_at(x1 + 14, y - 9);
     } else {   /* two lines, word-wrapped, instead of cutting the name off */
         t_title_lines = 2;
-        rdpq_font_t *f = (rdpq_font_t *)rdpq_text_get_font(FNT_SMALL);
+        rdpq_font_t *f = (rdpq_font_t *)rdpq_text_get_font(t_fs);
         if (f) rdpq_font_style(f, STL_INK, &(rdpq_fontstyle_t){ .color = c, .outline_color = oc });
         rdpq_text_print(&(rdpq_textparms_t){ .style_id = STL_INK, .width = w, .height = 26, .align = align,
-                                             .wrap = WRAP_WORD, .line_spacing = -2 }, FNT_SMALL, x, y - 11, s);
+                                             .wrap = WRAP_WORD, .line_spacing = -2 }, t_fs, x, y - 11, s);
         t_star_at(x + w + 14, y - 13);
     }
 }
@@ -312,312 +355,14 @@ static void t_title(int x, int y, int w, int align, color_t c, color_t oc, const
 /* A round controller-style button glyph with a letter, then its label. Returns x after. */
 static int t_button(int x, int y, char letter, color_t bg, color_t fg, const char *label, color_t lc) {
     char s[2] = { letter, 0 };
-    int lw = p_text_w(FNT_SMALL, s);
+    int lw = p_text_w(t_fs, s);
     int bw = lw + 12 > 24 ? lw + 12 : 24;
     p_rbox(x, y - 11, x + bw, y + 2, 10, bg);
-    t_text(FNT_SMALL, x + (bw - lw) / 2, y - 1, 0, ALIGN_LEFT, fg, T_NONE, s);
-    t_text(FNT_SMALL, x + bw + 5, y - 1, 0, ALIGN_LEFT, lc, T_NONE, label);
-    return x + bw + 5 + p_text_w(FNT_SMALL, label) + 16;
+    t_text(t_fs, x + (bw - lw) / 2, y - 1, 0, ALIGN_LEFT, fg, T_NONE, s);
+    t_text(t_fs, x + bw + 5, y - 1, 0, ALIGN_LEFT, lc, T_NONE, label);
+    return x + bw + 5 + p_text_w(t_fs, label) + 16;
 }
 
-/* ================================================================
-   1. PIKACHU EDITION: yellow and blue like the console. Diagonal
-   stripes, a sliding cover shelf, big title on the blue half.
-   ================================================================ */
-static void draw_theme_pikachu(menu_t *menu) {
-    int sfi = fav_indices[sel_fav];
-    grid_entry_t *ec = car_prepare(menu);
-    const color_t YEL = RGB(0xF8, 0xC8, 0x18), YEL2 = RGB(0xF0, 0xB4, 0x10);
-    const color_t BLU = RGB(0x20, 0x48, 0xA8), NAVY = RGB(0x14, 0x2C, 0x70), RED = RGB(0xE0, 0x30, 0x28);
-
-    ui_components_box_draw(0, 0, DISPLAY_WIDTH, 132, YEL);
-    rdpq_mode_push();
-    rdpq_set_mode_fill(YEL2);
-    for (int y = 0; y < 132; y += 2)                      /* 45-degree stripes (2 rows = 4 px) */
-        for (int x0 = -240 + ((y * 2) % 48); x0 < DISPLAY_WIDTH; x0 += 48)
-            if (x0 + 20 > 0) rdpq_fill_rectangle(x0 < 0 ? 0 : x0, y, x0 + 20, y + 2);
-    rdpq_mode_pop();
-    ui_components_box_draw(0, 132, DISPLAY_WIDTH, DISPLAY_HEIGHT, BLU);
-    ui_components_box_draw(0, 132, DISPLAY_WIDTH, 134, NAVY);
-
-    t_text(FNT_BIG, 48, 56, 0, ALIGN_LEFT, NAVY, T_NONE, "GAME SHELF");
-    char line[64];
-    snprintf(line, sizeof line, "%s  -  %d games", shelves[active_shelf].name, fav_count);
-    t_text(FNT_SMALL, 48, 70, 0, ALIGN_LEFT, NAVY, T_NONE, line);
-    snprintf(line, sizeof line, "%d / %d", sel_fav + 1, fav_count);
-    t_text(FNT_SMALL, 452, 56, 156, ALIGN_RIGHT, NAVY, T_NONE, line);
-
-    t_rect_t s = t_row(320, 104, 54, 44, 150, 74, 132, NAVY);
-    if (s.x1 > s.x0) t_frame(s.x0 - 4, s.y0 - 2, s.x1 + 4, s.y1 + 2, 3, RED);
-
-    const char *title = car_title(menu, ec, sfi);
-    t_title(48, 168, 390, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), NAVY, title);
-    t_text(FNT_SMALL, 48, 184, 380, ALIGN_LEFT, YEL, T_NONE, t_meta_line(line, sizeof line, "  -  "));
-    int x = 48;
-    x = t_button(x, 206, 'A', RED, RGB(0xFF, 0xFF, 0xFF), "Play", RGB(0xFF, 0xFF, 0xFF));
-    x = t_button(x, 206, 'R', RGB(0x30, 0xA0, 0x48), RGB(0xFF, 0xFF, 0xFF), "Menu", RGB(0xFF, 0xFF, 0xFF));
-    x = t_button(x, 206, 'L', YEL, NAVY, "Shelf", RGB(0xFF, 0xFF, 0xFF));
-    (void)t_button(x, 206, 'Z', YEL, NAVY, "Random", RGB(0xFF, 0xFF, 0xFF));
-
-    p_rbox(446, 144, 606, 206, 8, RGB(0xFF, 0xFF, 0xFF));
-    t_snap(450, 146, 152, 58, NAVY);
-}
-
-/* ================================================================
-   2. JAPAN BOX: the big front cover on a pale grey page, an info
-   card with coloured chips, a strip of small covers.
-   ================================================================ */
-/* Japan Box hero: the sharp cover baked at display size (1:1 blit), else the small front scaled */
-static t_rect_t t_hero(int x, int y, int w, int h) {
-    component_boxart_t *sb = insp_boxart;
-    if (insp_is_hero && sb && !sb->loading && sb->image && insp_boxart_fav == fav_indices[sel_fav]) {
-        surface_t *img = sb->image;
-        int dw = img->width, dh = img->height;
-        t_rect_t r = { x + (w - dw) / 2, y + (h - dh) / 2, 0, 0, true };
-        r.x1 = r.x0 + dw; r.y1 = r.y0 + dh;
-        rdpq_mode_push(); rdpq_set_mode_copy(false);
-        rdpq_tex_blit(img, r.x0, r.y0, NULL);
-        rdpq_mode_pop();
-        return r;
-    }
-    return t_cover(sel_fav, x, y, w, h, RGB(0xC4, 0xC4, 0xCA));
-}
-
-static void draw_theme_japan(menu_t *menu) {
-    int sfi = fav_indices[sel_fav];
-    grid_entry_t *ec = car_prepare(menu);
-    const color_t PAGE = RGB(0xE4, 0xE2, 0xDE), WHITE = RGB(0xFF, 0xFF, 0xFF), INK = RGB(0x1C, 0x1C, 0x22);
-    const color_t RED = RGB(0xD8, 0x20, 0x28), BLU = RGB(0x20, 0x50, 0xC0), GRN = RGB(0x20, 0x90, 0x40), YEL = RGB(0xF0, 0xB0, 0x10);
-    const color_t GREY = RGB(0x70, 0x70, 0x78);
-
-    /* paper page with a white header band (the spine of a Japanese box) */
-    ui_components_box_draw(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT, PAGE);
-    ui_components_box_draw(0, 0, DISPLAY_WIDTH, 44, WHITE);
-    ui_components_box_draw(0, 44, DISPLAY_WIDTH, 46, RED);
-    t_text(FNT_SMALL, 36, 37, 0, ALIGN_LEFT, RED, T_NONE, "NINTENDO 64");
-    {   const char *jp = "\xE3\x82\xBD\xE3\x83\x95\xE3\x83\x88\xE4\xB8\x80\xE8\xA6\xA7";   /* "soft ichiran" = game list */
-        t_text(FNT_SMALL, 200, 37, 0, ALIGN_LEFT, INK, T_NONE, jp);
-        char sh[48]; snprintf(sh, sizeof sh, "%s", shelves[active_shelf].name);
-        t_text(FNT_SMALL, 200 + p_text_w(FNT_SMALL, jp) + 14, 37, 0, ALIGN_LEFT, GREY, T_NONE, sh); }
-    char cnt[24]; snprintf(cnt, sizeof cnt, "%d / %d", sel_fav + 1, fav_count);
-    t_text(FNT_SMALL, 400, 37, 130, ALIGN_RIGHT, GREY, T_NONE, cnt);
-    const color_t sq[4] = { RED, YEL, GRN, BLU };
-    for (int k = 0; k < 4; k++) ui_components_box_draw(540 + k * 16, 29, 554 + k * 16, 38, sq[k]);
-
-    /* the box, as big and sharp as the page allows, with a paper shadow. A new pick slides in. */
-    static int last_sel = -1; static uint32_t slide_t0 = 0;
-    if (sel_fav != last_sel) { last_sel = sel_fav; slide_t0 = get_ticks_ms(); }
-    uint32_t st = get_ticks_ms() - slide_t0;
-    int slide = st < 160 ? (int)(14.0f * (1.0f - st / 160.0f) * (1.0f - st / 160.0f)) : 0;
-    t_rect_t c = t_hero(30 - slide, 54, 252, 160);
-    if (c.x1 > c.x0) {
-        t_shade(c.x0 + 5, c.y1, c.x1 + 5, c.y1 + 3, RGBA32(0, 0, 0, 0x40));
-        t_shade(c.x1, c.y0 + 3, c.x1 + 5, c.y1, RGBA32(0, 0, 0, 0x40));
-    }
-
-    /* info card */
-    const int cx0 = 298, cx1 = 610;
-    p_rbox(cx0, 54, cx1, 166, 8, WHITE);
-    const char *title = car_title(menu, ec, sfi);
-    t_title(cx0 + 14, 80, cx1 - cx0 - 40, ALIGN_LEFT, INK, T_NONE, title);
-    int dy = (t_title_lines > 1) ? 8 : 0;   /* a two-line title pushes the rest down */
-    t_text(FNT_SMALL, cx0 + 14, 94 + dy, cx1 - cx0 - 28, ALIGN_LEFT, GREY, T_NONE, t_dev());
-    char y[8], tag[24]; t_year(y, sizeof y);
-    int x = cx0 + 14;
-    if (y[0]) { snprintf(tag, sizeof tag, "%s", y); x = p_tag(x, 101 + dy, tag, GRN); }
-    if (ec->game_code[0] == 'N' || ec->game_code[0] == 'C' || ec->game_code[0] == 'D')
-        x = p_tag(x, 101 + dy, region_label(ec->destination_code), BLU);
-    if (ec->has_save > 0) x = p_tag(x, 101 + dy, "Saved", RED);
-    if (vid_available(menu)) x = p_tag(x, 101 + dy, "Video: R", RGB(0x70, 0x40, 0xC0));
-    t_para(FNT_SMALL, cx0 + 14, 132 + dy, cx1 - cx0 - 28, 30 - dy, INK, t_desc());
-
-    /* strip of neighbouring covers; the picked one sits a little larger in a red frame */
-    const int slot = 44, mid = (cx0 + cx1) / 2;
-    for (int i = sel_fav - 3; i <= sel_fav + 3; i++) {
-        if (i < 0 || i >= fav_count || i == sel_fav) continue;
-        int x0 = mid + (i - sel_fav) * slot - 19;
-        t_cover(i, x0, 175, 38, 32, RGB(0xD2, 0xD0, 0xCC));
-    }
-    {   t_rect_t r = t_cover(sel_fav, mid - 23, 171, 46, 40, RGB(0xD2, 0xD0, 0xCC));
-        if (r.x1 > r.x0) t_frame(r.x0 - 3, r.y0 - 3, r.x1 + 3, r.y1 + 3, 2, RED); }
-
-    /* how to use it, in the N64's own button colours */
-    const color_t NA = RGB(0x24, 0x48, 0xC8), NC = RGB(0xF0, 0xB8, 0x10), NG = RGB(0x6C, 0x6C, 0x74);
-    int hx = 36;
-    hx = t_button(hx, 233, 'A', NA, WHITE, "Play", INK);
-    hx = t_button(hx, 233, '>', NC, INK, "Star", INK);        /* yellow C-button, arrow = C-Right */
-    hx = t_button(hx, 233, 'L', NG, WHITE, "Shelf", INK);
-    hx = t_button(hx, 233, 'R', NG, WHITE, "Menu", INK);
-    (void)t_button(hx, 233, 'Z', NG, WHITE, "Surprise", INK);
-}
-
-/* ================================================================
-   3. CLASSIC: dark, the console's four colours, covers on a shelf
-   with a reflection, a centred title.
-   ================================================================ */
-static void draw_theme_classic(menu_t *menu) {
-    int sfi = fav_indices[sel_fav];
-    grid_entry_t *ec = car_prepare(menu);
-    const color_t BG = RGB(0x12, 0x12, 0x16), GREY = RGB(0x90, 0x90, 0x98), WHITE = RGB(0xF0, 0xF0, 0xF4);
-
-    ui_components_box_draw(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT, BG);
-    ui_components_box_draw(0, 128, DISPLAY_WIDTH, 129, RGB(0x26, 0x26, 0x2E));   /* shelf edge */
-
-    const color_t sq[4] = { RGB(0xE0, 0x30, 0x28), RGB(0xF0, 0xB8, 0x10), RGB(0x20, 0xA0, 0x40), RGB(0x20, 0x58, 0xD0) };
-    for (int k = 0; k < 4; k++)
-        ui_components_box_draw(44 + (k & 1) * 12, 34 + (k >> 1) * 6, 54 + (k & 1) * 12, 39 + (k >> 1) * 6, sq[k]);
-    char line[64];
-    snprintf(line, sizeof line, "%s games", shelves[active_shelf].name);
-    t_text(FNT_BIG, 76, 48, 0, ALIGN_LEFT, WHITE, T_NONE, line);
-    snprintf(line, sizeof line, "%d / %d", sel_fav + 1, fav_count);
-    t_text(FNT_SMALL, 452, 46, 156, ALIGN_RIGHT, GREY, T_NONE, line);
-
-    t_rect_t s = t_row(320, 92, 70, 50, 160, 52, 132, RGB(0x2A, 0x2A, 0x32));
-    /* reflection: the selection's cover flipped under it, darkened */
-    component_boxart_t *b = boxart_cache[sfi];
-    if (s.ok && b && !b->loading && b->image) {
-        surface_t *img = b->image;
-        float sc = (float)(s.x1 - s.x0) / img->width;
-        int rh = 14;
-        rdpq_set_scissor(0, s.y1 + 1, DISPLAY_WIDTH, s.y1 + 1 + rh);
-        rdpq_mode_push();
-            rdpq_set_mode_standard();
-            rdpq_mode_filter(FILTER_BILINEAR);
-            rdpq_tex_blit(img, s.x0, s.y1 + 1 + (s.y1 - s.y0), &(rdpq_blitparms_t){ .scale_x = sc, .scale_y = -sc / 2 });
-        rdpq_mode_pop();
-        rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-        for (int k = 0; k < rh; k += 2)
-            t_shade(s.x0, s.y1 + 1 + k, s.x1, s.y1 + 3 + k, RGBA32(0x12, 0x12, 0x16, 0x90 + k * 7));
-    }
-
-    const char *title = car_title(menu, ec, sfi);
-    if (sel_logo && sel_logo_fav == sfi && sel_logo->image) {   /* the game's own logo, 1:1 */
-        surface_t *lg = sel_logo->image;
-        rdpq_mode_push(); rdpq_set_mode_standard(); rdpq_mode_alphacompare(1);
-        rdpq_tex_blit(lg, 320 - lg->width / 2, 178 - lg->height, NULL);
-        rdpq_mode_pop();
-    } else t_title(40, 172, 560, ALIGN_CENTER, WHITE, T_NONE, title);
-    t_text(FNT_SMALL, 40, 190, 560, ALIGN_CENTER, GREY, T_NONE, t_meta_line(line, sizeof line, "   -   "));
-    int x = 186;
-    x = t_button(x, 210, 'A', RGB(0x20, 0x58, 0xD0), WHITE, "Play", WHITE);
-    x = t_button(x, 210, 'R', RGB(0x20, 0xA0, 0x40), WHITE, "Menu", WHITE);
-    x = t_button(x, 210, 'L', RGB(0x60, 0x60, 0x68), WHITE, "Shelf", WHITE);
-    (void)t_button(x, 210, 'Z', RGB(0xF0, 0xB8, 0x10), BG, "Random", WHITE);
-}
-
-/* ================================================================
-   4. iQue: light and tidy. Shelf tabs, a 4x2 page of covers, a card
-   with the screenshot, facts and a Play pill.
-   ================================================================ */
-static void draw_theme_ique(menu_t *menu) {
-    int sfi = fav_indices[sel_fav];
-    grid_entry_t *ec = car_prepare(menu);
-    const color_t BG = RGB(0xEC, 0xEF, 0xF4), WHITE = RGB(0xFF, 0xFF, 0xFF), INK = RGB(0x22, 0x26, 0x30);
-    const color_t BLU = RGB(0x18, 0x6C, 0xE0), GREY = RGB(0x70, 0x76, 0x80);
-
-    ui_components_box_draw(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT, BG);
-
-    /* shelf tabs: the active one in a blue pill */
-    int x = 44;
-    for (int k = 0; k < SHELF_COUNT; k++) {
-        const char *n = shelves[k].name;
-        int w = p_text_w(FNT_SMALL, n) + 20;
-        if (x + w > 604) break;
-        if (k == active_shelf) {
-            p_rbox(x, 33, x + w, 47, 12, BLU);
-            t_text(FNT_SMALL, x, 44, w, ALIGN_CENTER, WHITE, T_NONE, n);
-        } else {
-            t_text(FNT_SMALL, x, 44, w, ALIGN_CENTER, GREY, T_NONE, n);
-        }
-        x += w + 6;
-    }
-
-    /* 4 x 2 page of covers */
-    const int cols = 4, per = 8, tw = 86, th = 66, gx = 92, gy = 74;
-    int page0 = (sel_fav / per) * per;
-    for (int k = 0; k < per; k++) {
-        int i = page0 + k;
-        if (i >= fav_count) break;
-        int tx = 40 + (k % cols) * gx, ty = 58 + (k / cols) * gy;
-        bool on = (i == sel_fav);
-        if (on) p_rbox(tx - 3, ty - 2, tx + tw + 3, ty + th + 2, 8, BLU);
-        t_rshade(tx + 2, ty + 2, tx + tw + 2, ty + th + 2, 6, RGBA32(0, 0, 0, 0x18));
-        p_rbox(tx, ty, tx + tw, ty + th, 6, WHITE);
-        (void)t_cover(i, tx + 5, ty + 3, tw - 10, th - 6, RGB(0xC8, 0xCC, 0xD4));
-    }
-    char line[64];
-    snprintf(line, sizeof line, "%d / %d", sel_fav + 1, fav_count);
-    t_text(FNT_SMALL, 40, 212, 0, ALIGN_LEFT, GREY, T_NONE, line);
-
-    /* detail card */
-    t_rshade(418, 56, 610, 206, 10, RGBA32(0, 0, 0, 0x20));
-    p_rbox(414, 53, 606, 203, 10, WHITE);
-    t_snap(422, 57, 176, 56, RGB(0xC8, 0xCC, 0xD4));
-    const char *title = car_title(menu, ec, sfi);
-    t_text(FNT_SMALL, 424, 128, 176, ALIGN_LEFT, INK, T_NONE, title);
-    { int tw = p_text_w(FNT_SMALL, title); if (tw > 160) tw = 160; t_star_at(424 + tw + 12, 123); }
-    char y[8]; t_year(y, sizeof y);
-    { const char *dv = t_dev(); snprintf(line, sizeof line, "%s%s%s", y, (y[0] && dv[0]) ? "  -  " : "", dv); }
-    t_text(FNT_SMALL, 424, 141, 176, ALIGN_LEFT, GREY, T_NONE, line);
-    t_para(FNT_SMALL, 424, 147, 176, 30, INK, t_desc());
-    p_rbox(424, 184, 596, 198, 14, BLU);
-    t_text(FNT_SMALL, 424, 195, 172, ALIGN_CENTER, WHITE, T_NONE, "A   Play");
-
-    x = 150;
-    x = t_button(x, 213, 'R', RGB(0xB8, 0xBC, 0xC4), WHITE, "Menu", GREY);
-    x = t_button(x, 213, 'L', RGB(0xB8, 0xBC, 0xC4), WHITE, "Shelves", GREY);
-    (void)t_button(x, 213, 'Z', RGB(0xB8, 0xBC, 0xC4), WHITE, "Random", GREY);
-}
-
-/* ================================================================
-   5. GRAPE: the see-through purple console. Glassy panels on a
-   violet gradient, covers in a glass tray, title and blurb below.
-   ================================================================ */
-static void draw_theme_grape(menu_t *menu) {
-    int sfi = fav_indices[sel_fav];
-    grid_entry_t *ec = car_prepare(menu);
-    const color_t WHITE = RGB(0xFF, 0xFF, 0xFF), LILAC = RGB(0xD8, 0xC8, 0xF4);
-
-    for (int k = 0; k < 12; k++) {                               /* violet gradient */
-        int r = 0x70 - k * 4, g = 0x48 - k * 2, b = 0xB8 - k * 5;
-        ui_components_box_draw(0, k * 20, DISPLAY_WIDTH, k * 20 + 20, RGB(r, g, b));
-    }
-    /* soft glows (big translucent blobs) */
-    t_rshade(380, 40, 640, 150, 60, RGBA32(0xB0, 0x90, 0xFF, 0x30));
-    t_rshade(0, 120, 260, 240, 60, RGBA32(0x60, 0x30, 0xA0, 0x40));
-
-    t_text(FNT_BIG, 48, 54, 0, ALIGN_LEFT, WHITE, T_NONE, shelves[active_shelf].name);
-    const color_t dots[6] = { RGB(0x96, 0x50, 0xD2), RGB(0x30, 0xA0, 0x50), RGB(0x30, 0xA8, 0xE0),
-                              RGB(0xE0, 0x38, 0x38), RGB(0xF0, 0xC0, 0x20), RGB(0x80, 0x80, 0x88) };
-    for (int k = 0; k < 6; k++) {
-        int dx = 440 + k * 26;
-        p_rbox(dx, 38, dx + 16, 46, 8, k == 0 ? WHITE : dots[k]);
-        if (k == 0) p_rbox(dx + 3, 39, dx + 13, 45, 6, dots[0]);
-    }
-
-    t_rshade(40, 62, 600, 140, 16, RGBA32(0xFF, 0xFF, 0xFF, 0x28));
-    t_rect_t s = t_row(320, 101, 66, 50, 158, 62, 140, RGB(0x40, 0x28, 0x70));
-    if (s.x1 > s.x0) t_frame(s.x0 - 3, s.y0 - 2, s.x1 + 3, s.y1 + 2, 3, WHITE);
-
-    t_rshade(40, 148, 600, 196, 16, RGBA32(0xFF, 0xFF, 0xFF, 0x28));
-    const char *title = car_title(menu, ec, sfi);
-    t_title(56, 174, 530, ALIGN_LEFT, WHITE, T_NONE, title);
-    t_text(FNT_SMALL, 56, 189, 530, ALIGN_LEFT, LILAC, T_NONE, t_desc()[0] ? t_desc() : t_dev());
-
-    int x = 56;
-    x = t_button(x, 212, 'A', WHITE, RGB(0x50, 0x30, 0x90), "Play", WHITE);
-    x = t_button(x, 212, 'R', WHITE, RGB(0x50, 0x30, 0x90), "Menu", WHITE);
-    x = t_button(x, 212, 'L', WHITE, RGB(0x50, 0x30, 0x90), "Shelf", WHITE);
-    (void)t_button(x, 212, 'Z', WHITE, RGB(0x50, 0x30, 0x90), "Random", WHITE);
-    char line[24];
-    snprintf(line, sizeof line, "%d / %d", sel_fav + 1, fav_count);
-    t_text(FNT_SMALL, 452, 212, 148, ALIGN_RIGHT, LILAC, T_NONE, line);
-}
-
-/* ================================================================
-   6. 64DD: a dark disk-drive library. Big gameplay shot with the ROM
-   code label, cover, a spec table, and a numbered title list.
-   ================================================================ */
 /* Name for list row i: the DB title once known, else the file name without its tags. */
 static const char *t_row_name(menu_t *menu, int i, char *buf, int n) {
     int fi = fav_indices[i];
@@ -637,91 +382,26 @@ static const char *t_row_name(menu_t *menu, int i, char *buf, int n) {
     return buf;
 }
 
-/* ================================================================
-   6. SHOWCASE: the game's key art fills the screen (box illustration
-   or title screen, baked at 640x240 with the dark fade on the left and
-   bottom already in it), a clean list of games over the fade, a bright
-   highlight bar, and the big title and logo along the bottom.
-   ================================================================ */
-static void draw_theme_showcase(menu_t *menu) {
-    int sfi = fav_indices[sel_fav];
-    grid_entry_t *ec = car_prepare(menu);
-    const color_t BG = RGB(0x0C, 0x0C, 0x10), WHITE = RGB(0xF4, 0xF4, 0xF4), GREY = RGB(0x9A, 0x9A, 0xA4);
-    const color_t HI = RGB(0xF4, 0xC0, 0x18), INK = RGB(0x12, 0x10, 0x0C), EDGE = RGBA32(0x08, 0x08, 0x0C, 0xFF);
+#include "theme_info.inc"
+#include "theme_bold.inc"
+static void draw_theme_ice(menu_t *menu);
+static void draw_theme_atomic(menu_t *menu);
+static void draw_theme_kiosk(menu_t *menu);
+typedef struct { color_t panel, ink, dim, accent, accent_ink, edge; } tm_pal_t;
+static const tm_pal_t tm_pals[THEME_COUNT];
+static bool sp_on;
+static void sp_draw(menu_t *menu);
 
-    /* the picture: 1:1, full screen. While the cursor moves the last one stays up, dimmed;
-       a new one fades in from dark. */
-    static int shown_fav = -1; static uint32_t in_t0 = 0;
-    component_boxart_t *kb = insp_boxart;
-    bool have = insp_is_key && kb && !kb->loading && kb->image;
-    if (have) {
-        if (insp_boxart_fav != shown_fav) { shown_fav = insp_boxart_fav; in_t0 = get_ticks_ms(); }
-        rdpq_mode_push(); rdpq_set_mode_copy(false);
-        rdpq_tex_blit(kb->image, 0, 0, NULL);
-        rdpq_mode_pop();
-        int dim = 0;
-        if (insp_boxart_fav != sfi) dim = 0x90;                       /* moving: last picture, dimmed */
-        else { uint32_t t = get_ticks_ms() - in_t0; if (t < 220) dim = 0xE0 - (int)(0xE0 * t / 220); }
-        if (dim) t_shade(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT, RGBA32(0x0C, 0x0C, 0x10, dim));
-    } else {
-        ui_components_box_draw(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT, BG);
-    }
-
-    /* top line: where you are, and the buttons */
-    char line[64];
-    snprintf(line, sizeof line, "%s   %d / %d", shelves[active_shelf].name, sel_fav + 1, fav_count);
-    for (char *q = line; *q; q++) if (*q >= 'a' && *q <= 'z') *q -= 32;
-    t_text(FNT_SMALL, 40, 34, 0, ALIGN_LEFT, GREY, EDGE, line);
-    int hx = 352;
-    t_rshade(hx - 8, 20, 604, 40, 9, RGBA32(0x0C, 0x0C, 0x10, 0xB0));
-    hx = t_button(hx, 34, 'A', RGB(0x24, 0x48, 0xC8), WHITE, "Play", WHITE);
-    hx = t_button(hx, 34, 'L', RGB(0x50, 0x50, 0x5A), WHITE, "Shelf", WHITE);
-    (void)t_button(hx, 34, 'R', RGB(0x50, 0x50, 0x5A), WHITE, "Menu", WHITE);
-
-    /* the list: smooth-scrolling, the selection held on the 4th row */
-    const int lx = 40, lw = 290, ry0 = 52, rh = 14, rows = 7, anchor = 3;
-    rdpq_set_scissor(0, ry0 - 2, DISPLAY_WIDTH, ry0 + rows * rh);
-    for (int k = -anchor - 1; k <= rows - anchor; k++) {
-        int i = (int)floorf(car_pos) + k;
-        if (i < 0 || i >= fav_count) continue;
-        float fy = ry0 + (anchor + (i - car_pos)) * rh;
-        int y = (int)(fy + 0.5f);
-        char nb[64]; const char *nm = t_row_name(menu, i, nb, sizeof nb);
-        if (i == sel_fav) {
-            ui_components_box_draw(lx - 8, y, lx + lw + 8, y + rh - 1, HI);
-            t_text(FNT_SMALL, lx, y + 11, lw, ALIGN_LEFT, INK, T_NONE, nm);
-            if (star_has(menu, fav_indices[i])) t_star_at(lx + lw - 4, y + 6);
-        } else {
-            t_text(FNT_SMALL, lx, y + 11, lw, ALIGN_LEFT, WHITE, EDGE, nm);
-        }
-    }
-    rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-    if (fav_count > rows) {   /* a thin position bar beside the list */
-        int bh = rows * rh, ty = ry0 + (bh - 10) * sel_fav / (fav_count - 1);
-        ui_components_box_draw(lx - 18, ry0, lx - 16, ry0 + bh, RGBA32(0xFF, 0xFF, 0xFF, 0x40));
-        ui_components_box_draw(lx - 19, ty, lx - 15, ty + 10, HI);
-    }
-
-    /* bottom: the logo when the game has one, else the big title; then the facts */
-    const char *title = car_title(menu, ec, sfi);
-    if (sel_logo && sel_logo_fav == sfi && sel_logo->image) {
-        surface_t *lg = sel_logo->image;
-        rdpq_mode_push(); rdpq_set_mode_standard(); rdpq_mode_alphacompare(1);
-        float k = lg->height > 42 ? 42.0f / lg->height : 1.0f;   /* keep clear of the list */
-        rdpq_tex_blit(lg, 40, 208 - (int)(lg->height * k), &(rdpq_blitparms_t){ .scale_x = k, .scale_y = k });
-        rdpq_mode_pop();
-    } else {
-        t_title(40, 200, 540, ALIGN_LEFT, WHITE, EDGE, title);
-    }
-    char y[8]; t_year(y, sizeof y);
-    const char *dev = t_dev();
-    snprintf(line, sizeof line, "%s%s%s", y, (y[0] && dev[0]) ? "  -  " : "", dev);
-    int mx = 40 + p_text_w(FNT_SMALL, line) + 14;
-    t_text(FNT_SMALL, 40, 220, 400, ALIGN_LEFT, GREY, EDGE, line);
-    if (vid_available(menu)) (void)p_tag(mx, 210, "Video: R", RGB(0x70, 0x40, 0xC0));
+/* Paint keeps its pixel letters; the others use the big condensed faces. */
+static void t_fonts_pick(menu_t *menu) {
+    bool bold = menu->settings.theme != THEME_PAINT;
+    t_fs = bold ? FNT_LIST : FNT_SMALL; t_fb = bold ? FNT_DISPM : FNT_BIG;
+    ui_dialog_face = t_fs;
 }
-
 /* Dispatcher used by draw(). */
+#ifdef EMU_SCRIPT_FILE
+#include "emu_script.h"
+#endif
 static void draw_home_theme(menu_t *menu) {
     t_menu = menu;
 #ifdef EMU_AUTOSTEP
@@ -740,15 +420,33 @@ static void draw_home_theme(menu_t *menu) {
         #ifndef EMU_CYCLE_MS
 #define EMU_CYCLE_MS 8000
 #endif
-        if (init && get_ticks_ms() - tt > EMU_CYCLE_MS) { th = (th + 1) % THEME_PICK; tt = get_ticks_ms(); }
+        if (init && get_ticks_ms() - tt > EMU_CYCLE_MS) { { int k = 0; while (k < THEME_PICK - 1 && theme_order[k] != th) k++; th = theme_order[(k + 1) % THEME_PICK]; } tt = get_ticks_ms(); }
+#ifdef EMU_TOUR
+        {   /* pictures for the website: { theme, "part of the file name" }, ... from emu_script.h, one every EMU_TOUR_MS */
+            static const struct { int th; const char *name; } tour[] = { EMU_TOUR }; static int at = -1; static uint32_t u0 = 0;
+            if (!u0) u0 = get_ticks_ms();
+            int want = (int)((get_ticks_ms() - u0) / EMU_TOUR_MS); if (want >= (int)(sizeof tour / sizeof *tour)) want = (int)(sizeof tour / sizeof *tour) - 1;
+            if (init && want != at) { at = want; if (active_shelf) { active_shelf = 0; refresh_favorites(menu); } th = tour[at].th; tt = get_ticks_ms();
+                for (int k = 0; k < fav_count; k++) { path_t *pp = menu->bookkeeping.favorite_items[fav_indices[k]].primary_path;
+                    if (pp && strstr(path_last_get(pp), tour[at].name)) { sel_fav = k; car_pos = k; break; } } }
+        }
+#endif
         if (menu->settings.theme != th) {
             menu->settings.theme = th;
-            gv_is_box = is_box_view(gm_grid_view(menu));
-            gm_invalidate_all_art(); insp_boxart_fav = -1;
+            gm_theme_changed(menu);
         }
     }
+#ifdef EMU_POPUP
+    {   /* emulator test builds: open one popup after 5 s (1 = More options, 2 = N64 information, 3 = file browser) */
+        static bool done = false;
+        if (!done && fav_count > 0 && get_ticks_ms() > 5000) { done = true; if (EMU_POPUP == 1) gm_open(menu, false); else if (EMU_POPUP == 3) view_browser_open_popup(menu); else menu->next_mode = MENU_MODE_SYSTEM_INFO; }
+    }
+#endif
 #endif
     fonts_load_big();
+    fonts_load_themes();
+    t_fonts_pick(menu);
+    fx_guard(menu->settings.theme);
     t_star_menu = menu;
 #ifdef EMU_VIDEO
     { static uint32_t vt = 0; if (!vt) vt = get_ticks_ms();
@@ -757,16 +455,22 @@ static void draw_home_theme(menu_t *menu) {
           vt = 2; }
       else if (vt == 2) { static uint32_t v2 = 0; if (!v2) v2 = get_ticks_ms(); if (get_ticks_ms() - v2 > 3000) { vt = 1; vid_pending = true; } } }
 #endif
+    sound_theme_set(menu->settings.theme_sounds && menu->settings.theme != THEME_ORIGINAL ? menu->settings.theme : -1);
     {   /* music follows the theme: shop (Japan Box, iQue), studio (Paint, Pikachu), night (others) */
-        static const char *const trk[8] = { "studio", "studio", "shop", "night", "shop", "night", "night", "night" };
+        static const char *const trk[THEME_COUNT] = { "studio", "sunny", "shop", "night", "ique", "grape", "arcade", "night", "ice", "atomic", "kiosk" };
         int th = menu->settings.theme;
-        if (menu->settings.music && th >= 0 && th < 8 && trk[th]) {
+        if (menu->settings.music && th >= 0 && th < THEME_COUNT && trk[th]) {
             sound_music_play(menu->storage_prefix, trk[th]);
-            sound_music_level(tm_active ? 0.6f : 1.0f);
+            sound_music_level(la_on ? 0.25f : tm_active || sp_on ? 0.6f : 1.0f);
         } else sound_music_stop();
     }
     if (menu->settings.theme < 0 || menu->settings.theme >= THEME_COUNT) menu->settings.theme = THEME_PAINT;
+    if (bk_on) { bk_draw(menu, (const color_t *)&tm_pals[menu->settings.theme]); goto drawn; }
+    if (la_on && la_dark()) goto drawn;
     switch (menu->settings.theme) {
+        case THEME_ICE:      draw_theme_ice(menu);     break;
+        case THEME_ATOMIC:   draw_theme_atomic(menu);  break;
+        case THEME_KIOSK:    draw_theme_kiosk(menu);   break;
         case THEME_PIKACHU:  draw_theme_pikachu(menu); break;
         case THEME_JAPAN:    draw_theme_japan(menu);   break;
         case THEME_CLASSIC:  draw_theme_classic(menu); break;
@@ -776,6 +480,9 @@ static void draw_home_theme(menu_t *menu) {
         case THEME_ORIGINAL: draw_carousel(menu);      break;
         default:             draw_carousel_paint(menu); break;
     }
+drawn:
+    if (la_on) la_draw(menu);
+    else if (sp_on) sp_draw(menu);
 #if defined(EMU_AUTOSTEP) && !defined(EMU_CLEAN)   /* EMU_CLEAN: no debug line (site captures) */
     if (1) {
         heap_stats_t hs; sys_get_heap_stats(&hs);
@@ -794,7 +501,7 @@ static void draw_home_theme(menu_t *menu) {
             if (ok) all_ms = get_ticks_ms() - t0; }
         char hb[80]; snprintf(hb, sizeof hb, "box %d  shot %d  row %d ms", cov_ms, last_ms, all_ms);
         ui_components_box_draw(0, 220, 300, 240, RGB(0, 0, 0));
-        t_text(FNT_SMALL, 8, 234, 0, ALIGN_LEFT, RGB(0xFF, 0xFF, 0), T_NONE, hb);
+        t_text(t_fs, 8, 234, 0, ALIGN_LEFT, RGB(0xFF, 0xFF, 0), T_NONE, hb);
     }
 #endif
 }
@@ -809,11 +516,21 @@ static void draw_home_theme(menu_t *menu) {
 #define KS_FADE_MS  700
 #define KS_HOLD_MS  9000
 static bool ks_on = false;
+static int at_fav = -1, at_sel = -1, at_turn = 0; static char at_file[96]; static bool at_seen[FAVORITES_COUNT];   /* attract mode: the clip due next */
 static component_boxart_t *ks_pic = NULL;
 static uint32_t ks_t0 = 0;
 static int ks_last = -1;
 static char ks_title[64], ks_line[64];
 
+static char (*clip_codes)[4] = NULL; static int clip_n = -1;
+static bool clip_has(menu_t *menu, int fi) {
+    if (clip_n < 0) {
+        clip_n = 0; clip_codes = malloc(4 * 160); char p[64]; snprintf(p, sizeof p, "%s/menu/video", menu->storage_prefix); dir_t d;
+        if (clip_codes) for (int e = dir_findfirst(p, &d); e == 0 && clip_n < 160; e = dir_findnext(p, &d)) { const char *x = strrchr(d.d_name, '.'); if (d.d_type == DT_REG && x == d.d_name + 4 && !strcasecmp(x, ".m1v") && d.d_name[0] != '.') memcpy(clip_codes[clip_n++], d.d_name, 4); }
+    }
+    const char *c = gi_code(menu, fi); for (int k = 0; k < clip_n; k++) if (!memcmp(clip_codes[k], c, 4)) return true;
+    return false;
+}
 static void ks_free(void) {
     if (ks_pic) { ui_components_boxart_free(ks_pic); ks_pic = NULL; }
 }
@@ -857,17 +574,33 @@ static void ks_activate(menu_t *menu) {
     gm_invalidate_all_art();          /* frees every cover */
     gm_free_inspect_boxart();         /* and the gameplay shot */
     insp_boxart_fav = -1;
-    ks_last = -1;
-    ks_next(menu);
+    ks_last = -1; at_turn = 0; at_fav = -1; lv_stop();
+    ks_t0 = get_ticks_ms() - KS_FADE_MS * 2 - KS_HOLD_MS - 1;   /* first thing due at once */
 }
 
 static void ks_deactivate(void) {
     ks_free();
-    ks_on = false;
+    ks_on = false; lv_miss = -1;
 }
 
+/* ATTRACT MODE: like an arcade cabinet. Two clips, then a picture, and so on; every clip is shown once
+   before any comes round again. Without clips it is the picture show. */
+static bool at_next(menu_t *menu) {
+    if (at_turn++ % 3 == 2) return false;
+    for (int round = 0; round < 2; round++) {
+        int n = 0;
+        for (int gi = 0; gi < fav_count; gi++) {
+            int fi = fav_indices[gi]; if (at_seen[fi] || !clip_has(menu, fi)) continue;
+            ss_rng = ss_rng * 1103515245u + 12345u; if ((ss_rng >> 8) % (uint32_t)++n == 0) at_fav = fi;   /* fair pick in one pass */
+        }
+        if (n) { at_seen[at_fav] = true; snprintf(at_file, sizeof at_file, "%s/menu/video/%.4s.m1v", menu->storage_prefix, gi_code(menu, at_fav)); ks_free(); return true; }
+        memset(at_seen, 0, sizeof at_seen);                    /* all shown: start over */
+    }
+    return false;
+}
 static void ks_step(menu_t *menu) {
-    if (get_ticks_ms() - ks_t0 > KS_FADE_MS * 2 + KS_HOLD_MS) ks_next(menu);
+    if (at_fav >= 0) return;                                   /* starts after this frame */
+    if (get_ticks_ms() - ks_t0 > KS_FADE_MS * 2 + KS_HOLD_MS || (!ks_pic && get_ticks_ms() - ks_t0 > 400)) { if (!at_next(menu)) ks_next(menu); }
 }
 
 static void ks_draw(menu_t *menu) {
@@ -886,12 +619,12 @@ static void ks_draw(menu_t *menu) {
     rdpq_mode_pop();
     /* caption, bottom-left, on a soft shade */
     int cw = 380;
-    int tw = p_text_w(FNT_BIG, ks_title); if (tw > cw) { tw = p_text_w(FNT_SMALL, ks_title); if (tw > cw) tw = cw; }
-    int lw = p_text_w(FNT_SMALL, ks_line); if (lw > cw) lw = cw;
+    int tw = p_text_w(t_fb, ks_title); if (tw > cw) { tw = p_text_w(t_fs, ks_title); if (tw > cw) tw = cw; }
+    int lw = p_text_w(t_fs, ks_line); if (lw > cw) lw = cw;
     t_rshade(24, 184, 24 + (tw > lw ? tw : lw) + 26, 229, 6, RGBA32(0, 0, 0, 0xC0));
-    if (p_text_w(FNT_BIG, ks_title) <= cw) t_text(FNT_BIG, 36, 206, cw + 24, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), T_NONE, ks_title);
-    else                                   t_text(FNT_SMALL, 36, 203, cw, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), T_NONE, ks_title);
-    t_text(FNT_SMALL, 36, 220, cw, ALIGN_LEFT, RGB(0xD8, 0xD8, 0xE0), T_NONE, ks_line);
+    if (p_text_w(t_fb, ks_title) <= cw) t_text(t_fb, 36, 206, cw + 24, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), T_NONE, ks_title);
+    else                                   t_text(t_fs, 36, 203, cw, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), T_NONE, ks_title);
+    t_text(t_fs, 36, 220, cw, ALIGN_LEFT, RGB(0xD8, 0xD8, 0xE0), T_NONE, ks_line);
     /* fade */
     int a = 0;
     if (t < KS_FADE_MS) a = 255 - (int)(255 * t / KS_FADE_MS);
@@ -904,41 +637,55 @@ static void ks_draw(menu_t *menu) {
    More options (the full old menu), Close. Left/right changes Theme and Shelf live; the theme
    is saved once when the menu closes. B, R or Start closes.
    ====================================================================================== */
-typedef struct { color_t panel, ink, dim, accent, accent_ink, edge; } tm_pal_t;
-static const tm_pal_t tm_pals[8] = {
+static const tm_pal_t tm_pals[THEME_COUNT] = {
     /* Paint    */ { RGB(0xFF, 0xFB, 0xF0), RGB(0x18, 0x14, 0x1C), RGB(0x8A, 0x84, 0x8C), RGB(0xF8, 0xC8, 0x28), RGB(0x18, 0x14, 0x1C), RGB(0x18, 0x14, 0x1C) },
-    /* Pikachu  */ { RGB(0xFF, 0xD8, 0x30), RGB(0x1C, 0x2A, 0x6A), RGB(0x6A, 0x5A, 0x30), RGB(0x24, 0x4C, 0xC0), RGB(0xFF, 0xFF, 0xFF), RGB(0x1C, 0x2A, 0x6A) },
-    /* Japan    */ { RGB(0xFA, 0xFA, 0xF8), RGB(0x14, 0x14, 0x18), RGB(0x88, 0x88, 0x90), RGB(0xD8, 0x20, 0x28), RGB(0xFF, 0xFF, 0xFF), RGB(0x14, 0x14, 0x18) },
+    /* Pikachu  */ { RGB(0xFF, 0xD4, 0x10), RGB(0x1C, 0x14, 0x10), RGB(0x86, 0x60, 0x18), RGB(0x1C, 0x14, 0x10), RGB(0xFF, 0xE0, 0x40), RGB(0x1C, 0x14, 0x10) },
+    /* Japan    */ { RGB(0xFF, 0xFF, 0xFF), RGB(0x10, 0x10, 0x14), RGB(0x70, 0x70, 0x78), RGB(0x10, 0x30, 0xB8), RGB(0xFF, 0xFF, 0xFF), RGB(0x10, 0x10, 0x14) },
     /* Classic  */ { RGB(0x1C, 0x1C, 0x22), RGB(0xF0, 0xF0, 0xF4), RGB(0x80, 0x80, 0x8C), RGB(0x30, 0x60, 0xD8), RGB(0xFF, 0xFF, 0xFF), RGB(0x50, 0x50, 0x5C) },
-    /* iQue     */ { RGB(0xFF, 0xFF, 0xFF), RGB(0x20, 0x24, 0x30), RGB(0x8C, 0x90, 0x9C), RGB(0x28, 0x6C, 0xE0), RGB(0xFF, 0xFF, 0xFF), RGB(0xC8, 0xCC, 0xD4) },
-    /* Grape    */ { RGB(0x4A, 0x2C, 0x8C), RGB(0xFF, 0xFF, 0xFF), RGB(0xB8, 0xA8, 0xE0), RGB(0xC8, 0xB0, 0xFF), RGB(0x2A, 0x16, 0x5A), RGB(0x8C, 0x70, 0xD8) },
-    /* Showcase */ { RGB(0x10, 0x10, 0x14), RGB(0xF4, 0xF4, 0xF4), RGB(0x86, 0x86, 0x90), RGB(0xF4, 0xC0, 0x18), RGB(0x10, 0x10, 0x14), RGB(0x3C, 0x3C, 0x46) },
+    /* iQue     */ { RGB(0xFF, 0xFF, 0xFF), RGB(0x08, 0x1C, 0x48), RGB(0x3C, 0x5C, 0x94), RGB(0x08, 0x58, 0xE0), RGB(0xFF, 0xFF, 0xFF), RGB(0xFF, 0xD0, 0x18) },
+    /* Grape    */ { RGB(0x40, 0x14, 0x80), RGB(0xFF, 0xFF, 0xFF), RGB(0xD0, 0xB4, 0xFF), RGB(0xFF, 0x4C, 0xB4), RGB(0xFF, 0xFF, 0xFF), RGB(0xB8, 0x70, 0xF0) },
+    /* Showcase */ { RGB(0x10, 0x10, 0x14), RGB(0xF4, 0xF4, 0xF4), RGB(0x9A, 0x9A, 0xA4), RGB(0xFF, 0xC4, 0x00), RGB(0x10, 0x10, 0x14), RGB(0x3C, 0x3C, 0x46) },
     /* Original */ { RGB(0x10, 0x10, 0x10), RGB(0xFF, 0xFF, 0xFF), RGB(0x80, 0x80, 0x80), RGB(0x60, 0x60, 0x60), RGB(0xFF, 0xFF, 0xFF), RGB(0xFF, 0xFF, 0xFF) },
+    /* Ice Blue */ { RGB(0xEC, 0xFA, 0xFF), RGB(0x04, 0x2C, 0x50), RGB(0x40, 0x78, 0xA0), RGB(0x08, 0x70, 0xB4), RGB(0xFF, 0xFF, 0xFF), RGB(0x60, 0xC0, 0xE8) },
+    /* Atomic   */ { RGB(0x30, 0x0C, 0x68), RGB(0xFF, 0xFF, 0xFF), RGB(0xC8, 0xA8, 0xF8), RGB(0x70, 0xFF, 0xD8), RGB(0x20, 0x08, 0x48), RGB(0x98, 0x58, 0xF0) },
+    /* Kiosk    */ { RGB(0x18, 0x18, 0x22), RGB(0xFF, 0xFF, 0xFF), RGB(0xA0, 0xA0, 0xB0), RGB(0xE8, 0x20, 0x24), RGB(0xFF, 0xFF, 0xFF), RGB(0xFF, 0xC8, 0x08) },
 };
-static const char *const tm_theme_names[8] = { "Paint", "Pikachu", "Japan Box", "Classic", "iQue", "Grape", "Showcase", "Original" };
-enum { TM_PLAY, TM_WATCH, TM_STAR, TM_THEME, TM_SHELF, TM_MUSIC, TM_HIDE, TM_UNHIDE, TM_MORE, TM_CLOSE, TM_N };
+#include "theme_extra.inc"
+static void dialog_theme_sync(menu_t *menu) {
+    int th = menu->settings.theme;
+    ui_dialog_pal.on = th >= 0 && th < THEME_COUNT && th != 7;
+    if (!ui_dialog_pal.on) return;
+    const tm_pal_t *p = &tm_pals[th];
+    ui_dialog_pal.panel = p->panel; ui_dialog_pal.edge = p->edge; ui_dialog_pal.ink = p->ink;
+    ui_dialog_pal.sel = p->accent; ui_dialog_pal.sel_ink = p->accent_ink;
+}
+static const char *const tm_theme_names[THEME_COUNT] = { "Paint", "Pikachu", "Japan Box", "Classic", "iQue", "Grape", "Showcase", "Original", "Ice Blue", "Atomic Purple", "Kiosk" };
+enum { TM_PLAY, TM_BACK, TM_WATCH, TM_STAR, TM_THEME, TM_SHELF, TM_MUSIC, TM_SOUND, TM_HIDE, TM_UNHIDE, TM_MORE, TM_CLOSE, TM_N };
 static bool tm_active = false;
-static bool tm_music_at_open = true;
+/* is something other than the theme itself taking time? (see fx_guard) */
+static bool fx_quiet(void) { return lv_v || ks_on || sp_on || tm_active || bk_on || la_on || fx_since() < 700 || car_settle_frames <= CAR_SETTLE; }
+static bool tm_music_at_open = true, tm_sound_at_open = true;
 static int tm_row = 0;
 static int tm_theme_at_open = -1;
 
 static void tm_open(menu_t *menu) {
     if (fav_count <= 0) return;
-    tm_active = true; tm_row = TM_PLAY; tm_theme_at_open = menu->settings.theme; tm_music_at_open = menu->settings.music;
+    tm_active = true; tm_row = TM_PLAY; tm_theme_at_open = menu->settings.theme; tm_music_at_open = menu->settings.music; tm_sound_at_open = menu->settings.theme_sounds;
     sound_play_effect(SFX_SETTING);
 }
 
 static void tm_close(menu_t *menu) {
     tm_active = false;
-    if (menu->settings.theme != tm_theme_at_open || menu->settings.music != tm_music_at_open) settings_save(&menu->settings);   /* once, in place */
+    if (menu->settings.theme != tm_theme_at_open || menu->settings.music != tm_music_at_open || menu->settings.theme_sounds != tm_sound_at_open) settings_save(&menu->settings);   /* once, in place */
     sound_play_effect(SFX_EXIT);
 }
 
 static void tm_set_theme(menu_t *menu, int dir) {
-    int t = (menu->settings.theme + dir + THEME_PICK) % THEME_PICK;
-    menu->settings.theme = t;
+    int k = 0; while (k < THEME_PICK - 1 && theme_order[k] != menu->settings.theme) k++;
+    menu->settings.theme = theme_order[(k + dir + THEME_PICK) % THEME_PICK];
+    lv_stop();
     gv_is_box = is_box_view(gm_grid_view(menu));
-    gm_invalidate_all_art();
+    gm_theme_changed(menu);
     gm_free_inspect_boxart();
     insp_boxart_fav = -1;
     sound_play_effect(SFX_SETTING);
@@ -950,6 +697,7 @@ static bool tm_row_on(menu_t *menu, int r) {
     if (r == TM_UNHIDE) { hid_load(menu); return hid_n > 0; }
     return true;
 }
+static void tm_sound(menu_t *menu) { menu->settings.theme_sounds = !menu->settings.theme_sounds; sound_theme_set(menu->settings.theme_sounds ? menu->settings.theme : -1); sound_play_effect(SFX_SETTING); }
 static void tm_process(menu_t *menu) {
     if (menu->actions.back || menu->actions.options || menu->actions.settings) { tm_close(menu); return; }
     if (menu->actions.go_up || menu->actions.go_down) {
@@ -961,6 +709,7 @@ static void tm_process(menu_t *menu) {
     if (lr && !menu->actions.go_fast) {
         if (tm_row == TM_THEME) tm_set_theme(menu, lr);
         else if (tm_row == TM_SHELF) shelf_cycle(menu, lr);
+        else if (tm_row == TM_SOUND) tm_sound(menu);
         else if (tm_row == TM_MUSIC) { menu->settings.music = !menu->settings.music; sound_play_effect(SFX_SETTING); }
         return;
     }
@@ -969,15 +718,16 @@ static void tm_process(menu_t *menu) {
     switch (tm_row) {
         case TM_PLAY:
             tm_active = false;
-            if (menu->settings.theme != tm_theme_at_open || menu->settings.music != tm_music_at_open) settings_save(&menu->settings);
-            sound_play_effect(SFX_LAUNCH);
-            launch_favorite(menu, fav_indices[sel_fav], true);
+            if (menu->settings.theme != tm_theme_at_open || menu->settings.music != tm_music_at_open || menu->settings.theme_sounds != tm_sound_at_open) settings_save(&menu->settings);
+            la_start(menu, fav_indices[sel_fav]);
             break;
+        case TM_BACK: tm_close(menu); bk_open(menu); break;
         case TM_WATCH: tm_active = false; vid_pending = true; break;   /* starts after this frame */
         case TM_STAR:  star_toggle(menu, fav_indices[sel_fav]); break;
         case TM_THEME: tm_set_theme(menu, 1); break;
         case TM_SHELF: shelf_cycle(menu, 1); break;
         case TM_MUSIC: menu->settings.music = !menu->settings.music; sound_play_effect(SFX_SETTING); break;
+        case TM_SOUND: tm_sound(menu); break;
         case TM_HIDE: {
             int fi = fav_indices[sel_fav], keep = sel_fav;
             hid_add(menu, fi);
@@ -1001,7 +751,7 @@ static void tm_process(menu_t *menu) {
             break; }
         case TM_MORE:
             tm_active = false;
-            if (menu->settings.theme != tm_theme_at_open || menu->settings.music != tm_music_at_open) settings_save(&menu->settings);
+            if (menu->settings.theme != tm_theme_at_open || menu->settings.music != tm_music_at_open || menu->settings.theme_sounds != tm_sound_at_open) settings_save(&menu->settings);
             sound_play_effect(SFX_SETTING);
             gm_open(menu, false);
             break;
@@ -1010,10 +760,10 @@ static void tm_process(menu_t *menu) {
 }
 
 static void tm_draw(menu_t *menu) {
-    int th = menu->settings.theme; if (th < 0 || th > 7) th = 0;
+    int th = menu->settings.theme; if (th < 0 || th >= THEME_COUNT) th = 0;
     const tm_pal_t *p = &tm_pals[th];
     t_shade(0, 0, 640, 240, RGBA32(0, 0, 0, 0x70));
-    const int x0 = 160, x1 = 480, y0 = 30, rowh = 16;
+    const int x0 = 160, x1 = 480, y0 = 30, rowh = 14;
     int nrows = 0; for (int r = 0; r < TM_N; r++) if (tm_row_on(menu, r)) nrows++;
     int y1 = y0 + 30 + nrows * rowh + 8;
     t_rshade(x0 + 4, y0 + 4, x1 + 4, y1 + 4, 8, RGBA32(0, 0, 0, 0x90));          /* drop shadow */
@@ -1021,22 +771,22 @@ static void tm_draw(menu_t *menu) {
     t_rshade(x0, y0, x1, y1, 8, p->panel);
     /* header: the game */
     const char *title = car_title(menu, &fav_entry_cache[fav_indices[sel_fav]], fav_indices[sel_fav]);
-    t_text(FNT_SMALL, x0 + 14, y0 + 18, x1 - x0 - 28, ALIGN_LEFT, p->dim, T_NONE, title);
+    t_text(t_fs, x0 + 14, y0 + 18, x1 - x0 - 28, ALIGN_LEFT, p->dim, T_NONE, title);
     bool starred = star_has(menu, fav_indices[sel_fav]);
     char shelf[40], theme[40];
     snprintf(theme, sizeof theme, "<  %s  >", tm_theme_names[th]);
     snprintf(shelf, sizeof shelf, "<  %s  >", shelves[active_shelf].name);
     char nh[12]; hid_load(menu); snprintf(nh, sizeof nh, "%d", hid_n);
-    const char *lab[TM_N] = { "Play", "Watch video", starred ? "Unstar" : "Star", "Theme", "Shelf", "Music", "Hide this game", "Show hidden", "More options", "Close" };
-    const char *val[TM_N] = { "A", "", "C>", theme, shelf, menu->settings.music ? "<  On  >" : "<  Off  >", "", nh, "", "B" };
+    const char *lab[TM_N] = { "Play", "Back of the box", "Watch video", starred ? "Unstar" : "Star", "Theme", "Shelf", "Music", "Sounds", "Hide this game", "Show hidden", "More options", "Close" };
+    const char *val[TM_N] = { "A", "<C", "", "C>", theme, shelf, menu->settings.music ? "<  On  >" : "<  Off  >", menu->settings.theme_sounds ? "<  On  >" : "<  Off  >", "", nh, "", "B" };
     for (int r = 0, vr = 0; r < TM_N; r++) {
         if (!tm_row_on(menu, r)) continue;
         int ry = y0 + 30 + (vr++) * rowh;
         bool sel = (r == tm_row);
         if (sel) t_rshade(x0 + 8, ry - 1, x1 - 8, ry + rowh - 2, 5, p->accent);
         color_t ink = sel ? p->accent_ink : (r == TM_MORE ? p->dim : p->ink);
-        t_text(FNT_SMALL, x0 + 18, ry + 12, 0, ALIGN_LEFT, ink, T_NONE, lab[r]);
-        t_text(FNT_SMALL, x0 + 100, ry + 12, x1 - x0 - 118, ALIGN_RIGHT, sel ? p->accent_ink : p->dim, T_NONE, val[r]);
+        t_text(t_fs, x0 + 18, ry + 11, 0, ALIGN_LEFT, ink, T_NONE, lab[r]);
+        t_text(t_fs, x0 + 100, ry + 11, x1 - x0 - 118, ALIGN_RIGHT, sel ? p->accent_ink : p->dim, T_NONE, val[r]);
         if (r == TM_STAR && starred && !sel) {
             rdpq_mode_push(); rdpq_set_mode_standard(); rdpq_mode_combiner(RDPQ_COMBINER_FLAT); rdpq_mode_blender(RDPQ_BLENDER_MULTIPLY);
             t_star_shape(x0 + 90, ry + 7, 6, RGB(0xFF, 0xCC, 0x20));
@@ -1046,13 +796,19 @@ static void tm_draw(menu_t *menu) {
 }
 
 /* ======================================================================================
-   WELCOME CARD: shown once, on the first boot of this menu. Any button closes it for good.
+   WELCOME CARD: shown once ever. It is marked as seen the moment it appears (not when it is
+   closed), so switching the console off with it up doesn't bring it back; it also closes itself.
    ====================================================================================== */
+static int wc_state = 0;   /* 0 = not decided, 1 = up, 2 = done */
 static bool wc_active(menu_t *menu) {
 #ifdef EMU_AUTOSTEP
     return false;
 #endif
-    return !menu->settings.welcomed && menu->settings.theme != 7 && fav_count > 0; }
+    if (wc_state == 0 && fav_count > 0) {
+        wc_state = (menu->settings.welcomed || menu->settings.theme == 7) ? 2 : 1;
+        if (wc_state == 1) { menu->settings.welcomed = true; settings_save(&menu->settings); }
+    }
+    return wc_state == 1; }
 
 static bool wc_process(menu_t *menu) {
     if (!wc_active(menu)) return false;
@@ -1060,9 +816,8 @@ static bool wc_process(menu_t *menu) {
     if (get_ticks_ms() - t0 < 600) return true;                 /* don't eat a stray boot press */
     if (menu->actions.enter || menu->actions.back || menu->actions.go_up || menu->actions.go_down ||
         menu->actions.go_left || menu->actions.go_right || menu->actions.options || menu->actions.settings ||
-        menu->actions.star || menu->actions.alt || menu->actions.lz_context) {
-        menu->settings.welcomed = true;
-        settings_save(&menu->settings);
+        menu->actions.star || menu->actions.alt || menu->actions.lz_context || get_ticks_ms() - t0 > 12000) {
+        wc_state = 2;
         sound_play_effect(SFX_ENTER);
     }
     return true;
@@ -1070,7 +825,7 @@ static bool wc_process(menu_t *menu) {
 
 static void wc_draw(menu_t *menu) {
     if (!wc_active(menu)) return;
-    int th = menu->settings.theme; if (th < 0 || th > 7) th = 0;
+    int th = menu->settings.theme; if (th < 0 || th >= THEME_COUNT) th = 0;
     const tm_pal_t *p = &tm_pals[th];
     const color_t NA = RGB(0x24, 0x48, 0xC8), NB = RGB(0x20, 0x98, 0x40), NC = RGB(0xF0, 0xB8, 0x10), NG = RGB(0x6C, 0x6C, 0x74);
     const color_t W = RGB(0xFF, 0xFF, 0xFF);
@@ -1079,8 +834,8 @@ static void wc_draw(menu_t *menu) {
     t_rshade(x0 + 4, y0 + 4, x1 + 4, y1 + 4, 8, RGBA32(0, 0, 0, 0x90));
     t_rshade(x0 - 2, y0 - 2, x1 + 2, y1 + 2, 9, p->edge);
     t_rshade(x0, y0, x1, y1, 8, p->panel);
-    t_text(FNT_BIG, x0 + 20, y0 + 30, x1 - x0 - 16, ALIGN_LEFT, p->ink, T_NONE, "Welcome!");
-    t_text(FNT_SMALL, x0 + 22, y0 + 46, 0, ALIGN_LEFT, p->dim, T_NONE, "Every game, with its box art.");
+    t_text(t_fb, x0 + 20, y0 + 30, x1 - x0 - 16, ALIGN_LEFT, p->ink, T_NONE, "Welcome!");
+    t_text(t_fs, x0 + 22, y0 + 46, 0, ALIGN_LEFT, p->dim, T_NONE, "Every game, with its box art.");
     int y = y0 + 68, lx = x0 + 22;
     t_button(lx, y,      'A', NA, W, "Play the game", p->ink);
     t_button(lx, y + 18, '>', NC, RGB(0x20, 0x20, 0x20), "Star a favourite", p->ink);
@@ -1089,7 +844,7 @@ static void wc_draw(menu_t *menu) {
     t_button(lx, y + 72, 'Z', NG, W, "Surprise me", p->ink);
     t_button(lx, y + 90, 'B', NB, W, "Back to All games", p->ink);
     if ((get_ticks_ms() / 500) & 1)
-        t_text(FNT_SMALL, x0, y1 - 6, x1 - x0, ALIGN_CENTER, p->dim, T_NONE, "Press any button");
+        t_text(t_fs, x0, y1 - 6, x1 - x0, ALIGN_CENTER, p->dim, T_NONE, "Press any button");
 }
 
 /* ======================================================================================
@@ -1116,10 +871,35 @@ static bool vid_available(menu_t *menu) {
 /* A lean copy of libdragon's fmv_play loop: it buffers 1 picture ahead instead of 8, which is
    the difference between ~300 KB and ~800 KB of decoder memory on a 4 MB console. Plays into the
    menu's own 640x240 16-bit screen. A / B / Start stop, D-pad left/right seek. */
-static void vid_run(menu_t *menu, const char *vfn) {
-    video_t *video = video_open(vfn, &(video_parms_t){ .buffered_pics = 1 });
-    if (!video) return;
-    video_info_t info = video_get_info(video);
+/* attract = the unattended show: any button stops it, no seeking, and the caption is the game's name in full. Returns true if a button stopped it. */
+/* Room for this clip? The decoder stops the console if its pictures don't fit, so read the size first
+   (MPEG-1 sequence header: 00 00 01 B3, 12 bits wide, 12 bits high). */
+static bool vid_fits(const char *fn) {
+    uint8_t h[8]; FILE *f = fopen(fn, "rb"); if (!f) return false;
+    size_t n = fread(h, 1, 8, f); fclose(f);
+    if (n != 8 || h[0] || h[1] || h[2] != 1 || h[3] != 0xB3) return false;
+    int w = ((h[4] << 4 | h[5] >> 4) + 15) & ~15, v = (((h[5] & 15) << 8 | h[6]) + 15) & ~15;
+    void *a = malloc(w * v * 3 / 2 * 5 + 4096), *b = a ? malloc(80 * 1024) : NULL;      /* pictures in one block, then the file buffer and the YUV tables */
+    bool ok = a && b; free(b); free(a);
+    debugf("[VIDEO] %s %dx%d %s\n", fn, w, v, ok ? "fits" : "too big");
+    return ok;
+}
+static bool vid_run(menu_t *menu, const char *vfn, const char *title, const char *line, bool attract) {
+    char small[100]; bool half = false;
+    if (!vid_fits(vfn)) {                                       /* 4 MB: drop the art, then try again, then the small clip (stored at double speed) */
+        lv_stop(); sel_logo_free(); sound_music_stop(); gm_invalidate_all_art(); gm_free_inspect_boxart(); rspq_wait();
+        if (!vid_fits(vfn)) {
+            snprintf(small, sizeof small, "%.*ss.m1v", (int)(strrchr(vfn, '.') - vfn), vfn);
+            if (!vid_fits(small)) return false;
+            vfn = small; half = true;
+        }
+    }
+    int cs; lv_stop(); while ((cs = cf_step(vfn)) == 0) mixer_try_play();
+    video_t *video = video_open(cs == 1 ? "clip:/v.m1v" : vfn, &(video_parms_t){ .buffered_pics = 1 });
+    if (!video) return false;
+    video_info_t info = video_get_info(video); if (half) info.framerate /= 2;
+    char afn[100]; snprintf(afn, sizeof afn, "%.*s.wav64", (int)(strrchr(vfn, '.') - vfn), vfn);
+    if (info.framerate > 24.5f && info.framerate < 25.5f && !file_exists(afn)) info.framerate = 20;   /* silent clips from clips.py: 20 pictures a second, stored as 25 (MPEG-1 has no 20); a V3 decodes about 21 at this size */
     vi_aa_mode_t saved_aa = vi_get_aa_mode(); bool saved_dd = vi_get_dedither();
     vi_write_begin(); vi_set_aa_mode(VI_AA_MODE_RESAMPLE_FETCH_ALWAYS); vi_set_dedither(true); vi_write_end();
     yuv_init();
@@ -1127,13 +907,12 @@ static void vid_run(menu_t *menu, const char *vfn) {
         &(yuv_fmv_parms_t){ .cs = &info.colorspace, .video_aspect_ratio = info.aspect_ratio,
                             .display_aspect_ratio = vi_get_aspect_ratio(), .enable_dithering = true });
     display_set_fps_limit(info.framerate);
-    char afn[100]; snprintf(afn, sizeof afn, "%.*s.wav64", (int)(strrchr(vfn, '.') - vfn), vfn);
     wav64_t *audio = file_exists(afn) ? wav64_load(afn, NULL) : NULL;
     video_sync_t *vsync = NULL;
     const int CH = 4;
     if (audio) { mixer_ch_play(CH, &audio->wave); vsync = video_sync_create(video, NULL); }
     int frame_idx = 0; bool stop = false;
-    const char *title = car_title(menu, &fav_entry_cache[fav_indices[sel_fav]], fav_indices[sel_fav]);
+    (void)menu;
     while (!stop) {
         bool skip = false;
         mixer_try_play();
@@ -1146,9 +925,14 @@ static void vid_run(menu_t *menu, const char *vfn) {
         if (!video_next_frame(video)) break;
         mixer_try_play();
         joypad_poll();
-        joypad_buttons_t b = joypad_get_buttons_pressed(JOYPAD_PORT_1);
+        joypad_buttons_t b = { 0 };
+        JOYPAD_PORT_FOREACH (jp) { b = joypad_get_buttons_pressed(jp); if (b.raw) break; }
         if (b.a || b.b || b.start) stop = true;
-        int seek = b.d_right ? 5 : b.d_left ? -5 : 0;
+#ifdef EMU_SCRIPT
+        if (attract && frame_idx > 90) stop = true;          /* the test script cannot press buttons in here */
+#endif
+        if (attract) { JOYPAD_PORT_FOREACH (jp) if (joypad_get_direction(jp, JOYPAD_2D_STICK) != JOYPAD_8WAY_NONE) stop = true; if (b.raw) stop = true; if (audio) mixer_ch_set_vol(CH, .6f, .6f); }
+        int seek = attract ? 0 : b.d_right ? 5 : b.d_left ? -5 : 0;
         if (seek) {
             int target = frame_idx + (int)(seek * info.framerate); if (target < 0) target = 0;
             int ni = video_seek(video, target);
@@ -1161,10 +945,21 @@ static void vid_run(menu_t *menu, const char *vfn) {
             yuv_frame_t fr = video_get_frame(video);
             yuv_blitter_run(&yuv, &fr);
             float ts = frame_idx / info.framerate;
-            if (ts < 3.0f) {   /* the name, briefly, and how to leave */
+            if (attract && ts < .45f) {   /* up from black: the first picture must not flash */
+                rdpq_set_mode_standard(); rdpq_mode_combiner(RDPQ_COMBINER_FLAT); rdpq_mode_blender(RDPQ_BLENDER_MULTIPLY);
+                rdpq_set_prim_color(RGBA32(0, 0, 0, ts < .07f ? 255 : (int)(255 * (1 - ts / .45f)))); rdpq_fill_rectangle(0, 0, 640, 240);
+            }
+            if (attract) {
                 rdpq_set_mode_standard();
-                t_text(FNT_SMALL, 24, 228, 400, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), RGB(0, 0, 0), title);
-                t_text(FNT_SMALL, 440, 228, 176, ALIGN_RIGHT, RGB(0xC0, 0xC0, 0xC0), RGB(0, 0, 0), "B  Back");
+                float k = fx_ease(frame_idx * 1000 / info.framerate, 500); int ox = (int)(-420 * k), tw = p_text_w(FNT_DISPM, title), lw = p_text_w(FNT_LIST, line); if (tw > 440) tw = 440; if (lw > tw) tw = lw;
+                fx_skew(ox - 20, 187, ox + 62 + tw, 226, 12, RGBA32(0, 0, 0, 0xC0)); fx_skew(ox + 62 + tw, 187, ox + 70 + tw, 226, 12, RGB(0xFF, 0xC4, 0x00));
+                if (p_text_w(FNT_DISPM, title) <= 440) fx_put(FNT_DISPM, ox + 36, 207, RGB(0xFF, 0xFF, 0xFF), title, strlen(title)); else t_text(FNT_LIST, ox + 36, 204, 440, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), T_NONE, title);
+                fx_put(FNT_LIST, ox + 36, 220, RGB(0xD0, 0xD0, 0xD8), line, strlen(line));
+                if ((get_ticks_ms() / 600) & 1) { const char *ps = "PRESS A BUTTON"; int pw = p_text_w(FNT_HEAD, ps); fx_put(FNT_HEAD, 604 - pw + 2, 221, RGB(0, 0, 0), ps, 14); fx_put(FNT_HEAD, 604 - pw, 220, RGB(0xFF, 0xC4, 0x00), ps, 14); }
+            } else if (ts < 3.0f) {   /* the name, briefly, and how to leave */
+                rdpq_set_mode_standard();
+                t_text(t_fs, 24, 228, 400, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), RGB(0, 0, 0), title);
+                t_text(t_fs, 440, 228, 176, ALIGN_RIGHT, RGB(0xC0, 0xC0, 0xC0), RGB(0, 0, 0), "B  Back");
             }
             rdpq_detach_show();
         }
@@ -1178,13 +973,35 @@ static void vid_run(menu_t *menu, const char *vfn) {
     video_close(video);
     display_set_fps_limit(0);
     vi_write_begin(); vi_set_aa_mode(saved_aa); vi_set_dedither(saved_dd); vi_write_end();
+    return stop;
+}
+/* the attract clip that is due: called between frames */
+static void at_play(menu_t *menu) {
+    int fi = at_fav; at_fav = -1; grid_entry_t *e = &fav_entry_cache[fi];
+    if (!e->info_loaded) { load_rom_info_into(e, fi, menu); e->info_loaded = true; }
+    game_meta_t m; ks_line[0] = 0; snprintf(ks_title, sizeof ks_title, "%s", e->meta_name[0] ? e->meta_name : e->title);
+    if (gm_meta_lookup(menu, e->game_code, e->special, &m)) {
+        if (m.title && m.title[0]) snprintf(ks_title, sizeof ks_title, "%s", m.title);
+        const char *rel = m.release_us ? m.release_us : m.release_jp ? m.release_jp : m.release_eu; bool hy = rel && strlen(rel) >= 4, hd = m.developer && m.developer[0];
+        snprintf(ks_line, sizeof ks_line, "%.4s%s%s", hy ? rel : "", hy && hd ? "  -  " : "", hd ? m.developer : "");
+    }
+    vid_codec_init(); rspq_wait();
+    { heap_stats_t hs; sys_get_heap_stats(&hs); debugf("[ATTRACT] %s free %dK\n", at_file, (hs.total - hs.used) / 1024); }
+    bool hit = vid_run(menu, at_file, ks_title, ks_line, true);
+    menu->actions = (typeof(menu->actions)){ 0 };
+    ks_t0 = get_ticks_ms() - KS_FADE_MS * 2 - KS_HOLD_MS - 1;
+    if (hit) {                                                  /* land on the game that caught your eye */
+        ss_deactivate();
+        at_hit_ms = (uint32_t)get_ticks_ms(); at_hit_run = 0;
+        for (int gi = 0; gi < fav_count; gi++) if (fav_indices[gi] == fi) { sel_fav = gi; car_pos = gi; ensure_visible(); break; }
+        sound_play_effect(SFX_GRID_BACK);
+    }
 }
 
 
 static void vid_play(menu_t *menu) {
     if (!vid_available(menu)) return;
-    static bool codec_ok = false;
-    if (!codec_ok) { video_register_codec(&mpeg1_codec); codec_ok = true; }
+    vid_codec_init(); lv_stop();
     sound_music_stop();
     gm_invalidate_all_art();          /* give the decoder the cover memory */
     gm_free_inspect_boxart();
@@ -1192,7 +1009,7 @@ static void vid_play(menu_t *menu) {
     rspq_wait();
     { heap_stats_t hs; sys_get_heap_stats(&hs); debugf("[VIDEO] free %dK before\n", (hs.total - hs.used) / 1024); }
     debugf("[VIDEO] play %s\n", vid_file);
-    vid_run(menu, vid_file);
+    vid_run(menu, vid_file, car_title(menu, &fav_entry_cache[fav_indices[sel_fav]], fav_indices[sel_fav]), "", false);
     menu->actions = (typeof(menu->actions)){ 0 };   /* the stop press shouldn't also act in the menu */
     debugf("[VIDEO] done\n");
 }

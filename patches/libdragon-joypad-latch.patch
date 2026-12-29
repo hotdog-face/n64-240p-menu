@@ -1,0 +1,88 @@
+diff --git a/src/joybus/joypad.c b/src/joybus/joypad.c
+index bc2c78994..c901617dc 100644
+--- a/src/joybus/joypad.c
++++ b/src/joybus/joypad.c
+@@ -63,6 +63,40 @@ static volatile size_t joypad_read_input_offsets[JOYPAD_PORT_COUNT] = {0};
+ static volatile uint8_t joypad_read_input[JOYBUS_BLOCK_SIZE] = {0};
+ /** @brief Cached Joybus output block for reading Joypads. */
+ static volatile uint8_t joypad_read_output[JOYBUS_BLOCK_SIZE] = {0};
++/* JOYPAD-QUEUE-BEGIN */
++/** @brief Number of button changes remembered between two polls */
++#define JOYPAD_QUEUE_LEN 64
++/** @brief N64 button changes not yet returned by #joypad_poll, oldest first.
++ *  Each poll returns one change, so short presses made during a slow frame all
++ *  arrive, in order, instead of being lost or merged into one. */
++typedef struct {
++    uint16_t state[JOYPAD_QUEUE_LEN]; ///< Button states waiting
++    uint8_t  count;                   ///< How many are waiting
++    uint16_t last;                    ///< Newest state seen
++    uint16_t current;                 ///< State returned by the last poll
++} joypad_queue_t;
++
++static void joypad_queue_push(volatile joypad_queue_t *q, uint16_t state)
++{
++    if (state == q->last) { return; }
++    q->last = state;
++    // When full, the newest entry is replaced: the final state is always right
++    if (q->count == JOYPAD_QUEUE_LEN) { q->count--; }
++    q->state[q->count++] = state;
++}
++
++static uint16_t joypad_queue_pop(volatile joypad_queue_t *q)
++{
++    if (q->count > 0)
++    {
++        q->current = q->state[0];
++        q->count--;
++        for (int k = 0; k < q->count; k++) { q->state[k] = q->state[k + 1]; }
++    }
++    return q->current;
++}
++/* JOYPAD-QUEUE-END */
++static volatile joypad_queue_t joypad_queues[JOYPAD_PORT_COUNT] = {0};
+ 
+ /** @brief Are we in the middle of reading GameCube origins? */
+ static volatile bool joypad_gcn_origin_pending = false;
+@@ -447,6 +481,21 @@ static void joypad_read_callback(uint64_t *out_dwords, void *ctx)
+     memcpy((void *)joypad_read_output, out_dwords, JOYBUS_BLOCK_SIZE);
+     joypad_read_pending = false;
+ 
++    // Remember each N64 button change until joypad_poll has returned it.
++    if (joypad_read_input_valid && !sys_bbplayer())
++    {
++        JOYPAD_PORT_FOREACH (port)
++        {
++            volatile const uint8_t *cmd = &joypad_read_output[joypad_read_input_offsets[port]];
++            if (cmd[JOYBUS_COMMAND_OFFSET_SEND_LEN] == 1 && cmd[JOYBUS_COMMAND_OFFSET_RECV_LEN] == 4 &&
++                cmd[JOYBUS_COMMAND_OFFSET_COMMAND_ID] == JOYBUS_COMMAND_ID_N64_CONTROLLER_READ)
++            {
++                joypad_queue_push(&joypad_queues[port],
++                    (cmd[JOYBUS_COMMAND_METADATA_SIZE + 1] << 8) | cmd[JOYBUS_COMMAND_METADATA_SIZE + 2]);
++            }
++        }
++    }
++
+     // Use some bytes from the joypad inputs to feed the entropy pool
+     __entropy_add(out_dwords[0]);
+ }
+@@ -673,6 +722,20 @@ void joypad_poll(void)
+     // Take a snapshot of the current "hot" state
+     disable_interrupts();
+     memcpy(output, (void *)joypad_read_output, sizeof(output));
++    if (joypad_read_input_valid && !sys_bbplayer())
++    {
++        JOYPAD_PORT_FOREACH (port)
++        {
++            uint8_t *cmd = &output[joypad_read_input_offsets[port]];
++            if (cmd[JOYBUS_COMMAND_OFFSET_SEND_LEN] == 1 && cmd[JOYBUS_COMMAND_OFFSET_RECV_LEN] == 4 &&
++                cmd[JOYBUS_COMMAND_OFFSET_COMMAND_ID] == JOYBUS_COMMAND_ID_N64_CONTROLLER_READ)
++            {
++                const uint16_t state = joypad_queue_pop(&joypad_queues[port]);
++                cmd[JOYBUS_COMMAND_METADATA_SIZE + 1] = state >> 8;
++                cmd[JOYBUS_COMMAND_METADATA_SIZE + 2] = state & 0xFF;
++            }
++        }
++    }
+     memcpy(origins, (void *)joypad_origins_hot, sizeof(origins));
+     enable_interrupts();
+ 

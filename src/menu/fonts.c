@@ -94,3 +94,25 @@ void fonts_load_big (void) {
     rdpq_text_register_font(FNT_SMALL, sm);
     loaded = true;
 }
+
+/* Type for the bold themes (tools/theme_fonts.py). A build without those files falls back to PixelMplus. */
+bool fonts_have_kana = false;
+void fonts_load_themes (void) {
+    static bool loaded = false;
+    if (loaded) return;
+    loaded = true;
+    static const struct { int id; const char *file, *alt; } F[] = {
+        { FNT_DISP, "rom:/ThDisp.font64", "rom:/PixelMplus12-Big.font64" }, 
+        { FNT_DISPM, "rom:/ThDispM.font64", "rom:/PixelMplus12-Small.font64" },
+        { FNT_HEAD, "rom:/ThHead.font64", "rom:/PixelMplus12-Small.font64" }, { FNT_LIST, "rom:/ThList.font64", "rom:/PixelMplus12-Small.font64" },
+        { FNT_KANA, "rom:/ThKana.font64", "" },
+    };
+    fonts_have_kana = file_exists("rom:/ThKana.font64");
+    for (int i = 0; i < 4 + fonts_have_kana; i++) {
+        rdpq_font_t *f = rdpq_font_load(file_exists((char *)F[i].file) ? F[i].file : F[i].alt);
+        rdpq_font_style(f, STL_DEFAULT, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF) }));
+        rdpq_font_style(f, STL_INK,     &((rdpq_fontstyle_t) { .color = RGBA32(0x18, 0x14, 0x1C, 0xFF) }));
+        rdpq_font_style(f, STL_WHITE,   &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF) }));
+        rdpq_text_register_font(F[i].id, f);
+    }
+}

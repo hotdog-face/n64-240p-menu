@@ -25,10 +25,10 @@ static component_context_menu_t *get_current_submenu(component_context_menu_t *c
 /* Exact distance between two baselines for FNT_DEFAULT, measured from a tiny
    two-line layout (libdragon has no public ascent/line-height getter). Measured
    every call because the font can change at runtime (legacy font setting). */
-static int context_menu_line_height(void) {
+static int context_menu_line_height(int font) {
     int nbytes = 3;
     rdpq_paragraph_t *p = rdpq_paragraph_build(
-        &(rdpq_textparms_t){ .line_spacing = TEXT_LINE_SPACING_ADJUST }, FNT_DEFAULT, "A\nA", &nbytes);
+        &(rdpq_textparms_t){ .line_spacing = TEXT_LINE_SPACING_ADJUST }, font, "A\nA", &nbytes);
     int lh = 0;
     if (p && p->nchars >= 2) {
         lh = p->chars[1].y - p->chars[0].y;
@@ -141,20 +141,26 @@ void ui_components_context_menu_draw(component_context_menu_t *cm) {
 
     bool la = top->left_align;
 
+    int font = ui_dialog_face;
+    for (int i = 0; i < cm->row_count && font != FNT_DEFAULT; i++) font = ui_dialog_font(cm->list[i].text);
+    ui_dialog_styles(font, false);
+
     rdpq_paragraph_builder_begin(
         &(rdpq_textparms_t) {
+            .style_id     = ui_dialog_pal.on ? STL_INK : 0,
             .width        = la ? MESSAGEBOX_MAX_WIDTH : VISIBLE_AREA_WIDTH,
             .height       = VISIBLE_AREA_HEIGHT,
             .align        = la ? ALIGN_LEFT : ALIGN_CENTER,
             .valign       = VALIGN_CENTER,
             .line_spacing = TEXT_LINE_SPACING_ADJUST,
         },
-        FNT_DEFAULT,
+        font,
         NULL
     );
 
     for (int i = 0; i < cm->row_count; i++) {
         const char *text = cm->list[i].text;
+        if (ui_dialog_pal.on) rdpq_paragraph_builder_style(i == cm->row_selected ? STL_WHITE : STL_INK);
         rdpq_paragraph_builder_span(text, strlen(text));
         if (cm->list[i + 1].text != NULL) {
             rdpq_paragraph_builder_newline();
@@ -168,10 +174,11 @@ void ui_components_context_menu_draw(component_context_menu_t *cm) {
        (e.g. the grid's "Favorite N/M" count or the Favorite/Unfavorite verb). Menus whose
        content is wider than this still size to fit; their labels are fixed, so no jitter. */
     if (width < 240) width = 240;
+    if (ui_dialog_pal.on) width += 24;   /* the themed row highlight is inset: keep text off the rim */
     int height = layout->bbox.y1 - layout->bbox.y0 + MESSAGEBOX_MARGIN;
 
     /* The rainbow rim is drawn by ui_components_dialog_draw (shared by all dialogs). */
-    ui_components_dialog_draw(width, height);
+    ui_dialog_box(width, height);
 
     int dialog_x0 = DISPLAY_CENTER_X - (width / 2);
     int highlight_x0 = dialog_x0;
@@ -183,10 +190,11 @@ void ui_components_context_menu_draw(component_context_menu_t *cm) {
            but blank separator rows aren't counted in nlines, so the bar drifted
            further off the text on every row below a separator. bbox.y0 is the
            top of the first row's line box (baseline - ascent). */
-        int highlight_height = context_menu_line_height();
+        int highlight_height = context_menu_line_height(font);
         int highlight_y = VISIBLE_AREA_Y0 + layout->bbox.y0 + ((cm->row_selected) * highlight_height);
 
-        ui_components_box_draw(
+        if (ui_dialog_pal.on) ui_dialog_row(highlight_x0 + 8, highlight_y - 1, highlight_x1 - 8, highlight_y + highlight_height);
+        else ui_components_box_draw(
             highlight_x0,
             highlight_y,
             highlight_x1,
@@ -201,6 +209,7 @@ void ui_components_context_menu_draw(component_context_menu_t *cm) {
     int render_x = la ? (dialog_x0 + MESSAGEBOX_MARGIN / 2) : VISIBLE_AREA_X0;
 
     rdpq_paragraph_render(layout, render_x, VISIBLE_AREA_Y0);
+    ui_dialog_styles(font, true);
 
     rdpq_paragraph_free(layout);
 

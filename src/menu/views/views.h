@@ -379,6 +379,7 @@ void view_extract_file_display(menu_t *menu, surface_t *display);
  * @param menu Pointer to the menu structure.
  */
 void view_games_grid_init(menu_t *menu);
+void view_games_grid_cancel_reopen(void);
 
 /**
  * @brief Display the games grid view.

@@ -21,6 +21,11 @@ typedef enum {
     FNT_DEFAULT = 1, /**< Default font type */
     FNT_BIG = 2,     /**< Big title font (PixelMplus at 24, ASCII) */
     FNT_SMALL = 3,   /**< Theme text: PixelMplus at 12 without the outline (ASCII + Latin-1) */
+    FNT_DISP = 4,    /**< Themes: huge condensed capitals */
+    FNT_HEAD = 6,    /**< Themes: heavy labels */
+    FNT_KANA = 9,    /**< Japan Box: the four big kana on its paper band */
+    FNT_DISPM = 8,   /**< Smaller condensed capitals, for long names */
+    FNT_LIST = 7,    /**< Themes: lists and body text */
 } menu_font_type_t;
 
 /**
@@ -74,5 +79,7 @@ void fonts_reload(bool use_legacy_font);
 void fonts_set_style_color(uint8_t style_id, color_t color);
 
 void fonts_load_big (void);
+void fonts_load_themes (void);
+extern bool fonts_have_kana;
 
 #endif /* FONTS_H__ */

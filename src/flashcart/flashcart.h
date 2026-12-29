@@ -56,6 +56,16 @@ typedef enum {
     FLASHCART_REBOOT_MODE_ROM,
 } flashcart_reboot_mode_t;
 
+/** @brief What happened to the last game's save when the menu started. */
+typedef enum {
+    FLASHCART_SAVE_RESULT_NONE, /**< Nothing to do, or the flashcart does it by itself */
+    FLASHCART_SAVE_RESULT_UNCHANGED, /**< The game did not save anything new */
+    FLASHCART_SAVE_RESULT_STORED, /**< The new save was copied to the SD card */
+    FLASHCART_SAVE_RESULT_KEPT_OLD, /**< The cart's memory was blank, the save on the SD card was kept */
+    FLASHCART_SAVE_RESULT_STORED_POWER_OFF, /**< The same, after the console was switched off without RESET */
+    FLASHCART_SAVE_RESULT_FAILED, /**< Copying failed, it will be tried again */
+} flashcart_save_result_t;
+
 /** @brief Flashcart Disk Parameter Structure. */
 typedef struct {
     bool development_drive; /**< Development drive flag */
@@ -100,6 +110,8 @@ typedef struct {
     flashcart_err_t (*set_save_type) (flashcart_save_type_t save_type);
     /** @brief The flashcart set save writeback function */
     flashcart_err_t (*set_save_writeback) (char *save_path);
+    /** @brief Copy the last game's save to the SD card (flashcarts that cannot do it by themselves) */
+    flashcart_save_result_t (*store_save) (void);
     /** @brief The flashcart set boot mode function */
     flashcart_err_t (*set_next_boot_mode) (flashcart_reboot_mode_t boot_mode);
 } flashcart_t;
@@ -126,6 +138,15 @@ flashcart_err_t flashcart_init (const char **storage_prefix);
  * @return flashcart_err_t Error code.
  */
 flashcart_err_t flashcart_deinit (void);
+
+/**
+ * @brief Copy the last game's save from the flashcart to the SD card, when the flashcart needs that.
+ *
+ * Call once when the menu starts, after joypad_init().
+ *
+ * @return flashcart_save_result_t What happened to the save.
+ */
+flashcart_save_result_t flashcart_store_save (void);
 
 /**
  * @brief Check if the flashcart has a specific feature.

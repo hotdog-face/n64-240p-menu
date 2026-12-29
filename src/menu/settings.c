@@ -47,6 +47,7 @@ static settings_t init = {
     .screensaver_mode  = SCREENSAVER_ON,
     .theme = 2,
     .music = true,
+    .theme_sounds = true,
     .stars = "",
     .hidden = "",
     .screensaver_favorites_only = false,
@@ -118,8 +119,9 @@ void settings_load (settings_t *settings) {
     settings->show_file_size    = ini_get_bool(ini, "menu", "show_file_size", init.show_file_size);
     settings->screensaver_mode  = (screensaver_mode_t)ini_get_int(ini, "menu", "screensaver_mode", (int)init.screensaver_mode);
     settings->theme = ini_get_int(ini, "menu", "theme", init.theme);
-    if (settings->theme < 0 || settings->theme > 6) settings->theme = init.theme;   /* the old "Original" (7) is gone */
+    if (settings->theme < 0 || settings->theme > 10 || settings->theme == 7) settings->theme = init.theme;   /* the old "Original" (7) is gone */
     settings->music = ini_get_bool(ini, "menu", "music", init.music);
+    settings->theme_sounds = ini_get_bool(ini, "menu", "theme_sounds", init.theme_sounds);
     settings->welcomed = ini_get_bool(ini, "menu", "welcomed", init.welcomed);
     free(settings->stars);
     settings->stars = strdup(ini_get_string(ini, "menu", "stars", init.stars));

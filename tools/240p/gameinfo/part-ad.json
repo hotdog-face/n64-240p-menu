@@ -1,0 +1,1186 @@
+[
+ {
+  "file": "Star Fox 64 (USA) (Rev 1)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Fly and aim",
+   "A: Fire laser, hold to lock on",
+   "B: Smart bomb",
+   "Z or R: Bank, double-tap to barrel roll",
+   "C-Left: Boost",
+   "C-Down: Brake",
+   "C-Up: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Hold A to charge a shot, then release once it locks on. The blast also catches enemies flying nearby.",
+   "Double-tap Z or R to barrel roll. It bounces many enemy lasers away, so use it when the fire gets thick.",
+   "Fly through silver rings to repair your wing, and save smart bombs for crowds or tough targets."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Star_Fox_64"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Star Soldier - Vanishing Earth (USA)",
+  "players": 1,
+  "genre": "Shooter",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Fly the ship",
+   "A: Main shot",
+   "Z: Forward ExARMS attack",
+   "B: Multi-attack ExARMS",
+   "R: Roll to block fire",
+   "C buttons: Change speed",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Rolling with R raises a short shield against enemy fire. Use it when there is no clear gap to fly through.",
+   "Power-up items make your main shot stronger, so grab them as you go and try not to get hit.",
+   "ExARMS attacks are limited. Save them for large enemies and bosses where the extra damage counts."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/starsoldiers/misc/controls/",
+   "https://en.wikipedia.org/wiki/Star_Soldier:_Vanishing_Earth"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Star Wars - Rogue Squadron (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Shooter",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Fly the ship",
+   "A: Thrust",
+   "Z: Brake",
+   "B: Fire blasters",
+   "C-Left: Secondary weapon",
+   "C-Down: Roll",
+   "R: Tight turn",
+   "L: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Watch the radar to find your next target. A glance at it saves a lot of aimless circling.",
+   "Brake and hold R for tight turns. Slowing down gives you much longer to line up ground targets.",
+   "Secondary weapons are limited, so keep them for tough targets and use blasters on everything else."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Star_Wars:_Rogue_Squadron",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Star Wars - Shadows of the Empire (USA) (Rev 2)",
+  "players": 1,
+  "genre": "Action",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump",
+   "B: Fire weapon",
+   "Z: Hold to look and aim",
+   "R: Open doors, switches, strafe",
+   "C-Up: Switch weapon",
+   "C-Down: Crouch",
+   "L or C-Right: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Try the Easy setting first. The jumps and ledges can be unforgiving while you learn the camera.",
+   "Explore side paths for health, weapons and hidden challenge points before moving on.",
+   "In the snow speeder level, the tow cable brings down large walkers far faster than blasters do."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/starwarsshadowsoftheempire/misc/controls/",
+   "https://en.wikipedia.org/wiki/Star_Wars:_Shadows_of_the_Empire"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Star Wars Episode I - Battle for Naboo (USA)",
+  "players": 1,
+  "genre": "Shooter",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer the craft",
+   "A: Thrust",
+   "Z: Brake",
+   "B: Fire blasters",
+   "C-Left: Secondary weapon",
+   "C-Down: Roll",
+   "R: Tight turn",
+   "L: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Hold R while steering for a tighter turn, and tap Z to slow down when you need to line up a shot.",
+   "Some craft let you hold C-Left to charge the secondary weapon. Let go to release a stronger attack.",
+   "Keep an eye on the radar and protect friendly units first; losing them can fail the mission."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/starwarsepisode1battlefornaboo/misc/controls/",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Star Wars Episode I - Racer (USA)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer, forward for speed",
+   "A: Accelerate",
+   "B: Brake",
+   "Z: Slide through turns",
+   "R (hold): Repair engine",
+   "C-Down (hold): Look behind",
+   "C-Up: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "To boost, hold the stick forward and accelerate until the yellow light shows, then release and press A.",
+   "Watch the engine heat during a boost. Ease off before it overheats and catches fire.",
+   "Hold R to repair damaged engines. You lose a little speed, so do it on a straight."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/starwarsepisode1racer/misc/controls/",
+   "https://en.wikipedia.org/wiki/Star_Wars_Episode_I:_Racer",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "StarCraft 64 (USA)",
+  "players": 2,
+  "genre": "Strategy",
+  "time": "long",
+  "rumble": false,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Move cursor",
+   "A: Select, drag to box units",
+   "B: Attack or move to point",
+   "C buttons: Unit and building commands",
+   "R: Cycle unit groups",
+   "Z + R: Build menu",
+   "R + C: Assign a unit group",
+   "Z + C: Select a unit group",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Keep your workers gathering and build more of them early. A strong economy wins most battles.",
+   "Store your army with R plus a C button, then call it back with Z and the same C button.",
+   "Build more supply before you run out, or unit production will stall at the worst moment."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/starcraft64/misc/controls/",
+   "https://en.wikipedia.org/wiki/StarCraft_64",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Stunt Racer 64 (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer, tilt in the air",
+   "A: Accelerate",
+   "B: Brake and reverse",
+   "Z: Turbo",
+   "C buttons: Stunts and camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Flips and rolls in the air earn cash, which buys new cars and upgrades. Land on your wheels.",
+   "Save turbo for straights or for catching up after a crash rather than burning it in tight turns.",
+   "Start a stunt early in a jump so there is time to level the car out before you touch down."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Stunt_Racer_64",
+   "https://www.nintendo64ever.com/Nintendo-64-Game,827,Stunt-Racer-64.html"
+  ],
+  "unsure": [
+   "players",
+   "expansion",
+   "cpak",
+   "controls"
+  ]
+ },
+ {
+  "file": "Super Mario 64 (USA)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk and run",
+   "A: Jump",
+   "B: Punch, grab, dive",
+   "Z: Crouch, ground pound",
+   "Z + A while running: Long jump",
+   "R: Change camera mode",
+   "C buttons: Move camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Jump three times in a row while running to get a much higher third jump.",
+   "Read signs and talk to characters around the castle. They teach useful moves and give hints.",
+   "Press A toward a wall you just hit to wall kick, which can reach ledges that seem too high."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Super_Mario_64"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Super Mario Star Road - Enhanced Console Port 2.0",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk and run",
+   "A: Jump",
+   "B: Punch, grab, dive",
+   "Z: Crouch, ground pound",
+   "Z + A while running: Long jump",
+   "R: Change camera mode",
+   "C buttons: Move camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "This is a fan-made quest built on Super Mario 64, and it expects you to know the moves already.",
+   "Practice the long jump and wall kick early. Many gaps are wider than in the original game.",
+   "Turn the camera often with the C buttons to judge distances before making a risky jump."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Super_Mario_64"
+  ],
+  "unsure": [
+   "rumble",
+   "controls"
+  ]
+ },
+ {
+  "file": "Super Smash Bros. (USA)",
+  "players": 4,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move, up to jump",
+   "A: Attack",
+   "B: Special move",
+   "C buttons: Jump",
+   "Z: Shield",
+   "R: Grab",
+   "L: Taunt",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Damage percent makes fighters fly farther. Rack it up first, then use a hard smash to finish.",
+   "Tap the stick and press A together for a powerful smash attack in that direction.",
+   "If knocked off the stage, use your second jump and then up plus B to get back to the edge."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Super_Smash_Bros._(video_game)"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Tarzan (USA)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump",
+   "B: High fruit throw",
+   "C-Down: Low fruit throw",
+   "C-Up: Knife swipe",
+   "C-Right: Knife stab",
+   "Z: Ground pound",
+   "L or R: Switch fruit",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Fruit keeps enemies at a distance, so throw it before they get close enough to hurt you.",
+   "Press A on springy plants or big animals, then steer with the stick for a much bigger jump.",
+   "Collect the coins and sketch pieces along side paths as you go; they are easy to rush past."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/tarzan/misc/controls/",
+   "https://en.wikipedia.org/wiki/Tarzan_(video_game)"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Tetris 64 (Japan) (En)",
+  "players": 4,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move the piece",
+   "D-pad Down: Drop faster",
+   "A: Rotate clockwise",
+   "B: Rotate counterclockwise",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Keep the stack low and flat, leaving one narrow column open for a long piece to clear four lines.",
+   "Giga Tetris mixes in huge pieces that break into smaller parts once a line through them clears.",
+   "Bio Tetris needs the heart sensor that came with the game. The other modes play without it."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tetris_64",
+   "https://tetris.wiki/Tetris_64",
+   "https://www.video-games-museum.com/en/faqs/Nintendo%2064/10053-Tetris-64.pdf"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Tetrisphere (USA)",
+  "players": 2,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move cursor",
+   "A or Z: Drop piece",
+   "B (hold): Grab and slide pieces",
+   "L: Zoom in (Puzzle mode)",
+   "R: Zoom out (Puzzle mode)",
+   "C-Up: Reset puzzle (Puzzle mode)",
+   "C-Down: Use magic item",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Drop your piece onto matching shapes so that three or more touch, and they will vanish.",
+   "Hold B to slide pieces into bigger groups first. Bigger chains clear far more of the sphere.",
+   "Play the training mode first. The curved board takes a few minutes to start making sense."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/tetrisphere/misc/controls/",
+   "https://en.wikipedia.org/wiki/Tetrisphere"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "Tony Hawk's Pro Skater (USA) (Rev 1)",
+  "players": 2,
+  "genre": "Sports",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick or D-pad: Steer",
+   "C-Down: Ollie (hold and release)",
+   "C-Left: Flip trick",
+   "C-Right: Grab trick",
+   "C-Up: Grind",
+   "L: Spin left in the air",
+   "R: Spin right in the air",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Hold C-Down to crouch and release at the lip of a ramp. Land straight or you will bail.",
+   "Vary your tricks. Repeating the same one in a run earns fewer points each time.",
+   "Fill the special meter with clean tricks, then try a special move for a big score."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/tonyhawksproskater/misc/controls/",
+   "https://en.wikipedia.org/wiki/Tony_Hawk's_Pro_Skater",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Tony Hawk's Pro Skater 2 (USA)",
+  "players": 2,
+  "genre": "Sports",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick or D-pad: Steer",
+   "C-Down: Ollie (hold and release)",
+   "C-Left: Flip trick",
+   "C-Right: Grab trick",
+   "C-Up: Grind",
+   "L or R: Spin in the air",
+   "Up, Down: Manual (balance)",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Tap up then down as you land to manual, which keeps a combo alive until your next trick.",
+   "Check the goal list from the pause menu and aim for one or two goals on each two minute run.",
+   "Spend the cash you earn on stats early. More air and balance make every later goal easier."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/tonyhawksproskater/misc/controls/",
+   "https://en.wikipedia.org/wiki/Tony_Hawk's_Pro_Skater_2",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": [
+   "controls",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Tony Hawk's Pro Skater 3 (USA)",
+  "players": 2,
+  "genre": "Sports",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick or D-pad: Steer",
+   "C-Down: Ollie (hold and release)",
+   "C-Left: Flip trick",
+   "C-Right: Grab trick",
+   "C-Up: Grind",
+   "L or R: Spin in the air",
+   "R: Revert on landing",
+   "Up, Down: Manual (balance)",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Press R just as you land from a ramp to revert, then manual to keep the combo going.",
+   "Learn one reliable line of grinds in each level and add tricks to it as you improve.",
+   "Watch the balance meter in grinds and manuals, and tap gently the other way to stay on."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/tonyhawksproskater/misc/controls/",
+   "https://en.wikipedia.org/wiki/Tony_Hawk's_Pro_Skater_3",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": [
+   "controls",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Top Gear Overdrive (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer",
+   "A: Gas",
+   "B: Brake",
+   "Z: Nitro boost",
+   "C-Left: Shift gears",
+   "C-Down: Change camera",
+   "R: Look behind",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Save nitro for long straights or climbs, where the extra speed is not wasted on walls.",
+   "The stick is sensitive, so make small corrections instead of pushing all the way over.",
+   "Look for side routes and pickups on each track; some shortcuts hold cash and extra nitro."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/topgearoverdrive/misc/controls/",
+   "https://en.wikipedia.org/wiki/Top_Gear_Overdrive",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Top Gear Rally (USA)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer and reverse",
+   "A: Accelerate",
+   "B: Brake",
+   "A + B: Emergency brake",
+   "R: Gear up",
+   "Z: Gear down",
+   "C-Up: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Pick an automatic gearbox while learning so you can concentrate on steering through corners.",
+   "Ease off before sharp bends and let the back slide, then straighten up as you accelerate out.",
+   "Listen to the co-driver calls and watch the arrows, which warn you about turns before you see them."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/topgearrally/misc/controls/",
+   "https://en.wikipedia.org/wiki/Top_Gear_Rally"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Top Gear Rally 2 (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer and reverse",
+   "A: Accelerate",
+   "B: Brake",
+   "C-Down: Emergency brake",
+   "R: Shift up (manual)",
+   "Z: Shift down (manual)",
+   "L: Return car to road",
+   "C-Left or Right: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Drive cleanly. Crashes damage parts, and broken parts cost you speed and handling.",
+   "In Championship, visit the support van from the pause menu to deal with repairs.",
+   "If you get stuck or leave the course, press L to reset, though it costs you some time."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/topgearrally2/misc/controls/",
+   "https://en.wikipedia.org/wiki/Top_Gear_Rally_2",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": [
+   "cpak",
+   "players"
+  ]
+ },
+ {
+  "file": "Toy Story 2 - Buzz Lightyear to the Rescue! (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move Buzz",
+   "A: Jump",
+   "B: Fire laser",
+   "Z: Lock on target",
+   "C-Down in air: Spin or stomp",
+   "C-Left or Right: Turn camera",
+   "C-Up or R: Switch view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Press A again in midair for a double jump, which is needed to reach many higher ledges.",
+   "Lock on with Z before firing so your laser finds enemies without careful aiming.",
+   "Talk to the other toys. They ask for favors that reward you with the tokens needed to advance."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/toystory2/misc/controls/",
+   "https://en.wikipedia.org/wiki/Toy_Story_2:_Buzz_Lightyear_to_the_Rescue"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "Turok - Dinosaur Hunter (USA) (Rev 2)",
+  "players": 1,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Look and turn",
+   "C-Up or Down: Forward and back",
+   "C-Left or Right: Strafe",
+   "Z: Fire",
+   "R: Jump",
+   "A or B: Switch weapon",
+   "L: Map on and off",
+   "D-pad: Run or walk",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Think of the C buttons as your legs and the stick as your eyes. Practice strafing early.",
+   "Save often at save points and watch your footing, since falls are a common way to die.",
+   "Use weaker weapons on small enemies and keep the best ammunition for big threats."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/turokdinosaurhunter/misc/controls/",
+   "https://en.wikipedia.org/wiki/Turok:_Dinosaur_Hunter"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "Turok 2 - Seeds of Evil (USA) (Rev 1)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Look and turn",
+   "C-Up or Down: Forward and back",
+   "C-Left or Right: Strafe",
+   "Z: Fire",
+   "R: Jump",
+   "A or B: Switch weapon",
+   "D-pad Down: Crouch",
+   "L: Map on and off",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Levels are large and objectives matter. Check your mission list before leaving an area.",
+   "Keep a Controller Pak handy for saving, and use every save portal you find.",
+   "Keep moving and strafing in fights. Standing still makes you an easy target."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/turok2seedsofevil/misc/controls/",
+   "https://en.wikipedia.org/wiki/Turok_2:_Seeds_of_Evil",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Turok 3 - Shadow of Oblivion (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Look and turn",
+   "C-Up or Down: Forward and back",
+   "C-Left or Right: Strafe",
+   "Z: Fire",
+   "R: Jump",
+   "A: Next weapon, hold for wheel",
+   "B: Previous weapon, hold for wheel",
+   "D-pad: Sniper mode, crouch on Down",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Danielle can grapple across gaps and Joseph has night vision, so pick the one that suits you.",
+   "Hold A or B to open the weapon wheel and choose directly instead of cycling in a fight.",
+   "An arcade control option lets the stick move you, if the default layout feels backwards."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/turok3shadowofoblivion/misc/controls/",
+   "https://en.wikipedia.org/wiki/Turok_3:_Shadow_of_Oblivion",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Vigilante 8 (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Gas",
+   "B: Hand brake",
+   "D-pad Down: Brake and reverse",
+   "Z: Machine gun",
+   "R: Fire special weapon",
+   "C-Left or Right: Switch weapon",
+   "C-Down: Select target",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Keep driving while you fight. A parked car is an easy target for every opponent.",
+   "Each weapon has special button combos ending in Z that spend ammo for a stronger attack.",
+   "Grab wrench pickups to repair damage, and learn where they are on each map."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/vigilante8/misc/controls/",
+   "https://en.wikipedia.org/wiki/Vigilante_8",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Vigilante 8 - 2nd Offense (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Gas",
+   "B: Hand brake",
+   "D-pad Down: Brake and reverse",
+   "Z: Machine gun",
+   "R: Fire special weapon",
+   "C-Left or Right: Switch weapon",
+   "C-Down: Select target",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Pause to check your objectives. Winning a quest takes more than destroying every rival.",
+   "Hold B while turning for a sharp pivot that swings your guns onto a chasing enemy.",
+   "Try button combos ending in Z once you have ammo to spare; they hit much harder."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/vigilante82ndoffense/misc/controls/",
+   "https://en.wikipedia.org/wiki/Vigilante_8:_2nd_Offense",
+   "https://en.wikipedia.org/wiki/Expansion_Pak"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Virtual Pro Wrestling 2 - Oudou Keishou (Japan)",
+  "players": 4,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move wrestler",
+   "A: Grapple, hold for strong",
+   "B: Strike, hold for strong",
+   "C-Down: Run",
+   "C-Up: Climb in or out of ring",
+   "L: Pin or reverse grapple",
+   "R: Block or counter",
+   "C-Right: Change opponent",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Tap A for a quick grapple and hold it for a strong one. Weaken foes before trying big moves.",
+   "Press R to block strikes and L to reverse grapples. Timing matters more than mashing.",
+   "When your meter flashes, make a strong grapple and flick the stick for a finishing move."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Virtual_Pro_Wrestling_2",
+   "https://almarsguides.com/retro/walkthroughs/n64/games/wwfnomercy/misc/controls/"
+  ],
+  "unsure": [
+   "controls",
+   "cpak",
+   "rumble"
+  ]
+ },
+ {
+  "file": "Wave Race 64 - Kawasaki Jet Ski (USA) (Rev 1)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer and lean",
+   "A or Z: Accelerate",
+   "B: Soften wave landings",
+   "R: Slide the ski around",
+   "C-Up or Down: Change camera",
+   "C-Left or Right: Angle the camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Pass red buoys on their right and yellow buoys on their left, or you lose your speed power.",
+   "Each buoy passed correctly raises your top speed, so a clean line beats a risky shortcut.",
+   "Pull back on the stick to ride up over waves and push forward to stay low and cut through."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/waverace64/misc/controls/",
+   "https://en.wikipedia.org/wiki/Wave_Race_64",
+   "https://www.nintendo.com/eu/media/downloads/games_8/emanuals/nintendo_8/Manual_Nintendo64_WaveRace64_EN.pdf"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ },
+ {
+  "file": "WCW-nWo Revenge (USA)",
+  "players": 4,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move wrestler",
+   "A: Grapple, hold for strong",
+   "B: Strike, hold for strong",
+   "C-Down: Run",
+   "C-Up: Climb in or out of ring",
+   "L: Pin or reverse grapple",
+   "R: Block or counter",
+   "C-Right: Change opponent",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Tap A for a weak grapple and hold it for a strong one. Start weak until the foe is worn down.",
+   "When the spirit meter is ready, make a strong grapple and tap the stick for a special move.",
+   "R counters strikes and L escapes grapples, so press them as the attack begins."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/wcwnworevenge/misc/controls/",
+   "https://en.wikipedia.org/wiki/WCW/nWo_Revenge"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Wetrix (USA) (En,Fr,De,Es,It,Nl)",
+  "players": 2,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick or D-pad: Move piece",
+   "A: Drop piece",
+   "B: Rotate piece",
+   "Z or L: Smart bomb",
+   "C buttons: Rotate view",
+   "R: Change zoom",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Raise walls around the edges to make lakes, so water stays on the board instead of draining off.",
+   "Drop fireballs on your lakes to boil them away for points before the board gets flooded.",
+   "Keep your walls tidy and fill holes quickly. Leaks fill the drain meter and end the game."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/wetrix/misc/controls/",
+   "https://en.wikipedia.org/wiki/Wetrix"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "WinBack - Covert Operations (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move and aim",
+   "A: Fire, action, take cover",
+   "B: Reload",
+   "R: Ready weapon and aim",
+   "Z: Crouch",
+   "C-Left or Right: Turn camera",
+   "C-Up: Switch weapon",
+   "D-pad Down: Place and set off C-4",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Put your back to walls and crates with A, then hold R at a corner to lean out and shoot.",
+   "Reload with B while safely in cover, not in the middle of a firefight.",
+   "Have a Controller Pak inserted before you begin, since the game needs one to save."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/winbackcovertoperations/misc/controls/",
+   "https://en.wikipedia.org/wiki/WinBack"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Wipeout 64 (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer and pitch",
+   "A: Accelerate",
+   "B: Fire weapon",
+   "Z: Left air brake",
+   "R: Right air brake",
+   "C-Down: Drop weapon",
+   "C-Up: Change view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Use the air brake on the inside of a sharp corner to swing round without hitting the wall.",
+   "Fly over the arrow pads for a burst of speed and the weapon pads to pick up an item.",
+   "Lift the nose slightly before big jumps and ease it down for a smoother landing."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/wipeout64/misc/controls/",
+   "https://en.wikipedia.org/wiki/Wipeout_64"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Wonder Project J2 - Koruro no Mori no Jozet (J) T+Eng v1 Ryu",
+  "players": 1,
+  "genre": "Sim",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move Bird, the pointer",
+   "A: Yes or approve",
+   "B: No or disapprove",
+   "C buttons: Scroll items",
+   "Start: Give item in item menu"
+  ],
+  "tips": [
+   "You guide Josette through Bird rather than controlling her. Praise good choices and refuse bad ones.",
+   "Let her try objects more than once, since repeated use slowly builds her hidden skills.",
+   "If she refuses or seems tired, give her a rest and try again when her mood improves."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Wonder_Project_J2",
+   "https://www.hardcoregaming101.net/wonder-project-j2/",
+   "https://gamefaqs.gamespot.com/n64/199321-wonder-project-j2/faqs/19016"
+  ],
+  "unsure": [
+   "controls",
+   "rumble"
+  ]
+ },
+ {
+  "file": "World Driver Championship (USA)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "R: Shift up (manual)",
+   "Z: Shift down (manual)",
+   "C-Up: Change view",
+   "C-Down: Look back",
+   "L: Toggle on-screen displays",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Brake before the corner, not in it. These cars slide wide if you carry too much speed.",
+   "Pull back on the stick while accelerating to reverse out after hitting a barrier.",
+   "Keep a Controller Pak ready for saves; a second pad can hold it while yours has a Rumble Pak."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/worlddriverchampionship/misc/controls/",
+   "https://archive.org/download/Nintendo64Manuals_201812/World%20Driver%20Championship%20%28USA%29_text.pdf"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Worms Armageddon (USA) (En,Fr,Es)",
+  "players": 4,
+  "genre": "Strategy",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick Left or Right: Walk",
+   "Stick Up or Down: Aim",
+   "Z: Fire",
+   "B: Backflip",
+   "C buttons: Look around the map",
+   "D-pad Down: Set grenade fuse",
+   "L: Center shield",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Check the wind before firing rockets. It can carry a shot far off target or right back at you.",
+   "Knocking a worm into the water finishes it instantly, even when it has lots of health.",
+   "Move to safety with any time left after shooting, and avoid bunching your worms together."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/wormsarmageddon/misc/controls/",
+   "https://en.wikipedia.org/wiki/Worms_Armageddon"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak",
+   "controls"
+  ]
+ },
+ {
+  "file": "WWF No Mercy (USA) (Rev 1)",
+  "players": 4,
+  "genre": "Fighting",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move wrestler",
+   "A: Grapple, hold for strong",
+   "B: Strike, hold for strong",
+   "C-Down: Run",
+   "C-Up: Climb in or out of ring",
+   "L: Pin or reverse grapple",
+   "R: Block or counter",
+   "C-Right: Change opponent",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Tap A or B for weak moves and hold for strong ones. Wear opponents down before going big.",
+   "When the attitude meter flashes, strong grapple and flick the stick to hit your finisher.",
+   "Press L to reverse grapples and R to block strikes. Good timing turns matches around."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/wwfnomercy/misc/controls/",
+   "https://en.wikipedia.org/wiki/WWF_No_Mercy_(video_game)"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "WWF WrestleMania 2000 (USA)",
+  "players": 4,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move wrestler",
+   "A: Grapple, hold for strong",
+   "B: Strike, hold for strong",
+   "C-Down: Run",
+   "C-Up: Climb in or out of ring",
+   "L: Pin or reverse grapple",
+   "R: Block or counter",
+   "C-Right: Change opponent",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Start with quick A grapples. Strong grapples work better once your opponent is tired.",
+   "Press R to block and L to reverse, and watch for the start of your opponent's move.",
+   "Pin with L after a big move, when the other wrestler is least likely to kick out."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/wwfwrestlemania2000/misc/controls/",
+   "https://en.wikipedia.org/wiki/WWF_WrestleMania_2000_(video_game)"
+  ],
+  "unsure": [
+   "controls",
+   "cpak"
+  ]
+ },
+ {
+  "file": "Yoshi's Story (USA) (En,Ja)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk",
+   "A: Jump, hold to flutter",
+   "A, then Stick Down: Ground pound",
+   "B: Tongue grab",
+   "Z: Aim an egg, release to throw",
+   "R: Sniff for hidden items",
+   "L: Hide the fruit frame",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Each stage ends once Yoshi eats thirty fruit. Melons are worth the most, so seek them out.",
+   "Hold A in the air to flutter, which buys extra height and distance over gaps.",
+   "Use R to sniff around suspicious ground, then ground pound to dig up what is hidden there."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/yoshisstory/misc/controls/",
+   "https://en.wikipedia.org/wiki/Yoshi's_Story"
+  ],
+  "unsure": []
+ }
+]

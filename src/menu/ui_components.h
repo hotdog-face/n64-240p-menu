@@ -424,4 +424,13 @@ void ui_component_value_editor(const char **header_text, const char **value_text
  */
 void ui_components_file_info_draw (char* filename, file_info_t *info);
 
+/** Theme colours for popups (see common.c). */
+typedef struct { bool on; color_t panel, edge, ink, sel, sel_ink; } ui_dialog_pal_t;
+extern ui_dialog_pal_t ui_dialog_pal;
+int ui_dialog_font (const char *s);
+extern int ui_dialog_face;
+void ui_dialog_box (int width, int height);
+void ui_dialog_styles (int font, bool restore);
+void ui_dialog_row (int x0, int y0, int x1, int y1);
+
 #endif /* UI_COMPONENTS_H__ */

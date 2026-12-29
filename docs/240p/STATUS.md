@@ -1,8 +1,47 @@
 # Status and handoff
 
-Where the project stands, what's open, and how to pick it up. Last updated 2026-12-20.
+Where the project stands, what's open, and how to pick it up. Last updated 2026-12-29.
 
-## Current build: v33 (themes)
+## Current build: v50
+
+Confirmed on the console (EverDrive-64 V3):
+
+- **Saving.** Super Mario 64 (EEPROM 4K), Donkey Kong 64 (EEPROM 16K), Ocarina of Time (SRAM) and Majora's Mask (FlashRAM)
+  all saved and loaded again. After RESET the menu copies the save from the cart to the SD card
+  (`src/flashcart/save_job.c`, `src/flashcart/ed64/ed64_vseries_ll.c`). Earlier builds, v33 included, never saved a game on this cart.
+- **Switching off without RESET.** This V3 keeps its save memory without power, so the menu stores that save at the next start.
+  The one it replaces goes to the `.bak` file.
+- **RESET** brings the menu back after homebrew (v43) and after games that leave a graphics interrupt waiting (v45).
+- **Menu Information** opens again (v49), and a quick double press no longer starts a game by accident in attract mode (v50).
+- **ERROR:91** is most likely a menu file split into many pieces on the card: see the README.
+
+Open:
+
+- The black screen after RESET lasted from 2 to 27 seconds in builds up to v47. v48 looks for free space on the card far less
+  often. The one time measured since then was about 4 seconds.
+- VoidStrider64 stops with its own error screen when a round starts.
+- The X-series driver still doesn't save.
+- `SOFT_RETURN` (`src/boot/soft_return.c`) is a test-only way back to the menu without RESET. It is off in every release.
+  Don't switch it on for normal play: Ocarina of Time froze with it.
+
+### Up to v42
+
+Ten themes (six redrawn in v37, three new in v38), box backs with controls and tips, a launch animation, attract mode,
+moving screenshots, the Continue shelf, a proper Surprise me, badges, and original music and sounds per theme.
+v34 to v36 fixed SD reads on the EverDrive-64 V3 (checksums and retries), the menu font and lost button presses.
+v39 fixed clips freezing after attract mode (confirmed on the console). There, clips still ran at 80% speed with short
+pauses, because the V3 reads its card slowly. v40 copies each clip into the cart's memory first and plays it from there.
+v40 stopped on the console at the first clip (a read from an odd place in cart memory); v41 reads from any place.
+v41 is
+confirmed on the console: small clips run at their full 15 pictures a second. Full-screen clips ran at about 21, the most
+a V3 decodes at 256x192, so v42 plays them at 20 (`clips.py` makes them that way).
+
+How the pieces fit: `themes.inc` (picker, menus, attract mode), `theme_fx.inc` (drawing kit), `theme_bold.inc`,
+`theme_extra.inc` and `theme_paint.inc` (the themes), `theme_info.inc` (game facts, badges, box back, launch animation,
+moving screenshots). Facts come from `sd:/menu/info/games.bin`, built by `tools/240p/make_info.py`.
+Everything also works on 4 MB; the moving screenshots start only when enough memory is free.
+
+## v33 (themes)
 
 v29 to v32 were card-only builds while the themes were made. v33 is the first public build since
 v28: seven themes (Japan Box default, Showcase, Paint, Pikachu, Classic, iQue, Grape), shelves,

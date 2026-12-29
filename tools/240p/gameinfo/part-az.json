@@ -1,0 +1,171 @@
+[
+ {
+  "file": "pandemonium",
+  "players": 1,
+  "genre": "Action",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Dodge",
+   "B: Attack",
+   "C buttons: Look around",
+   "Z: Lock on to the enemy",
+   "Z + C-Left or C-Right: Change target",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Lock on with Z first. It keeps the boss in view while you circle and dodge.",
+   "Dodging and attacking use up the green bar, so stop swinging before it runs out.",
+   "Hit once or twice after the boss swings, then back off. Greedy combos get punished."
+  ],
+  "sources": [
+   "https://github.com/Boxingbruin/Pandemonium",
+   "played in ares, also with 4 MB"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "BotBoy64",
+  "players": 2,
+  "genre": "Platform",
+  "time": "medium",
+  "rumble": false,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump; wall jump against a wall",
+   "B: Spin with arms; in the air: hover",
+   "Z: Crouch with the full body",
+   "Z + C-Left: Kick",
+   "Run, then Z + A: Long jump",
+   "C-Up, C-Down: Camera distance",
+   "Start: Pause"
+  ],
+  "tips": [
+   "As a torso you can only hop. Hold A to charge the jump, then chain it into double and triple jumps.",
+   "Walk to the door in the first room and press A to start a new game or a two-player game.",
+   "Your rank depends on deaths, bolts and time, so replay a level once you know the way."
+  ],
+  "sources": [
+   "https://github.com/cypressru/BotBoy64"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "teeworlds64",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick: Move and aim",
+   "D-pad: Move",
+   "A: Jump",
+   "B: Fire",
+   "Z: Grappling hook",
+   "R: Next weapon"
+  ],
+  "tips": [
+   "Aim up with the stick and hold Z to hook the ceiling. Swinging is much faster than walking.",
+   "Press Start on the player screen to go on. Other players press A there to join.",
+   "Alone? Add computer players before the match and begin with the easy setting."
+  ],
+  "sources": [
+   "https://github.com/elohmeier/tw64",
+   "https://github.com/elohmeier/tw64 src/game/tw_input.cpp"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "blobby64-20261216.2206",
+  "players": 2,
+  "genre": "Sports",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move left and right",
+   "D-pad: Move left and right",
+   "A: Jump",
+   "B: Back in menus",
+   "L, R: Switch option pages",
+   "Start: Pause"
+  ],
+  "tips": [
+   "The gold diamond shows who serves, and the dots count how often each side has touched the ball.",
+   "When the ball flies off the top of the screen, follow the small arrow that marks it.",
+   "Set each side to Human or CPU before the match. The CPU has six difficulty levels."
+  ],
+  "sources": [
+   "https://github.com/guidoscheffler/blobby64"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "VoidStrider64-v0.6a-alpha",
+  "players": 1,
+  "genre": "Shooter",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "C buttons: Shoot; two for diagonals",
+   "Z: Smart bomb when the bar is full",
+   "Start: Begin, pause",
+   "A: Options on the title screen"
+  ],
+  "tips": [
+   "Pick up the shards enemies drop. They raise your multiplier and refill the smart bomb.",
+   "Keep moving and keep collecting. Your multiplier drops again when you wait too long.",
+   "Large enemies split in two when shot, so leave yourself some room before you fire."
+  ],
+  "sources": [
+   "https://github.com/Cyd0n1a/VoidStrider64"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "capture-the-flag",
+  "players": 4,
+  "genre": "Party",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick or D-pad: Move",
+   "A: Jump; again in the air: double jump",
+   "B: Kick; hold up or down to aim",
+   "Z or R: Dash",
+   "Down + A: Drop through a platform",
+   "Start: Pause and controls"
+  ],
+  "tips": [
+   "Playing alone? Set CPU to P2 on the match screen, or nobody will play for blue.",
+   "You are slower with a flag and cannot kick or dash, so pick your moment and your route.",
+   "Three flags on your ledge win the round, and three rounds win the match."
+  ],
+  "sources": [
+   "https://github.com/gmcnaught/n64-capture-the-flag",
+   "Expansion Pak: message on screen with 4 MB"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ }
+]

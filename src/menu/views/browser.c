@@ -1757,7 +1757,11 @@ static void draw_file_popup(menu_t *menu) {
        a tiny box that collides with the grid art behind it. */
     int box_h = POPUP_MAX_VIS * POPUP_LINE_H + POPUP_HDR_H + POPUP_PAD_Y * 2;
 
-    ui_components_dialog_draw(POPUP_W, box_h);
+    /* In a themed home screen the list takes the theme's colours, like the other popups. */
+    const bool th = ui_dialog_pal.on;
+    const int s_ink = th ? STL_INK : STL_DEFAULT, s_dim = th ? STL_INK : STL_GRAY, s_dir = th ? STL_INK : STL_YELLOW;
+    ui_dialog_box(POPUP_W, box_h);
+    ui_dialog_styles(FNT_DEFAULT, false); ui_dialog_styles(ui_dialog_face, false);
 
     int x0 = DISPLAY_CENTER_X - POPUP_W / 2;
     int y0 = DISPLAY_CENTER_Y - box_h / 2;
@@ -1774,8 +1778,8 @@ static void draw_file_popup(menu_t *menu) {
             snprintf(banner, sizeof banner, "LINK %s -> pick its %s",
                      link_pick_name, link_pick_src_is_disc ? "base ROM" : "disc");
             rdpq_text_print(
-                &(rdpq_textparms_t){ .style_id = STL_YELLOW, .width = rw, .align = ALIGN_LEFT, .wrap = WRAP_ELLIPSES },
-                FNT_DEFAULT, rx, hy, banner);
+                &(rdpq_textparms_t){ .style_id = s_dir, .width = rw, .align = ALIGN_LEFT, .wrap = WRAP_ELLIPSES },
+                ui_dialog_font(banner), rx, hy, banner);
         } else {
             char buf[128], disp[64];
             char *rest = strip_fs_prefix(path_get(menu->browser.directory));
@@ -1783,34 +1787,35 @@ static void draw_file_popup(menu_t *menu) {
             if (plen > 52) snprintf(disp, sizeof(disp), "...%s", buf + plen - 49);
             else           memcpy(disp, buf, (size_t)plen + 1);
             rdpq_text_print(
-                &(rdpq_textparms_t){ .style_id = STL_GRAY, .width = rw - 90, .align = ALIGN_LEFT, .wrap = WRAP_ELLIPSES },
-                FNT_DEFAULT, rx, hy, disp);
+                &(rdpq_textparms_t){ .style_id = s_dim, .width = rw - 90, .align = ALIGN_LEFT, .wrap = WRAP_ELLIPSES },
+                ui_dialog_font(disp), rx, hy, disp);
             int favn = 0;
             for (int k = 0; k < FAVORITES_COUNT; k++)
                 if (menu->bookkeeping.favorite_items[k].bookkeeping_type != BOOKKEEPING_TYPE_EMPTY) favn++;
             rdpq_text_printf(
-                &(rdpq_textparms_t){ .style_id = STL_YELLOW, .width = rw, .align = ALIGN_RIGHT },
-                FNT_DEFAULT, rx, hy, "%d/%d *", favn, FAVORITES_COUNT);
+                &(rdpq_textparms_t){ .style_id = s_dir, .width = rw, .align = ALIGN_RIGHT },
+                ui_dialog_font(""), rx, hy, "%d/%d *", favn, FAVORITES_COUNT);
         }
         /* Rule UNDER the header text (v27 drew it 4px above the baseline,
            striking through "SD:/ ... 111/2048"). */
         ui_components_box_draw(rx, y0 + POPUP_PAD_Y + POPUP_HDR_H - 3,
                                x0 + POPUP_W - POPUP_PAD_X, y0 + POPUP_PAD_Y + POPUP_HDR_H - 2,
-                               RGBA32(0x44, 0x44, 0x44, 0xFF));
+                               th ? ui_dialog_pal.sel : RGBA32(0x44, 0x44, 0x44, 0xFF));
     }
 
     int list_top = y0 + POPUP_PAD_Y + POPUP_HDR_H;
 
     if (n <= 0) {
         rdpq_text_print(
-            &(rdpq_textparms_t){ .style_id = STL_GRAY, .width = rw, .align = ALIGN_LEFT },
-            FNT_DEFAULT, rx, list_top + POPUP_LINE_H - 4, "Empty directory");
+            &(rdpq_textparms_t){ .style_id = s_dim, .width = rw, .align = ALIGN_LEFT },
+            ui_dialog_font(""), rx, list_top + POPUP_LINE_H - 4, "Empty directory");
     } else {
         /* Selected-row highlight (drawn first, so text sits on top). */
         int sel_row = menu->browser.selected - popup_scroll;
         if (sel_row >= 0 && sel_row < POPUP_MAX_VIS) {
             int hl_y = list_top + sel_row * POPUP_LINE_H;
-            ui_components_box_draw(x0 + 1, hl_y, x0 + POPUP_W - 1, hl_y + POPUP_LINE_H,
+            if (th) ui_dialog_row(x0 + 8, hl_y, x0 + POPUP_W - 8, hl_y + POPUP_LINE_H + 2);
+            else ui_components_box_draw(x0 + 1, hl_y, x0 + POPUP_W - 1, hl_y + POPUP_LINE_H,
                                    CONTEXT_MENU_HIGHLIGHT_COLOR);
         }
 
@@ -1827,7 +1832,9 @@ static void draw_file_popup(menu_t *menu) {
             } else {
                 fav = (e->type != ENTRY_TYPE_DIR) && popup_entry_is_fav(menu, e);
             }
-            menu_font_style_t st = (e->type == ENTRY_TYPE_DIR) ? STL_YELLOW : STL_DEFAULT;
+            int st = (e->type == ENTRY_TYPE_DIR) ? s_dir : s_ink;
+            const bool on_row = th && ei == menu->browser.selected;   /* the row on the coloured bar */
+            if (on_row) st = STL_WHITE;
             /* "Show file size" reserves a left gutter; favourited entries show their size there. */
             int sz_gut = menu->settings.show_file_size ? 46 : 0;
             int nx = rx + sz_gut;                                 /* name x (shifted past the gutter) */
@@ -1837,11 +1844,11 @@ static void draw_file_popup(menu_t *menu) {
                 int avail  = rw - 16 - sz_gut;
                 int maxsc  = name_w > avail ? name_w - avail : 0;
                 if (popup_hscroll > maxsc) popup_hscroll = maxsc;
-                rdpq_set_scissor(nx, row_top, nx + avail, row_top + POPUP_LINE_H);
+                rdpq_set_scissor(nx, row_top, nx + avail, row_top + POPUP_LINE_H + 2);   /* room for g, p, y */
                 rdpq_text_printf(
                     &(rdpq_textparms_t){ .style_id = st, .height = POPUP_TEXT_H,
                                          .align = ALIGN_LEFT, .valign = VALIGN_CENTER },
-                    FNT_DEFAULT, nx - popup_hscroll, row_top, "%s", e->name);
+                    ui_dialog_font(e->name), nx - popup_hscroll, row_top, "%s", e->name);
                 rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
             } else {
                 rdpq_text_printf(
@@ -1850,7 +1857,7 @@ static void draw_file_popup(menu_t *menu) {
                         .width = rw - 16 - sz_gut, .height = POPUP_TEXT_H,
                         .align = ALIGN_LEFT, .valign = VALIGN_CENTER, .wrap = WRAP_ELLIPSES,
                     },
-                    FNT_DEFAULT, nx, row_top, "%s", e->name);
+                    ui_dialog_font(e->name), nx, row_top, "%s", e->name);
             }
             /* File size in the left gutter for EVERY file (not just favourites) so the toggle is a
                true global on/off in all folders. Directories have no meaningful size -> skip. */
@@ -1858,19 +1865,20 @@ static void draw_file_popup(menu_t *menu) {
                 char szb[16];
                 fmt_size_compact(e->size, szb, sizeof szb);
                 rdpq_text_print(
-                    &(rdpq_textparms_t){ .style_id = STL_GRAY, .width = sz_gut - 4, .height = POPUP_TEXT_H,
+                    &(rdpq_textparms_t){ .style_id = on_row ? STL_WHITE : s_dim, .width = sz_gut - 4, .height = POPUP_TEXT_H,
                                          .align = ALIGN_LEFT, .valign = VALIGN_CENTER },
-                    FNT_DEFAULT, rx, row_top, szb);
+                    ui_dialog_font(""), rx, row_top, szb);
             }
             if (fav) {
                 rdpq_text_print(
-                    &(rdpq_textparms_t){ .style_id = STL_YELLOW, .width = rw, .height = POPUP_TEXT_H,
+                    &(rdpq_textparms_t){ .style_id = on_row ? STL_WHITE : s_dir, .width = rw, .height = POPUP_TEXT_H,
                                          .align = ALIGN_RIGHT, .valign = VALIGN_CENTER },
-                    FNT_DEFAULT, rx, row_top, "*");
+                    ui_dialog_font(""), rx, row_top, "*");
             }
         }
         /* (Scroll ▲/▼ indicators removed — they overlapped the favorite stars.) */
     }
+    ui_dialog_styles(FNT_DEFAULT, true); ui_dialog_styles(ui_dialog_face, true);
 
     /* Toolbar at the bottom action bar, spread across the full width like the grid.
        Right side mirrors the grid's "C: <fn>     R: Menu" convention (C fast-scrolls
@@ -1929,6 +1937,7 @@ static void process (menu_t *menu) {
             /* S or Z: back to the grid (R now opens the menu). */
             if (menu->actions.settings || menu->actions.lz_context) {
                 popup_scroll = 0;
+                view_games_grid_cancel_reopen();
                 menu->next_mode = MENU_MODE_GAMES_GRID;
                 sound_play_effect(SFX_EXIT);
                 return;

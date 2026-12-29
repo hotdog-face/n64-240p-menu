@@ -1,0 +1,1141 @@
+[
+ {
+  "file": "F-Zero X (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Boost (from lap 2)",
+   "C-Down: Air brake",
+   "Z: Slide left",
+   "R: Slide right",
+   "Z or R twice: Side attack",
+   "C-Right: Change camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Boost drains the same energy bar that keeps you alive, so save enough to reach the finish line.",
+   "Drive over the pink recharge strips to refill energy, especially just before a long boost.",
+   "Before a race, slide the engine setting toward acceleration or top speed to suit the course."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/fzerox/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "F-ZERO X - Climax (Hack) v1.1 Philippe Brodier",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Boost (from lap 2)",
+   "C-Down: Air brake",
+   "Z: Slide left",
+   "R: Slide right",
+   "Z or R twice: Side attack",
+   "C-Right: Change camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "These tracks are new even if you know the original, so learn them in Practice before a Grand Prix.",
+   "Rivals are quicker here; pick a lower difficulty first and keep your energy above empty.",
+   "Tap Z or R twice to bump rivals off the track, or to push back when they crowd you."
+  ],
+  "sources": [
+   "https://n64squid.com/?p=11403",
+   "https://almarsguides.com/retro/walkthroughs/n64/games/fzerox/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "F-ZERO X - Expansion Pack (Hack) Philippe Brodier",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Boost (from lap 2)",
+   "C-Down: Air brake",
+   "Z: Slide left",
+   "R: Slide right",
+   "Z or R twice: Side attack",
+   "C-Right: Change camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Try unfamiliar courses in Practice mode first to learn where the jumps and drop-offs are.",
+   "Boost unlocks on lap two and uses your health, so plan it around the recharge strips.",
+   "Hold the stick down during jumps to float farther, or push up to land sooner and keep speed."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/fzerox/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "expansion",
+   "players",
+   "tips"
+  ]
+ },
+ {
+  "file": "Fighters Destiny (USA)",
+  "players": 2,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "D-pad or Stick: Move",
+   "A: Low attack",
+   "B: Mid or high attack",
+   "R: Guard (hold)",
+   "L: Dodge",
+   "A + B: Throw when close",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Matches are won on points, not just damage: ring outs, throws and knockdowns all score.",
+   "Throws and special finishers are worth more than a simple ring out, so learn one early.",
+   "Do not stand near the edge; one good push can give your opponent an easy point."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/fightersdestiny/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Fighting Force 64 (USA)",
+  "players": 2,
+  "genre": "Action",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move",
+   "A: Punch / pick up",
+   "B: Kick / throw item",
+   "C-Left: Back-fist",
+   "C-Down: Grab enemy",
+   "Z + Stick: Run",
+   "R: Zoom camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Grab weapons and break objects; a pipe or a gun clears a crowd much faster than fists.",
+   "Do not let enemies surround you. Keep moving and face one side of the group at a time.",
+   "Each of the four fighters has different special moves, so try them all before settling."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/fightingforce64/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Forsaken 64 (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Turn and aim",
+   "A: Move forward",
+   "B: Move backward",
+   "C buttons: Strafe up, down, sideways",
+   "Z: Fire primary weapon",
+   "R: Fire secondary weapon",
+   "A + B: Nitro boost",
+   "Start: Pause"
+  ],
+  "tips": [
+   "There is no floor or ceiling, so check above and below you when something is shooting.",
+   "Keep strafing with the C buttons while you fire; a still ship is an easy target.",
+   "Spend time on an easy setting first to get used to flying in every direction."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/forsaken64/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "gamejam2024",
+  "players": 4,
+  "genre": "Party",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move / choose in menus",
+   "A: Confirm / main action",
+   "B: Back / second action",
+   "Z: Used in some minigames",
+   "C buttons: Used in some minigames",
+   "Start: Pause"
+  ],
+  "tips": [
+   "This is a collection of small homebrew minigames, so each one has its own rules and buttons.",
+   "Read the short description before starting a minigame; it often tells you which buttons to use.",
+   "Most fun with friends: plug in up to four pads and take turns picking the next game."
+  ],
+  "sources": [
+   "https://github.com/n64brew/N64brew-GameJam2024",
+   "https://n64squid.com/?p=10553",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "players",
+   "controls",
+   "rumble"
+  ]
+ },
+ {
+  "file": "Gauntlet Legends (USA)",
+  "players": 4,
+  "genre": "Action",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Move and aim",
+   "A: Attack",
+   "B: Use magic",
+   "Z: Turbo (hold to run)",
+   "A + Z: Turbo attack",
+   "B + Z: Magic shield",
+   "A + B: Throw potion",
+   "R: Toggle special items",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Your health ticks down and food restores it, so share it with whoever is running low.",
+   "Destroy monster generators first, or the enemies will keep coming without end.",
+   "Keep a potion for bosses and tight spots; magic clears a whole crowd at once."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/gauntletlegends/misc/controls/",
+   "https://en.wikipedia.org/wiki/Nintendo_64_Expansion_Pak",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Glover (USA)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move Glover or the ball",
+   "A: Jump (twice to double jump)",
+   "B: Grab ball / tap to dribble",
+   "Z: Cartwheel, crawl or drop ball",
+   "A then Z: Fist slam",
+   "C-Up: Look around",
+   "C-Left/Right: Rotate camera",
+   "C-Down: Change camera distance"
+  ],
+  "tips": [
+   "The goal of each world is to bring the ball safely to the end, not just to get there yourself.",
+   "Change the ball type to suit the job: some forms float, sink, bounce or score better.",
+   "Talk to Mr. Tip with B when you see him, and practice the ball moves in the first area."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/glover/misc/controls/",
+   "https://archive.org/download/Nintendo64Manuals_201812/Glover%20%28USA%29_text.pdf",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "rumble"
+  ]
+ },
+ {
+  "file": "Goemon's Great Adventure (USA)",
+  "players": 2,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move",
+   "A: Jump",
+   "B: Attack",
+   "Z: Coins or subweapon",
+   "R: Character special action",
+   "Down + Left/Right: Crawl",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Stages change between day and night, and the enemies and helpful people change with them.",
+   "Each hero has a different special move; switch characters when a gap or path looks impossible.",
+   "Visit inns and shops in town to rest, save and stock up before a hard castle."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/goemonsgreatadventure/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "tips"
+  ]
+ },
+ {
+  "file": "GoldenEye 007 (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk and turn",
+   "C-Left/Right: Strafe",
+   "C-Up/Down: Look up and down",
+   "Z: Fire",
+   "R: Aim (hold)",
+   "A: Next weapon",
+   "B: Open doors / reload",
+   "Start: Pause watch"
+  ],
+  "tips": [
+   "Start on Agent difficulty; higher levels add new objectives as well as tougher enemies.",
+   "Check the watch for your objectives before moving; finishing a level needs all of them.",
+   "Hold R and aim for the head. Quiet single shots draw fewer guards than spraying bullets."
+  ],
+  "sources": [
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "GoldenEye X v5e",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "required",
+  "cpak": true,
+  "controls": [
+   "Stick: Walk and turn",
+   "C-Left/Right: Strafe",
+   "C-Up/Down: Look up and down",
+   "Z: Fire",
+   "R: Aim (hold)",
+   "A: Next weapon",
+   "B: Open doors / reload",
+   "Start: Pause watch"
+  ],
+  "tips": [
+   "Needs the Expansion Pak. Set up a multiplayer match with bots if you are playing alone.",
+   "Controls can be changed in the options, so pick the style that feels most comfortable.",
+   "Read the mission objectives first and use B on doors, consoles and switches as you explore."
+  ],
+  "sources": [
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "players",
+   "controls",
+   "tips"
+  ]
+ },
+ {
+  "file": "Goldfinger 64 (GoldenEye hack) v1",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk and turn",
+   "C-Left/Right: Strafe",
+   "C-Up/Down: Look up and down",
+   "Z: Fire",
+   "R: Aim (hold)",
+   "A: Next weapon",
+   "B: Open doors / reload",
+   "Start: Pause watch"
+  ],
+  "tips": [
+   "This is a fan-made campaign on the GoldenEye engine, so it plays just like GoldenEye.",
+   "Read the briefing and objective list before each mission; new players should pick Agent.",
+   "Take guards out quietly where you can, because alarms and gunfire bring more of them."
+  ],
+  "sources": [
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "players",
+   "cpak",
+   "tips"
+  ]
+ },
+ {
+  "file": "Harvest Moon 64 (USA)",
+  "players": 1,
+  "genre": "Sim",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Walk (tilt more to run)",
+   "A: Pick up / talk / use",
+   "B: Use tool",
+   "C-Up: Put item in rucksack",
+   "C-Down: Eat held item",
+   "C-Left: Whistle for horse",
+   "C-Right: Whistle for dog",
+   "L or R: Rotate farm view",
+   "Start: Open rucksack"
+  ],
+  "tips": [
+   "Clear a small patch and water your crops every day; do not plant more than you can manage.",
+   "Watch your stamina. Stop before you collapse, and rest or soak in the hot spring.",
+   "Talk to villagers and give small gifts often; friendships open up events and new things."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/harvestmoon64/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Hexen (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Move and turn",
+   "A: Attack",
+   "B: Jump / open / use",
+   "Z + Stick: Strafe",
+   "C-Left/Right: Change weapon",
+   "C-Down: Use item",
+   "C-Up: Map",
+   "D-pad Up/Down: Look up and down",
+   "Start: Menu"
+  ],
+  "tips": [
+   "Saving uses a Controller Pak, so plug one in before you start a long session.",
+   "Levels are linked in hubs; a switch in one map often opens something in another.",
+   "The fighter, cleric and mage play very differently. The fighter is the simplest to start."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/hexen/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "controls",
+   "players"
+  ]
+ },
+ {
+  "file": "Hydro Thunder (USA)",
+  "players": 2,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake",
+   "Z, L or R: Boost",
+   "C-Up: Pilot view",
+   "C-Down: High view",
+   "C-Right: Low view",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Grab the floating boost canisters; you should be using boost for much of the race.",
+   "Red canisters give a longer boost than blue ones, so steer toward them when you can.",
+   "Hydro Jump: let go of A, tap B, then boost to leap into shortcuts."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/hydrothunder/misc/controls/",
+   "https://en.wikipedia.org/wiki/Nintendo_64_Expansion_Pak",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Indiana Jones and the Infernal Machine (USA)",
+  "players": 1,
+  "genre": "Adventure",
+  "time": "long",
+  "rumble": true,
+  "expansion": "better",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump / climb up",
+   "B: Action / use weapon",
+   "Z: Walk, strafe or lock on",
+   "R: Crouch",
+   "L: Put weapon away",
+   "C-Up: Look around",
+   "C-Left/Down/Right: Item slots",
+   "Start: Inventory"
+  ],
+  "tips": [
+   "Walk near ledges by holding Z so you do not step off by accident.",
+   "Look for grabbable edges, loose blocks and whip points when you seem to be stuck.",
+   "Put your torch, lighter or machine parts on the C buttons to reach them quickly."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/indianajonesandtheinfernalmachine/misc/controls/",
+   "https://en.wikipedia.org/wiki/Nintendo_64_Expansion_Pak",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Jet Force Gemini (USA)",
+  "players": 4,
+  "genre": "Shooter",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "Z: Fire",
+   "A: Next weapon / interact",
+   "B: Previous weapon",
+   "R: Aim (hold) / recenter",
+   "C-Left/Right: Sidestep",
+   "C-Up: Jump",
+   "C-Down: Crouch",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Explore carefully and collect what you can; you will revisit worlds with new abilities.",
+   "Save the captive Tribals before enemies or stray shots reach them.",
+   "Hold R for precise aim and use the C buttons to keep moving while you target."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/jetforcegemini/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "junkrunner64-3.2.1",
+  "players": 1,
+  "genre": "Adventure",
+  "time": "medium",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move / steer bike",
+   "A: Accelerate bike",
+   "B: Slow down / get off bike",
+   "C buttons: Move camera",
+   "R: Use part scanner",
+   "Z: Boost (after upgrade)",
+   "D-pad: Teleport (after upgrade)",
+   "Start: Inventory and map"
+  ],
+  "tips": [
+   "Your first job is to find parts around the wasteland and repair the hover bike.",
+   "Open the map with Start often; it fills in as you explore and helps you plan routes.",
+   "Collect nuts to buy bike upgrades such as on-demand boost and quick travel."
+  ],
+  "sources": [
+   "https://n64squid.com/homebrew/roms/junk-runner-64/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "players"
+  ]
+ },
+ {
+  "file": "Killer Instinct Gold (USA) (Rev 2)",
+  "players": 2,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "D-pad: Move, jump, duck",
+   "B: Quick punch",
+   "A: Quick kick",
+   "C-Left: Medium punch",
+   "C-Down: Medium kick",
+   "C-Up: Fierce punch",
+   "C-Right: Fierce kick",
+   "Back: Block",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Use Practice mode to see your fighter's move list and try combos at your own pace.",
+   "Learn one or two openers and a linker before chasing long combos.",
+   "A combo breaker can stop a long attack string, so watch which strength your rival uses."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/killerinstinctgold/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Kirby 64 - The Crystal Shards (USA)",
+  "players": 4,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Walk (double-tap to run)",
+   "A: Jump / float",
+   "B: Inhale, spit or use power",
+   "D-pad Down: Duck / swallow",
+   "Down + A: Slide",
+   "C buttons: Lift held enemy",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Combine two enemy powers by throwing one inhaled enemy or star into another.",
+   "Each stage hides crystal shards; collect them all if you want to see the full story.",
+   "You can float by pressing A repeatedly, which makes tricky jumps much safer."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/kirby64thecrystalshards/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Legend of Zelda, The - Majora's Mask (USA)",
+  "players": 1,
+  "genre": "Adventure",
+  "time": "long",
+  "rumble": true,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Action / roll / talk",
+   "B: Sword",
+   "Z: Target",
+   "R: Shield",
+   "C-Left/Down/Right: Use items",
+   "C-Up: Look around / hints",
+   "Start: Items and map"
+  ],
+  "tips": [
+   "Needs the Expansion Pak. Time repeats every three days, so keep an eye on the clock.",
+   "Play the Song of Time to return to the first day and lock in your progress.",
+   "Play the song backwards to slow time down and give yourself much more breathing room."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Nintendo_64_Expansion_Pak",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Legend of Zelda, The - Ocarina of Time (USA) (Rev 2)",
+  "players": 1,
+  "genre": "Adventure",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Action / roll / talk",
+   "B: Sword",
+   "Z: Target",
+   "R: Shield",
+   "C-Left/Down/Right: Use items",
+   "C-Up: Look around / hints",
+   "Start: Items and map"
+  ],
+  "tips": [
+   "Press Z to lock on to enemies and people; it keeps the camera and your shield facing them.",
+   "Talk to everyone and read signs. Your fairy can help when you do not know where to go.",
+   "Cut tall grass and break pots when you need to restock your hearts and rupees."
+  ],
+  "sources": [
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Legend of Zelda, The - Ocarina of Time - Master Quest (USA) (GameCube)",
+  "players": 1,
+  "genre": "Adventure",
+  "time": "long",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Action / roll / talk",
+   "B: Sword",
+   "Z: Target",
+   "R: Shield",
+   "C-Left/Down/Right: Use items",
+   "C-Up: Look around / hints",
+   "Start: Items and map"
+  ],
+  "tips": [
+   "This is a remixed, harder version with rearranged dungeons, best after the original game.",
+   "Old puzzle answers may not work here, so look around every room with C-Up.",
+   "Carry a fairy in a bottle before you enter a dungeon or face a boss."
+  ],
+  "sources": [
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Magical Tetris Challenge (USA)",
+  "players": 2,
+  "genre": "Puzzle",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad Left/Right: Move piece",
+   "D-pad Up: Drop instantly",
+   "D-pad Down: Drop faster",
+   "A: Rotate clockwise",
+   "B: Rotate counterclockwise",
+   "C buttons: Toggle landing aid",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Clearing several lines at once sends large odd-shaped pieces to your opponent.",
+   "Build the stack flat and leave one column open so you can clear four rows together.",
+   "When your side fills up, clear lines quickly to counter the pieces heading your way."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/magicaltetrischallenge/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "cpak"
+  ]
+ },
+ {
+  "file": "Mario Adventure 2 hotfix7",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": false,
+  "expansion": "required",
+  "cpak": false,
+  "controls": [
+   "Stick: Move",
+   "A: Jump",
+   "B: Punch / grab / dive",
+   "Z: Crouch / ground pound",
+   "R: Change camera mode",
+   "C buttons: Move camera",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Needs the Expansion Pak. Stages are based on Sonic Adventure 2, so expect fast routes.",
+   "Press Z in mid-air to ground pound, or crouch and jump for extra height and distance.",
+   "Move the camera with the C buttons before big jumps so you can see the landing."
+  ],
+  "sources": [
+   "https://n64squid.com/?p=11848",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "controls",
+   "rumble",
+   "cpak",
+   "tips",
+   "expansion"
+  ]
+ },
+ {
+  "file": "Mario Golf (USA)",
+  "players": 4,
+  "genre": "Sports",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Aim / choose club",
+   "A: Swing (power, then accuracy)",
+   "B: Change shot type / cancel",
+   "Z + Stick: Set ball spin",
+   "R: View landing spot",
+   "C buttons: Check slope when putting",
+   "Start: Pause"
+  ],
+  "tips": [
+   "A swing takes three presses of A: start, set power, then stop near the meet mark.",
+   "Check the wind arrow and the lie of the ball before choosing your club.",
+   "On the green, check the slope and aim a little uphill of the hole."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/mariogolf/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Mario Kart 64 (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake / reverse",
+   "Z: Use item",
+   "R: Hop / drift",
+   "C-Up: Change camera",
+   "C-Right: Change map or speed display",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Press A just as the second start light comes on for a rocket start.",
+   "Hop with R into a corner and wiggle the stick to charge a mini-turbo while drifting.",
+   "Trail a banana or shell behind you by holding Z to block incoming attacks."
+  ],
+  "sources": [
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Mario Party (USA)",
+  "players": 4,
+  "genre": "Party",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move / choose paths",
+   "A: Confirm / hit dice block",
+   "B: Cancel",
+   "R: Overhead map view",
+   "Start: Pause",
+   "Minigames: Shown before each one"
+  ],
+  "tips": [
+   "Stars win the game, so save enough coins to buy one when you pass it.",
+   "Read the rules screen before each minigame; C-Left and C-Right switch between pages.",
+   "Spare your palms: avoid rotating the stick with your hand in the spinning minigames."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/marioparty/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Mario Party 2 (USA)",
+  "players": 4,
+  "genre": "Party",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move / choose paths",
+   "A: Confirm / hit dice block",
+   "B: Cancel",
+   "R: Overhead map view",
+   "Start: Pause",
+   "Minigames: Shown before each one"
+  ],
+  "tips": [
+   "You can carry one item; using it well often matters more than winning a minigame.",
+   "Keep enough coins for the next Star, plus a few extra to survive unlucky spaces.",
+   "Try new minigames in the practice option before the round starts."
+  ],
+  "sources": [
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "Mario Party 3 (USA)",
+  "players": 4,
+  "genre": "Party",
+  "time": "medium",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move / choose paths",
+   "A: Confirm / hit dice block",
+   "B: Cancel",
+   "R: Overhead map view",
+   "Start: Pause",
+   "Minigames: Shown before each one"
+  ],
+  "tips": [
+   "You can hold up to three items, so buy one before you badly need it.",
+   "Duel mode is a good two-player option when you do not want a full four-way board.",
+   "Watch the last five turns closely; the rules change and the standings can flip."
+  ],
+  "sources": [
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "Mario Tennis (USA)",
+  "players": 4,
+  "genre": "Sports",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Move and aim",
+   "A: Topspin shot / serve",
+   "B: Slice shot",
+   "A then B: Lob",
+   "B then A: Drop shot",
+   "A + B: Smash",
+   "Z: Cancel charge shot",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Press A or B early, before the ball arrives, to charge a much stronger return.",
+   "Stand in the glowing star spot when it appears to hit a powerful special shot.",
+   "After each shot, drift back toward the middle of your side so you can reach the next one."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/mariotennis/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "megatextures-1.0",
+  "players": 1,
+  "genre": "Tool",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Look around",
+   "C-Up/Down: Move forward and back",
+   "C-Left/Right: Step sideways",
+   "Z: Crouch (hold)",
+   "D-pad Up/Down: Adjust texture detail"
+  ],
+  "tips": [
+   "This is a short tech demo, not a game: just walk around and admire the scenery.",
+   "Get close to walls and windows to see how much texture detail the console can show.",
+   "Try D-pad up and down to see the picture sharpen or blur as detail levels change."
+  ],
+  "sources": [
+   "https://github.com/lambertjamesd/n64brew2023",
+   "https://raw.githubusercontent.com/lambertjamesd/n64brew2023/master/src/scene/scene.c",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "controls"
+  ]
+ },
+ {
+  "file": "Mickey's Speedway USA (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "Stick: Steer",
+   "A: Accelerate",
+   "B: Brake / reverse",
+   "R: Powerslide",
+   "Z: Use weapon / horn",
+   "C-Up: Change camera",
+   "C-Down: Look behind",
+   "C-Right: Map or speedometer",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Press A just before the lights turn green for a turbo start.",
+   "Powerslide with R through tight turns, and tap B while sliding to turn even sharper.",
+   "Push the stick up or down as you press Z to choose whether a weapon goes ahead or behind."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/mickeysspeedwayusa/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Micro Machines 64 Turbo (USA)",
+  "players": 4,
+  "genre": "Racing",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "Stick or D-pad: Steer",
+   "A: Accelerate",
+   "B: Brake / reverse",
+   "R: Jump",
+   "Z or L: Horn or fire weapon",
+   "C-Up or C-Right: Drop weapon",
+   "Start: Pause"
+  ],
+  "tips": [
+   "The camera stays close, so learn each track's turns and drop-offs before racing hard.",
+   "Brake before narrow edges on tables and ledges; falling costs far more than slowing down.",
+   "Two people can share one controller, which lets a big group join the same race."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/micromachines64turbo/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Mischief Makers (USA) (Rev 1)",
+  "players": 1,
+  "genre": "Platform",
+  "time": "long",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad: Move / duck",
+   "A: Jump",
+   "B: Grab, throw or defend",
+   "C-Up: Shake held thing",
+   "C-Down: Hover",
+   "C-Left/Right: Dash",
+   "Down + A: Slide",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Grabbing is the heart of the game: catch things with B, then shake them with C-Up.",
+   "Double-tap a direction to dash, which helps with wide gaps and quick escapes.",
+   "Look for hidden yellow gems in each stage; they matter for the ending."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/mischiefmakers/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Mortal Kombat 4 (USA)",
+  "players": 2,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": true,
+  "expansion": "none",
+  "cpak": true,
+  "controls": [
+   "D-pad or Stick: Move, jump, crouch",
+   "B: High punch",
+   "A: Low punch",
+   "C-Up: High kick",
+   "C-Right: Low kick",
+   "C-Left or Z: Block",
+   "C-Down: Run",
+   "L and R: Sidestep",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Block is a button, not a direction, so hold it when your opponent starts an attack.",
+   "A crouching uppercut with high punch is an easy, strong answer to jumping rivals.",
+   "Sidestep with L or R to get around projectiles and straight attacks."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/mortalkombat4/misc/controls/",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": []
+ },
+ {
+  "file": "Mortal Kombat Trilogy (USA) (Rev 2)",
+  "players": 2,
+  "genre": "Fighting",
+  "time": "quick",
+  "rumble": false,
+  "expansion": "none",
+  "cpak": false,
+  "controls": [
+   "D-pad or Stick: Move, jump, crouch",
+   "B: High punch",
+   "A: Low punch",
+   "C-Up: High kick",
+   "C-Right: Low kick",
+   "C-Left or R: Block",
+   "C-Down or L: Run",
+   "Start: Pause"
+  ],
+  "tips": [
+   "Use the Run button to close in quickly, but be ready to block if the other side strikes.",
+   "Crouch and press high punch for an uppercut that knocks jumping opponents out of the air.",
+   "Pick one fighter and learn two special moves before trying longer combos."
+  ],
+  "sources": [
+   "https://almarsguides.com/retro/walkthroughs/n64/games/mortalkombattrilogy/misc/controls/",
+   "https://archive.org/download/Nintendo64Manuals_201812/Mortal%20Kombat%20Trilogy%20%28USA%29%20%28Rev%20B%29_text.pdf",
+   "https://github.com/Polprzewodnikowy/N64FlashcartMenu/blob/main/src/menu/rom_info.c"
+  ],
+  "unsure": [
+   "rumble",
+   "cpak"
+  ]
+ }
+]

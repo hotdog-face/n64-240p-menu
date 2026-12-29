@@ -121,6 +121,8 @@ typedef struct {
     int theme;
     /** Menu music (menu/music/NAME.wav64 on the SD card). */
     bool music;
+    /** The themes\' own menu sounds. */
+    bool theme_sounds;
     /** The first-run welcome card has been seen. */
     bool welcomed;
 

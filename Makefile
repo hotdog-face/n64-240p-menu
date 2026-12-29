@@ -27,12 +27,15 @@ SRCS = \
 	boot/cheats.c \
 	boot/cic.c \
 	boot/reboot.S \
+	boot/soft_return.c \
 	flashcart/64drive/64drive_ll.c \
 	flashcart/64drive/64drive.c \
 	flashcart/flashcart_utils.c \
 	flashcart/ed64/ed64_vseries.c \
+	flashcart/ed64/ed64_vseries_ll.c \
 	flashcart/ed64/ed64_xseries.c \
 	flashcart/flashcart.c \
+	flashcart/save_job.c \
 	flashcart/emu_sd.c \
 	flashcart/sc64/sc64_ll.c \
 	flashcart/sc64/sc64.c \
@@ -94,6 +97,7 @@ SRCS = \
 	menu/views/cpak_dump_info.c \
 	menu/views/cpak_note_dump_info.c \
 	utils/cpakfs_utils.c \
+	utils/fat_hint.c \
 	utils/fs.c
 
 FONTS = \
@@ -112,7 +116,6 @@ IMAGES += $(notdir $(wildcard $(ASSETS_DIR)/images/paint_*.png))
 SOUNDS = \
 	cursorsound.wav \
 	back.wav \
-	bgm.wav \
 	enter.wav \
 	error.wav \
 	settings.wav \
@@ -152,9 +155,9 @@ FILESYSTEM = \
 $(MINIZ_OBJS): N64_CFLAGS+=-Wno-unused-function -fcompare-debug-second
 $(SPNG_OBJS): N64_CFLAGS+=-DSPNG_USE_MINIZ -fcompare-debug-second
 $(FILESYSTEM_DIR)/Firple-Bold.font64: MKFONT_FLAGS+=--compress 1 --outline 1 --size 9 --charset $(ASSETS_DIR)/fonts/charset.txt --ellipsis 2026,1
-$(FILESYSTEM_DIR)/PixelMplus12-Bold.font64: MKFONT_FLAGS+=--compress 1 --monochrome --outline 1 --size 12 --charset $(ASSETS_DIR)/fonts/charset.txt --ellipsis 2026,1
+$(FILESYSTEM_DIR)/PixelMplus12-Bold.font64: MKFONT_FLAGS+=--compress 1 --monochrome --outline 1 --size 12 --charset $(ASSETS_DIR)/fonts/charset.txt --ellipsis 2E,3
 $(FILESYSTEM_DIR)/PixelMplus12-Big.font64: MKFONT_FLAGS+=--compress 1 --monochrome --size 24 --range 20-7E --ellipsis 2E,3
-$(FILESYSTEM_DIR)/PixelMplus12-Small.font64: MKFONT_FLAGS+=--compress 1 --monochrome --size 12 --charset $(ASSETS_DIR)/fonts/theme_charset.txt --ellipsis 2026,1
+$(FILESYSTEM_DIR)/PixelMplus12-Small.font64: MKFONT_FLAGS+=--compress 1 --monochrome --size 12 --charset $(ASSETS_DIR)/fonts/theme_charset.txt --ellipsis 2E,3
 $(FILESYSTEM_DIR)/paint_%.sprite: MKSPRITE_FLAGS+=--format RGBA16 --compress 1
 $(FILESYSTEM_DIR)/placeholder-cart.sprite: MKSPRITE_FLAGS+=--format RGBA32
 $(FILESYSTEM_DIR)/placeholder-disc.sprite: MKSPRITE_FLAGS+=--format RGBA32
