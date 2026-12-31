@@ -93,6 +93,7 @@ static void migrate_legacy_layout (const char *prefix) {
    each boot and never grows it, so the FAT is never touched -- unlike the v10
    append-mode log, whose growth corrupted the card on the ED64 V3. Delete the
    file to turn logging off. */
+int menu_save_kind = 0;                  /* 1 stored, 2 old save kept, 3 stored after a power-off, 4 not on the card yet */
 const char *menu_save_notice = NULL;     /* shown once by the game list */
 static char diag_path[64];
 static bool diag_ok = false;
@@ -157,7 +158,7 @@ static void diag_run_probes (const char *prefix) {
     diag_cap -= 64;                      /* keep a newline tail so the file stays readable */
     diag_pos = 0;
     diag_ok = true;
-    menu_diag_log("=== v45 boot t=%llu ms ===\n", get_ticks_ms());
+    menu_diag_log("=== v54 boot t=%llu ms ===\n", get_ticks_ms());
     diag_probe_dir("sd:/");
     diag_probe_dir("sd:/menu");
     diag_probe_dir("sd:/menu/boxart");
@@ -225,6 +226,8 @@ static void menu_init (boot_params_t *boot_params) {
         uint32_t t_save = get_ticks_ms();
         flashcart_save_result_t saved = flashcart_store_save();
         menu_diag_log("last save: result=%d in %lu ms\n", (int) saved, (unsigned long) (get_ticks_ms() - t_save));
+        menu_save_kind = (saved == FLASHCART_SAVE_RESULT_STORED) ? 1 : (saved == FLASHCART_SAVE_RESULT_KEPT_OLD) ? 2 :
+                         (saved == FLASHCART_SAVE_RESULT_STORED_POWER_OFF) ? 3 : (saved == FLASHCART_SAVE_RESULT_FAILED) ? 4 : 0;
         menu_save_notice = (saved == FLASHCART_SAVE_RESULT_STORED) ? "Game saved" :
                            (saved == FLASHCART_SAVE_RESULT_KEPT_OLD) ? "The last game left no save. Your old save was kept." :
                            (saved == FLASHCART_SAVE_RESULT_STORED_POWER_OFF) ? "Saved after power-off. Old save kept too." :
@@ -406,6 +409,9 @@ static void menu_init (boot_params_t *boot_params) {
 
     sound_use_sfx(menu->settings.soundfx_enabled);
     sound_init_grid_sfx(menu->storage_prefix);
+#ifdef EMU_LOOP_TEST
+    { extern void sound_loop_test (const char *); sound_loop_test(menu->storage_prefix); }
+#endif
     sound_set_grid_sfx_enabled(menu->settings.bgm_enabled);
 
     /* path_init's path_push prepends its own '/', so strip any leading slash from

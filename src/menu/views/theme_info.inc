@@ -68,9 +68,17 @@ static int bdg_cpak(int x, int y, color_t c) {
     ui_components_box_draw(x, y - 9, x + 14, y, c); ui_components_box_draw(x + 3, y - 2, x + 11, y, RGB(0xF0, 0xC0, 0x30));
     return x + 19;
 }
+/* this game has a save on the card: a green memory card with a tick */
+static int bdg_save(int x, int y) {
+    const color_t G = RGB(0x20, 0xB8, 0x60), W = RGB(0xFF, 0xFF, 0xFF);
+    ui_components_box_draw(x, y - 10, x + 17, y + 1, G);
+    const float a[8] = { x + 2, y - 5, x + 5, y - 6, x + 8, y - 3, x + 7, y - 1 }, b[8] = { x + 7, y - 1, x + 5, y - 3, x + 12, y - 8, x + 15, y - 7 }; fx_poly(a, 4, W); fx_poly(b, 4, W);
+    return x + 21;
+}
 static int bdg_width(const gi_rec_t *r) { return !r ? 0 : r->players * 15 + 5 + ((r->flags & GI_RUMBLE) ? 26 : 0) + ((r->flags & (GI_EXP | GI_EXPREQ)) ? 21 : 0); }
 /* the home screens' version: no words. Skipped when it would pass xmax. */
 static void bdg_home(menu_t *menu, int x, int y, int xmax, color_t c) {
+    if (fav_count > 0 && fav_entry_cache[fav_indices[sel_fav]].has_save > 0 && menu->settings.theme != THEME_PAINT && x + 17 <= xmax) x = bdg_save(x, y);
     const gi_rec_t *r = gi_sel(menu); if (!r || !r->players) return;
     if (x + r->players * 15 > xmax) return;
     bool all = x + bdg_width(r) - 5 <= xmax;
@@ -78,27 +86,6 @@ static void bdg_home(menu_t *menu, int x, int y, int xmax, color_t c) {
     if (!all) return;
     if (r->flags & GI_RUMBLE) x = bdg_rumble(x, y, c);
     if (r->flags & (GI_EXP | GI_EXPREQ)) bdg_exp(x, y, c, r->flags & GI_EXPREQ);
-}
-
-/* ---- a cartridge, seen from the front: grey shell, rounded shoulders, grip lines, the cover as its label ---- */
-static void fx_cart(const surface_t *img, float cx, float cy, float w, color_t body) {
-    float hw = w / 2, hh = w * .165f, r = w * .09f;                          /* half height in rows */
-    color_t dk = fx_dim(body, .62f), hi = fx_dim(body, 1.0f); hi.r = hi.r > 225 ? 255 : hi.r + 30; hi.g = hi.g > 225 ? 255 : hi.g + 30; hi.b = hi.b > 225 ? 255 : hi.b + 30;
-    const float s[12] = { cx - hw + r, cy - hh, cx + hw - r, cy - hh, cx + hw, cy - hh + r * .6f, cx + hw, cy + hh, cx - hw, cy + hh, cx - hw, cy - hh + r * .6f };
-    { float q[12]; for (int k = 0; k < 6; k++) { q[2 * k] = cx + (s[2 * k] - cx) * (1 + 6 / w); q[2 * k + 1] = s[2 * k + 1] + (s[2 * k + 1] > cy ? 1.5f : -1.5f); } fx_poly(q, 6, fx_dim(body, .3f)); }
-    fx_poly(s, 6, body);
-    { const float t[8] = { cx - hw + r, cy - hh, cx + hw - r, cy - hh, cx + hw - r * 1.2f, cy - hh + 2.5f, cx - hw + r * 1.2f, cy - hh + 2.5f }; fx_poly(t, 4, hi); }
-    for (int k = 0; k < 4; k++) for (int e = -1; e <= 1; e += 2) { float x = cx + e * (hw - w * .035f - k * w * .025f); fx_skew(x - 1, cy - hh * .35f, x + 1, cy + hh * .8f, 0, dk); }
-    float lw = w * .72f, lh = hh * 2 * .80f, lx = cx - lw / 2, ly = cy - hh + hh * 2 * .11f;
-    ui_components_box_draw(lx - 2, ly - 1, lx + lw + 2, ly + lh + 1, dk);
-    if (!img) { ui_components_box_draw(lx, ly, lx + lw, ly + lh, RGB(0x40, 0x40, 0x4C)); return; }
-    /* the middle of the cover, cropped to the label's shape */
-    float ph = (img->height < 90 && img->width > 100) || (insp_is_hero && insp_boxart && img == insp_boxart->image) ? 2 : 1, want = lw / (lh * 2), iw = img->width, ih = img->height * ph, uw = iw, uh = iw / want;
-    if (uh > ih) { uh = ih; uw = ih * want; }
-    int s0 = (iw - uw) / 2, t0 = (ih - uh) * .35f / ph, sw = uw, sh = uh / ph; if (sw < 1 || sh < 1) return;
-    rdpq_mode_push(); rdpq_set_mode_standard(); rdpq_mode_filter(FILTER_BILINEAR);
-    rdpq_tex_blit(img, lx, ly, &(rdpq_blitparms_t){ .s0 = s0, .t0 = t0, .width = sw, .height = sh, .scale_x = lw / sw, .scale_y = lh / sh });
-    rdpq_mode_pop();
 }
 
 /* ======================================================================================
@@ -301,6 +288,7 @@ static int bk_wrap(const char *s, int w, int first, int max) {   /* appends the 
 /* icon + words, wrapping onto a second row; returns nothing */
 static void bk_badges(const gi_rec_t *r, int x0, int y, int xmax, color_t c, color_t dim) {
     if (!r) return;
+    if ((r->flags & GI_CPAK) && ((r->flags & GI_EXPREQ) || ((r->flags & GI_EXP) && (r->flags & GI_RUMBLE)))) y -= 12;   /* three rows */
     char b[24]; int x = x0;
     snprintf(b, sizeof b, r->players > 1 ? "1-%d players" : "1 player", r->players);
     x = bdg_people(x, y, r->players > 4 ? 4 : r->players, c); t_text(t_fs, x, y, 0, ALIGN_LEFT, dim, T_NONE, b); x += p_text_w(t_fs, b) + 16;
@@ -364,65 +352,52 @@ static void bk_draw(menu_t *menu, const color_t pal[6]) {   /* panel, ink, dim, 
         y += 7;
     }
     rdpq_set_scissor(0, 0, 640, 240);
-    int xe; grid_entry_t *ec = &fav_entry_cache[fi];
-    fx_title(FNT_DISPM, 40, 218, 290, 1, 20, ALIGN_LEFT, RGB(0xFF, 0xFF, 0xFF), RGBA32(0, 0, 0, 0xFF), car_title(menu, ec, fi), &xe);
+    grid_entry_t *ec = &fav_entry_cache[fi];
+    /* the name stays clear of the buttons: one line if it fits beside them, else two lines left of the panel */
+    const char *nm = car_title(menu, ec, fi); char ub[80];
+    int room = 606 - 40 - 14 + 13 - (44 + p_text_w(FNT_HEAD, "PLAY")) - (44 + p_text_w(FNT_HEAD, "BACK")) - (n > 1 ? 44 + p_text_w(FNT_HEAD, "PAGE") : 0);
+    fx_up(ub, sizeof ub, nm); for (char *q = ub; *q; q++) if ((unsigned char)*q == 0xC3 && (unsigned char)q[1] == 0xA9) q[1] = 0x89;
+    int len = 0, cut = 0, f = FNT_DISPM; const char *s = ub; bool fits = false;
+    for (int pass = 0; !fits && pass < 3; pass++) {                  /* big, else small, else big without the subtitle; on one line or two: the upper one ends at the panel, the lower one at the buttons */
+        f = pass == 1 ? t_fs : FNT_DISPM; s = pass == 1 ? nm : ub;
+        if (pass == 2) { char *q = strstr(ub, ": "); if (!q) q = strstr(ub, " - "); if (q) *q = 0; }
+        len = strlen(s); cut = 0; fits = fx_wn(f, s, len) <= room;
+        for (int i = 1, best = 9999; !fits && i < len; i++) if (s[i] == ' ') {
+            int a = fx_wn(f, s, i), b = fx_wn(f, s + i + 1, len - i - 1);
+            if (a <= 200 && b <= room && (a > b ? a : b) < best) { best = a > b ? a : b; cut = i; }
+        }
+        if (cut) fits = true;
+    }
+    for (int k = 0; k < 2; k++) {
+        color_t c = k ? RGB(0xFF, 0xFF, 0xFF) : RGBA32(0, 0, 0, 0xFF); int o = k ? 0 : 1, st = f == FNT_DISPM ? 20 : 14;
+        if (cut) fx_put(f, 40 + 3 * o, 218 - st + o, c, s, cut);
+        if (!fits) t_text(t_fs, 40 + 3 * o, 218 + o, room, ALIGN_LEFT, c, T_NONE, nm);      /* nothing fits: cut off with dots */
+        else fx_put(f, 40 + 3 * o, 218 + o, c, s + (cut ? cut + 1 : 0), len - (cut ? cut + 1 : 0));
+    }
     fx_btns(606, 218, n > 1 ? "A:PLAY|>:PAGE|B:BACK" : "A:PLAY|B:BACK", RGB(0x28, 0x58, 0xE0), RGB(0xFF, 0xFF, 0xFF), RGB(0x50, 0x50, 0x5C), RGB(0xFF, 0xFF, 0xFF), RGB(0xFF, 0xFF, 0xFF));
 }
 
 /* ======================================================================================
-   LAUNCH ANIMATION. The box comes forward, its lid opens, the cartridge rises out, drops
-   into the console and the game starts. About 1.5 s; any button skips it.
+   LAUNCH: the screen fades to black and the game starts. (The box and cartridge animation
+   was taken out in v54.)
    ====================================================================================== */
-#define LA_MS 1550
+#define LA_MS 240
 static bool la_on = false; static uint32_t la_t0 = 0; static int la_fav = -1;
 static bool la_start(menu_t *menu, int fi) {
     if (la_on) return true;
     if (menu->settings.theme == 7) { sound_play_effect(SFX_LAUNCH); launch_favorite(menu, fi, true); return true; }
-    lv_stop(); sel_cover_now(menu, fi); la_on = true; la_t0 = get_ticks_ms(); la_fav = fi; sound_music_level(0.25f); sound_play_effect(SFX_LAUNCH);
+    lv_stop(); la_on = true; la_t0 = get_ticks_ms(); la_fav = fi; sound_music_level(0.25f); sound_play_effect(SFX_LAUNCH);
     return true;
 }
-static bool la_dark(void) { return get_ticks_ms() - la_t0 > 260; }   /* the theme underneath is covered */
+static bool la_dark(void) { return get_ticks_ms() - la_t0 >= LA_MS; }   /* fully black: the theme underneath needn't be drawn */
 static bool la_process(menu_t *menu) {
     if (!la_on) return false;
     uint32_t t = get_ticks_ms() - la_t0;
     if (la_fav < 0) { if (t > LA_MS + 1500) la_on = false; return true; }      /* handed over: stay black until the loader has the screen */
-    bool skip = t > 200 && (menu->actions.enter || menu->actions.settings || menu->actions.back);
-    if (t >= LA_MS || skip) { int fi = la_fav; la_fav = -1; if (skip) la_t0 = get_ticks_ms() - LA_MS; launch_favorite(menu, fi, true); if (menu->next_mode == MENU_MODE_GAMES_GRID) la_on = false; }
+    if (t >= LA_MS) { int fi = la_fav; la_fav = -1; launch_favorite(menu, fi, true); if (menu->next_mode == MENU_MODE_GAMES_GRID) la_on = false; }
     return true;
 }
-static float la_k(uint32_t t, int a, int b) { return t <= (uint32_t)a ? 0 : t >= (uint32_t)b ? 1 : (float)(t - a) / (b - a); }
-static float la_s(float k) { return k * k * (3 - 2 * k); }
 static void la_draw(menu_t *menu) {
-    uint32_t t = get_ticks_ms() - la_t0; float ar; surface_t *img = sel_front(&ar); color_t K = fx_avg(img, RGB(0x50, 0x70, 0xD0));
-    float in = la_s(la_k(t, 0, 260));
-    fx_grad(0, 0, 640, 240, (color_t){ K.r / 12, K.g / 12, K.b / 12, (int)(255 * in) }, (color_t){ K.r / 3, K.g / 3, K.b / 3, (int)(255 * in) });
-    float w, h; fx_fit(ar, 250, 120, &w, &h); float g = .75f + .25f * in; w *= g; h *= g;
-    float drop = la_k(t, 820, 1080), by = 128 + 190 * drop * drop, lid = la_s(la_k(t, 240, 460)), rise = la_s(la_k(t, 420, 800)), sink = la_k(t, 1130, 1290), cw = 210;
-    float cy = by - h / 2 + 34 - rise * 78 - 0; if (drop > 0) cy = 128 - h / 2 + 34 - 78 + (84 - (128 - h / 2 + 34 - 78)) * la_s(drop);
-    if (sink > 0) cy = 84 + 74 * sink * sink;
-    float hit = la_k(t, 1290, 1420), jolt = t > 1290 && t < 1400 ? 2 * sinf((t - 1290) * .12f) : 0;
-    /* the console slides up from below */
-    float up = la_s(la_k(t, 880, 1120)), top = 250 - 82 * up + jolt;
-    if (t > 400) {
-        rdpq_set_scissor(0, 0, 640, drop > 0 ? (int)(top < 240 ? (top < 1 ? 1 : top + 3) : 240) : (int)(by - h / 2 + 2 < 1 ? 1 : by - h / 2 + 2));
-        fx_cart(img, 320, cy, cw, RGB(0x8E, 0x8E, 0x96)); rdpq_set_scissor(0, 0, 640, 240);
-    }
-    if (drop < 1) {
-        /* lid: the top flap swings up and back */
-        if (lid > 0) { float a = lid * 2.2f, fy = by - h / 2, up_ = sinf(a) * 24, wd = cosf(a) * 10; const float p[8] = { 320 - w / 2, fy, 320 + w / 2, fy, 320 + w / 2 + wd, fy - up_, 320 - w / 2 - wd, fy - up_ };
-            if (rise < .05f || 1) { fx_poly(p, 4, fx_dim(K, .55f)); const float q[8] = { 320 - w / 2 + 5, fy - 1, 320 + w / 2 - 5, fy - 1, 320 + w / 2 + wd - 5, fy - up_ + 1.5f, 320 - w / 2 - wd + 5, fy - up_ + 1.5f }; fx_poly(q, 4, RGB(0xD8, 0xD0, 0xC0)); }
-            if (rise > 0) { rdpq_set_scissor(0, 0, 640, fy + 2 < 1 ? 1 : (int)fy + 2); fx_cart(img, 320, cy, cw, RGB(0x8E, 0x8E, 0x96)); rdpq_set_scissor(0, 0, 640, 240); } }
-        if (img) fx_box(img, 320, by, w, h, .30f * (1 - in), 0, 0, 1, false); else p_rbox(320 - w / 2, by - h / 2, 320 + w / 2, by + h / 2, 4, fx_dim(K, .5f));
-    }
-    if (up > 0) {   /* console: charcoal shell, slot, the four-colour jewel */
-        const float b[8] = { 96, top + 22, 544, top + 22, 600, 262, 40, 262 }; fx_poly(b, 4, RGB(0x2A, 0x2A, 0x30));
-        const float c[8] = { 150, top, 490, top, 544, top + 22, 96, top + 22 }; fx_poly(c, 4, RGB(0x44, 0x44, 0x4C));
-        const float s[8] = { 202, top + 3, 438, top + 3, 446, top + 11, 194, top + 11 }; fx_poly(s, 4, RGB(0x0C, 0x0C, 0x10));
-        const color_t C[4] = { RGB(0x18, 0x40, 0xE0), RGB(0x10, 0xA0, 0x40), RGB(0xFF, 0xC4, 0x00), RGB(0xF0, 0x24, 0x24) };
-        for (int k = 0; k < 4; k++) ui_components_box_draw(296 + k * 12, top + 36, 306 + k * 12, top + 41, hit > 0 ? C[k] : fx_dim(C[k], .35f));
-        ui_components_box_draw(470, top + 36, 484, top + 40, hit > 0 ? RGB(0xFF, 0x30, 0x20) : RGB(0x50, 0x18, 0x14));   /* power light */
-        if (sink > 0) { rdpq_set_scissor(0, 0, 640, (int)(top + 8 > 239 ? 239 : top + 8)); fx_cart(img, 320, cy, cw, RGB(0x8E, 0x8E, 0x96)); rdpq_set_scissor(0, 0, 640, 240); fx_skew(194, top + 9, 446, top + 11, 0, RGB(0x44, 0x44, 0x4C)); }
-    }
-    if (hit > 0) { color_t L = RGB(0xFF, 0xFF, 0xFF); L.a = (int)(200 * (1 - hit)); if (L.a > 4) fx_grad(0, 0, 640, 240, RGBA32(L.r, L.g, L.b, 0), L); }
-    float out = la_k(t, 1400, LA_MS - 30); if (out > 0) t_shade(0, 0, 640, 240, RGBA32(0, 0, 0, (int)(255 * out)));
+    (void)menu; uint32_t t = get_ticks_ms() - la_t0;
+    t_shade(0, 0, 640, 240, RGBA32(0, 0, 0, t >= LA_MS ? 255 : (int)(255 * t / LA_MS)));
 }

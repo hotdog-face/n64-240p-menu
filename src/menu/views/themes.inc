@@ -21,10 +21,12 @@
 #define THEME_KIOSK     10
 #define THEME_COUNT     11
 
+#define THEME_SND(t)    (t)
 static const char *theme_names[THEME_COUNT] = {
     "Paint", "Pikachu", "Japan Box", "Classic", "iQue", "Grape", "Showcase", "Original",
 };
-static const uint8_t theme_order[] = { 2, 0, 1, 3, 4, 5, 6, 8, 9, 10 };   /* the R menu's order; 7 (Original) is not in it */
+static const uint8_t theme_order[] = { 2, 0, 1, 3, 4, 5, 6, 8, 9, 10 };
+   /* the R menu's order; 7 (Original) is not in it */
 #define THEME_PICK      (int)sizeof theme_order   /* themes the user can pick (Original is retired: no way back into it) */
 
 #define RGB(r, g, b)  RGBA32((r), (g), (b), 0xFF)
@@ -426,7 +428,7 @@ static void draw_home_theme(menu_t *menu) {
             static const struct { int th; const char *name; } tour[] = { EMU_TOUR }; static int at = -1; static uint32_t u0 = 0;
             if (!u0) u0 = get_ticks_ms();
             int want = (int)((get_ticks_ms() - u0) / EMU_TOUR_MS); if (want >= (int)(sizeof tour / sizeof *tour)) want = (int)(sizeof tour / sizeof *tour) - 1;
-            if (init && want != at) { at = want; if (active_shelf) { active_shelf = 0; refresh_favorites(menu); } th = tour[at].th; tt = get_ticks_ms();
+            if (init && want != at) { at = want; { int sh = tour[at].name[0] == '#' ? tour[at].name[1] - '0' : 0; if (active_shelf != sh) { active_shelf = sh; refresh_favorites(menu); sel_fav = 0; car_pos = 0; } } th = tour[at].th; tt = get_ticks_ms();
                 for (int k = 0; k < fav_count; k++) { path_t *pp = menu->bookkeeping.favorite_items[fav_indices[k]].primary_path;
                     if (pp && strstr(path_last_get(pp), tour[at].name)) { sel_fav = k; car_pos = k; break; } } }
         }
@@ -455,9 +457,10 @@ static void draw_home_theme(menu_t *menu) {
           vt = 2; }
       else if (vt == 2) { static uint32_t v2 = 0; if (!v2) v2 = get_ticks_ms(); if (get_ticks_ms() - v2 > 3000) { vt = 1; vid_pending = true; } } }
 #endif
-    sound_theme_set(menu->settings.theme_sounds && menu->settings.theme != THEME_ORIGINAL ? menu->settings.theme : -1);
+    sound_theme_set(menu->settings.theme_sounds && menu->settings.theme != THEME_ORIGINAL ? THEME_SND(menu->settings.theme) : -1);
     {   /* music follows the theme: shop (Japan Box, iQue), studio (Paint, Pikachu), night (others) */
-        static const char *const trk[THEME_COUNT] = { "studio", "sunny", "shop", "night", "ique", "grape", "arcade", "night", "ice", "atomic", "kiosk" };
+        static const char *const trk[THEME_COUNT] = { "studio", "sunny", "shop", "night", "ique", "grape", "arcade", "night", "ice", "atomic", "kiosk",
+        };
         int th = menu->settings.theme;
         if (menu->settings.music && th >= 0 && th < THEME_COUNT && trk[th]) {
             sound_music_play(menu->storage_prefix, trk[th]);
@@ -659,7 +662,8 @@ static void dialog_theme_sync(menu_t *menu) {
     ui_dialog_pal.panel = p->panel; ui_dialog_pal.edge = p->edge; ui_dialog_pal.ink = p->ink;
     ui_dialog_pal.sel = p->accent; ui_dialog_pal.sel_ink = p->accent_ink;
 }
-static const char *const tm_theme_names[THEME_COUNT] = { "Paint", "Pikachu", "Japan Box", "Classic", "iQue", "Grape", "Showcase", "Original", "Ice Blue", "Atomic Purple", "Kiosk" };
+static const char *const tm_theme_names[THEME_COUNT] = { "Paint", "Pikachu", "Japan Box", "Classic", "iQue", "Grape", "Showcase", "Original", "Ice Blue", "Atomic Purple", "Kiosk",
+};
 enum { TM_PLAY, TM_BACK, TM_WATCH, TM_STAR, TM_THEME, TM_SHELF, TM_MUSIC, TM_SOUND, TM_HIDE, TM_UNHIDE, TM_MORE, TM_CLOSE, TM_N };
 static bool tm_active = false;
 /* is something other than the theme itself taking time? (see fx_guard) */
@@ -697,7 +701,7 @@ static bool tm_row_on(menu_t *menu, int r) {
     if (r == TM_UNHIDE) { hid_load(menu); return hid_n > 0; }
     return true;
 }
-static void tm_sound(menu_t *menu) { menu->settings.theme_sounds = !menu->settings.theme_sounds; sound_theme_set(menu->settings.theme_sounds ? menu->settings.theme : -1); sound_play_effect(SFX_SETTING); }
+static void tm_sound(menu_t *menu) { menu->settings.theme_sounds = !menu->settings.theme_sounds; sound_theme_set(menu->settings.theme_sounds ? THEME_SND(menu->settings.theme) : -1); sound_play_effect(SFX_SETTING); }
 static void tm_process(menu_t *menu) {
     if (menu->actions.back || menu->actions.options || menu->actions.settings) { tm_close(menu); return; }
     if (menu->actions.go_up || menu->actions.go_down) {

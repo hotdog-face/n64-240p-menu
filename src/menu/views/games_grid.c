@@ -645,6 +645,11 @@ static const char *const SHELF_ACTION[] = {
     "Battle for Naboo", "Shadow Man", "WinBack", "Sin And Punishment",
     "Blast Corps", "Body Harvest", "StarCraft",
 };
+/* giant robots, and games where you climb into one (Goemon's Impact, the Blast Corps suits) */
+static const char *const SHELF_MECH[] = {
+    "Custom Robo", "Bangai", "Robot Taisen", "Robot Wars", "Robot Spirits", "Transformers", "Beast Wars",
+    "Mystical Ninja", "Goemon's Great", "Blast Corps",
+};
 static const char *const SHELF_ADVENTURE[] = {
     "Zelda", "Banjo", "Super Mario 64", "SM64", "Star Road", "Donkey Kong 64",
     "Conker", "Paper Mario", "Ogre Battle", "Goemon", "Mischief", "Rocket - Robot",
@@ -678,6 +683,7 @@ static const shelf_t shelves[] = {
     { "Party",     SHELF_PARTY,      SHELF_N(SHELF_PARTY),      0 },
     { "Racing",    SHELF_RACING,     SHELF_N(SHELF_RACING),     0 },
     { "Action",    SHELF_ACTION,     SHELF_N(SHELF_ACTION),     0 },
+    { "Mech",      SHELF_MECH,       SHELF_N(SHELF_MECH),       0 },
     { "Adventure", SHELF_ADVENTURE,  SHELF_N(SHELF_ADVENTURE),  0 },
     /* Sports shelf removed v28: sports games taken off the card's shelf on request. */
     { "Chill",     SHELF_CHILL,      SHELF_N(SHELF_CHILL),      0 },
@@ -797,6 +803,8 @@ static bool toast_save = false;
 #else
 #define TOAST_SAVE_MS 5000
 #endif
+extern int menu_save_kind;                /* what became of the last game's save: 1 stored, 2 old one kept, 3 stored after a power-off, 4 not on the card yet */
+static int save_fav = -1;                 /* and which game that was */
 static void toast(const char *m) { snprintf(toast_msg, sizeof toast_msg, "%s", m); toast_t0 = get_ticks_ms() | 1; toast_save = false; }
 
 static bool shelf_match (menu_t *menu, int fav_i) {
@@ -821,14 +829,27 @@ static bool shelf_match (menu_t *menu, int fav_i) {
 
 /* Full-grid mode: a game with no cover art anywhere doesn't get a tile (text placeholders broke the
    wall-of-covers look); it stays launchable from the file browser. The first call also opens the art pak. */
+static bool fav_codes_dirty = false;
 static bool fav_has_art(menu_t *menu, int i) {
-    if (ui_components_boxart_exists(menu->bookkeeping.favorite_items[i].game_code)) return true;
+    bookkeeping_item_t *it = &menu->bookkeeping.favorite_items[i];
+    if (ui_components_boxart_exists(it->game_code)) return true;
     /* hacks/translations keep (or change) the base game's code but carry their own art under a
        special's art code (H19X, HGEX, NPYJ...): look that up too */
-    path_t *pp = menu->bookkeeping.favorite_items[i].primary_path;
+    path_t *pp = it->primary_path;
     int sp_i = pp ? game_special_match(path_last_get(pp)) : -1;
     const game_special_t *sp = (sp_i >= 0) ? game_special_get(sp_i) : NULL;
-    return sp && sp->art_code && ui_components_boxart_exists(sp->art_code);
+    if (sp && sp->art_code && ui_components_boxart_exists(sp->art_code)) return true;
+    /* Games added on the console (Favorites import, hold B) have no code yet: read it from the game
+       once and keep it. Without this they never got a tile (v50 and older: an empty shelf). */
+    if (it->bookkeeping_type == BOOKKEEPING_TYPE_ROM && pp && !it->game_code[0]) {
+        rom_info_t qi;
+        if (rom_info_load_quick(pp, &qi) != ROM_OK) return false;   /* unreadable now: ask again next time */
+        memcpy(it->game_code, qi.game_code, 4); it->game_code[4] = '\0'; rom_info_free_meta(&qi);
+        for (int k = 0; k < 4; k++) if (it->game_code[k] <= ' ' || it->game_code[k] > '~') { memcpy(it->game_code, "0000", 5); break; }   /* homebrew without a code */
+        fav_codes_dirty = true;
+        return ui_components_boxart_exists(it->game_code);
+    }
+    return false;
 }
 /* the last games played that are on the home screen, newest first */
 #define RECENT_MAX 12
@@ -860,6 +881,7 @@ static void rebuild_fav_list(menu_t *menu) {
             fav_indices[fav_count++] = i;
         }
     }
+    if (fav_codes_dirty) { fav_codes_dirty = false; bookkeeping_save(&menu->bookkeeping); }
 }
 
 static bool fav_meta_dirty = false;   /* favorites.ini has newly cached game_code(s) to persist */
@@ -4089,9 +4111,12 @@ static grid_entry_t *car_prepare(menu_t *menu) {
             path_t *sp = path_clone(bk->primary_path);
             path_pop(sp);                       /* game's folder */
             path_push(sp, "saves");
-            if (directory_exists(path_get(sp))) {
-                ec->has_save = 1;               /* folder exists = something saved nearby */
-            }
+            path_push(sp, path_last_get(bk->primary_path));
+            path_ext_replace(sp, "sav");
+            if (file_exists(path_get(sp))) ec->has_save = 1;
+#ifdef EMU_SAVES
+            ec->has_save = 1;
+#endif
             path_free(sp);
         }
     }
@@ -4216,7 +4241,7 @@ static void draw_carousel(menu_t *menu) {
     /* Status line: active shelf + position + build version, well inside the
        safe area (the bottom bar's right slot is cropped on the user's CRT). */
     char status[48];
-    snprintf(status, sizeof(status), "Shelf: %s (%d/%d)  v45",
+    snprintf(status, sizeof(status), "Shelf: %s (%d/%d)  v54",
              shelves[active_shelf].name, fav_count ? sel_fav + 1 : 0, fav_count);
     rdpq_text_print(
         &(rdpq_textparms_t){ .style_id = STL_YELLOW, .width = CAR_TEXT_W,
@@ -4356,8 +4381,16 @@ static void draw(menu_t *menu, surface_t *d) {
     }
 #endif
     {   extern const char *menu_save_notice;
-        if (menu_save_notice) { toast(menu_save_notice); menu_save_notice = NULL; toast_save = true; } }
-    if (toast_t0 && get_ticks_ms() - toast_t0 < (toast_save ? TOAST_SAVE_MS : 2600)) {
+#ifdef EMU_NOTICE_CYCLE
+        { static uint32_t c0 = 0; static int kind = 0; if (get_ticks_ms() - c0 > EMU_NOTICE_CYCLE) { c0 = get_ticks_ms(); kind = kind % 4 + 1; if (kind == 2) kind = 3; menu_save_kind = kind; menu_save_notice = "x"; } }
+#endif
+        if (menu_save_notice) {
+            toast(menu_save_notice); menu_save_notice = NULL; toast_save = true;
+            int tmp[RECENT_MAX]; save_fav = recent_games(menu, tmp) > 0 ? tmp[0] : -1;
+            for (int k = 0; k < fav_count; k++) if (fav_indices[k] == save_fav) { sel_fav = k; car_pos = k; ensure_visible(); break; }      /* start on the game you just played */
+        } }
+    if (toast_t0 && toast_save && menu_save_kind && get_ticks_ms() - toast_t0 < TOAST_SAVE_MS) save_card(menu, get_ticks_ms() - toast_t0);
+    else if (toast_t0 && get_ticks_ms() - toast_t0 < (toast_save ? TOAST_SAVE_MS : 2600)) {
         int y0 = toast_save ? 14 : 193;     /* about the save: longer, and above the game's name instead of on it */
         int w = p_text_w(FNT_SMALL, toast_msg) + 40; if (w > 560) w = 560;
         int x0 = (DISPLAY_WIDTH - w) / 2;

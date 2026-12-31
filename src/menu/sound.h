@@ -99,6 +99,9 @@ void sound_deinit(void);
  * This function polls the sound system, updating its state as necessary.
  */
 void sound_poll(void);
+
+/** @brief Keep the music going during a long read from the card. */
+void sound_feed(void);
 void sound_theme_set (int theme);   /* a home-screen theme's own sounds; -1 = the general ones */
 void sound_music_play(const char *storage_prefix, const char *name);
 void sound_music_stop(void);

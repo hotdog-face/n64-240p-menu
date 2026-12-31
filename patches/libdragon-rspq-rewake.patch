@@ -1,0 +1,16 @@
+diff --git a/src/rspq/rspq.c b/src/rspq/rspq.c
+index 361012756..b9cbbeb7f 100644
+--- a/src/rspq/rspq.c
++++ b/src/rspq/rspq.c
+@@ -1272,6 +1272,11 @@ void rspq_highpri_sync(void)
+         __rspq_deferred_poll();
+         if (!(*SP_STATUS & (SP_STATUS_SIG_HIGHPRI_REQUESTED | SP_STATUS_SIG_HIGHPRI_RUNNING)))
+             break;
++        // The RSP went to sleep before the end of the highpri queue: the wake-up in
++        // rspq_flush_internal was missed (see the race described there). Wake it again,
++        // otherwise nobody does and this loop times out.
++        if (*SP_STATUS & SP_STATUS_HALTED)
++            rspq_flush_internal();
+     }
+ }
+ 

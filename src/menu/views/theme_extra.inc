@@ -95,37 +95,34 @@ static void sp_draw(menu_t *menu) {
     }
 }
 
-/* 8. ICE BLUE: the clear blue console. Your games are the cartridges: they stand in a rack, the chosen one
-   lifts out over the slot of an ice-blue see-through console. */
+/* 8. ICE BLUE: a paper winter. A coral sun, white peaks, a navy ridge, and the boxes standing on the ice with long flat shadows. */
+static void ice_peak(float x, float y, float w, float h, int seed, color_t c, color_t snow) {
+    float j = 1.5f * (fx_rnd(seed * 7 + fx_boil()) - .5f), n = w * .12f;
+    const float p[6] = { x - w / 2, y, x + n + j, y - h, x + w / 2, y }; fx_poly(p, 3, c);
+    const float q[8] = { x + n + j - (w / 2 + n) * .38f, y - h * .62f, x + n + j, y - h, x + n + j + (w / 2 - n) * .38f, y - h * .62f, x + n * .6f, y - h * .50f }; fx_poly(q, 4, snow);
+}
 static void draw_theme_ice(menu_t *menu) {
     int sfi = fav_indices[sel_fav]; grid_entry_t *ec = car_prepare(menu); uint32_t t = fx_since(); float now = get_ticks_ms() * .001f;
-    const color_t WHITE = RGB(0xFF, 0xFF, 0xFF), INK = RGB(0x04, 0x2C, 0x50), DEEP = RGB(0x08, 0x60, 0xA0), SOFT = RGB(0x2C, 0x60, 0x88), ICE = RGB(0x90, 0xE0, 0xF8);
-    fx_grad(0, 0, 640, 150, RGB(0xF4, 0xFD, 0xFF), RGB(0x88, 0xD8, 0xF4)); fx_grad(0, 150, 640, 240, RGB(0x88, 0xD8, 0xF4), RGB(0x40, 0xA8, 0xD8));
-    { const float a[8] = { 60, 0, 170, 0, 20, 240, -90, 240 }, b[8] = { 420, 0, 460, 0, 310, 240, 270, 240 }; fx_poly(a, 4, RGBA32(255, 255, 255, 0x50)); fx_poly(b, 4, RGBA32(255, 255, 255, 0x40)); }
-    /* the rack: neighbours stand behind, smaller and paler with distance */
-    for (int k = 3; k >= 1; k--) for (int s = -1; s <= 1; s += 2) {
-        int i = sel_fav + s * k; if (i < 0 || i >= fav_count) continue; float d = i - car_pos, ad = fabsf(d);
-        float x = 320 + (d < 0 ? -1 : 1) * (76 + ad * 104), w = 170 - 18 * ad; if (x < -90 || x > 730) continue;
-        fx_cart(fx_cover(i), x, 112 - 4 * ad, w, fx_dim(RGB(0x9C, 0xB4, 0xC4), 1 - .06f * ad));
-        t_shade(x - w / 2 - 2, 112 - 4 * ad - w * .165f - 2, x + w / 2 + 2, 112 - 4 * ad + w * .165f + 2, RGBA32(0xC0, 0xF0, 0xFF, (int)(0x28 + 0x22 * (ad > 3 ? 3 : ad))));
+    const color_t WHITE = RGB(0xFF, 0xFF, 0xFF), INK = RGB(0x0C, 0x28, 0x5C), DEEP = RGB(0x10, 0x60, 0xB0), SOFT = RGB(0x2C, 0x60, 0x90), SKY = RGB(0x7C, 0xD0, 0xF0), MID = RGB(0x34, 0x98, 0xD0), CORAL = RGB(0xFF, 0x6C, 0x58), ICE = RGB(0xE8, 0xF8, 0xFF), SH = RGB(0xA4, 0xD8, 0xF0);
+    const float fy = 150;
+    ui_components_box_draw(0, 0, 640, 240, SKY);
+    fx_cut(414, 56 - 5 * fx_ease(t, 400), 78, 39, 24, .04f, 2, 0, CORAL);
+    ice_peak(60, 118, 330, 88, 1, MID, WHITE); ice_peak(600, 118, 320, 78, 3, MID, WHITE); ice_peak(330, 118, 420, 98, 2, DEEP, WHITE);
+    fx_strip(110, 240, 3, .011f, 2, 5, 4, INK); fx_strip(124, 240, 2, .008f, 0, 4, 8, ICE);
+    for (int pass = 0; pass < 2; pass++) for (int k = 3; k >= 0; k--) for (int s = -1; s <= 1; s += 2) {
+        if (!k && s > 0) continue;
+        int i = sel_fav + s * k; if (i < 0 || i >= fav_count) continue;
+        surface_t *g = fx_cover(i); float d = i - car_pos, ad = fabsf(d), f = ad > 1 ? 1 : ad, sg = d < 0 ? -1 : 1, w, h, sc = 1 - .42f * f - (ad > 1 ? .10f * (ad - 1) : 0);
+        fx_fit(g ? (float)g->width / g->height : t_aspect(i), 236 * sc, 112 * sc, &w, &h);
+        float x = 320 + sg * (f * 188 + (ad > 1 ? (ad - 1) * 104 : 0)), ft = fy - 12 * f - (ad > 1 ? 4 * (ad - 1) : 0);
+        if (!pass) { const float p[8] = { x - w * .47f, ft - 1, x + w * .47f, ft - 1, x + w * .47f - 60 * sc, ft + 22 * sc, x - w * .47f - 60 * sc, ft + 22 * sc }; fx_poly(p, 4, SH); continue; }
+        if (g) fx_box(g, x, ft - h / 2, w, h, k ? sg * -.30f * f : .20f * sinf(now * .7f), 0, 0, 1, false);
+        else if (!k) bold_wait(menu, x, ft - h / 2, w, h, DEEP);
     }
-    /* console, back half */
-    const float top = 146;
-    { const float c[8] = { 150, top - 12, 490, top - 12, 530, top + 10, 110, top + 10 }; fx_poly(c, 4, RGBA32(0x50, 0xB8, 0xE4, 0xE0)); const float sl[8] = { 196, top - 8, 444, top - 8, 456, top + 2, 184, top + 2 }; fx_poly(sl, 4, INK); }
-    /* the chosen cartridge: drops in from above on a move, then hovers */
-    float y = 92 + 2.2f * sinf(now * 1.9f) - 64 * fx_ease(t, 360); surface_t *img = fx_cover(sel_fav);
-    rdpq_set_scissor(0, 0, 640, (int)top + 1);
-    fx_oval(320, top - 4, 110, 5, RGBA32(0, 0x20, 0x40, 0x60)); fx_cart(img, 320, y, 262, RGB(0xA4, 0xA8, 0xB4));
-    if (!img) { char nb[64]; t_para(t_fs, 236, y - 14, 168, 28, WHITE, t_row_name(menu, sel_fav, nb, sizeof nb)); }
-    rdpq_set_scissor(0, 0, 640, 240);
-    /* console, front half: see-through, with the board's shadow inside, a gloss line and the four-colour jewel */
-    { const float c[8] = { 110, top + 10, 530, top + 10, 660, 250, -20, 250 }; fx_poly(c, 4, RGBA32(0x20, 0x90, 0xCC, 0xD0));
-      for (int k = 0; k < 6; k++) { float x = 170 + k * 56; const float q[8] = { x, top + 14, x + 34, top + 14, x + 30 + (x - 320) * .12f, top + 24, x - 6 + (x - 320) * .12f, top + 24 }; fx_poly(q, 4, RGBA32(0x04, 0x48, 0x78, 0x60)); }
-      const float g[8] = { 110, top + 10, 530, top + 10, 534, top + 12, 106, top + 12 }; fx_poly(g, 4, RGBA32(255, 255, 255, 0xD0));
-      const float f[8] = { 58, 186, 582, 186, 606, 206, 34, 206 }; (void)f; fx_grad(0, 176, 640, 240, RGBA32(0xE8, 0xFA, 0xFF, 0), RGBA32(0xE8, 0xFA, 0xFF, 0xF0)); }
+    if (!fx_lite) for (int k = 0; k < 12; k++) { float x = fmodf(k * 131 + 14 * sinf(now * .6f + k), 640), y = fmodf(k * 47 + now * (9 + k % 4 * 4), 124) - 4, r = 4 + k % 3 * 2; if (x > 196 && x < 444 && y > 30) continue; fx_cut(x, y, r, r / 2, 7, .08f, k + 60, 0, WHITE); }   /* snow, never over the art in the middle */
     char b[64], c[24]; int xe;
     { char u[40]; fx_up(u, sizeof u, shelves[active_shelf].name); fx_put(FNT_HEAD, 40, 36, INK, u, strlen(u)); }
-    bold_count(c, sizeof c); fx_put(FNT_HEAD, 600 - p_text_w(FNT_HEAD, c), 36, DEEP, c, strlen(c)); (void)ICE;
+    bold_count(c, sizeof c); fx_put(FNT_HEAD, 600 - p_text_w(FNT_HEAD, c), 36, INK, c, strlen(c));
     fx_title(FNT_DISP, 40, 203, 560, 1, 28, ALIGN_CENTER, INK, T_NONE, car_title(menu, ec, sfi), &xe); t_star_at(xe + 20, 190);
     char yr[8]; t_year(yr, sizeof yr); fx_dev(b, sizeof b, 190); int x = 40;
     fx_put(fx_devf, x, 220, DEEP, b, strlen(b)); x += b[0] ? p_text_w(fx_devf, b) + 10 : 0; fx_put(FNT_HEAD, x, 220, SOFT, yr, strlen(yr)); x += yr[0] ? p_text_w(FNT_HEAD, yr) + 14 : 0;
@@ -133,58 +130,49 @@ static void draw_theme_ice(menu_t *menu) {
     fx_btns(602, 220, "A:PLAY|R:MENU", DEEP, WHITE, INK, WHITE, INK);
 }
 
-/* 9. ATOMIC PURPLE: the lid is clear, so you look at the circuit board. The chosen game is the big chip in the
-   socket; copper tracks run to the small chips (its neighbours) and light races along them on every move. */
-static void at_track(float x0, float y0, float xm, float y1, float x1, color_t c, float w) {      /* out, down/up, out */
-    float a = y0 < y1 ? y0 : y1, b = y0 < y1 ? y1 : y0;
-    ui_components_box_draw(x0 < xm ? x0 : xm, y0 - w / 2, (x0 < xm ? xm : x0) + w, y0 + w / 2 + .5f, c);
-    ui_components_box_draw(xm, a - w / 2, xm + w * 2, b + w / 2 + .5f, c);
-    ui_components_box_draw(xm < x1 ? xm : x1, y1 - w / 2, (xm < x1 ? x1 : xm) + w, y1 + w / 2 + .5f, c);
+/* 9. ATOMIC PURPLE: an atom in cut paper. The chosen box is the nucleus on a purple blob, thick brushed orbits cross
+   behind it, and two solid electrons race round. Lilac, purple, coral and mint, all flat. */
+static void at_ring(float cx, float cy, float rx, float ry, float tilt, float wd, color_t c) {   /* rx, ry in square pixels */
+    rdpq_mode_push(); fx_flat(c); float cs = cosf(tilt), sn = sinf(tilt); float p[2][2], q[2][2];
+    for (int k = 0; k <= 44; k++) {
+        float a = k * 6.2831853f / 44;
+        for (int s = 0; s < 2; s++) { float x = (rx + s * wd) * cosf(a), y = (ry + s * wd) * sinf(a); q[s][0] = cx + x * cs - y * sn; q[s][1] = cy + (x * sn + y * cs) / 2; }
+        if (k) { rdpq_triangle(&TRIFMT_FILL, p[0], p[1], q[1]); rdpq_triangle(&TRIFMT_FILL, p[0], q[1], q[0]); }
+        memcpy(p, q, sizeof p);
+    }
+    rdpq_mode_pop();
 }
-static void at_chip(const surface_t *img, float cx, float cy, float w, float h, int pins, color_t metal, float lit) {
-    for (int k = 0; k < pins; k++) { float x = cx - w / 2 + (k + .5f) * w / pins; ui_components_box_draw(x - 3, cy - h / 2 - 7, x + 3, cy + h / 2 + 7, metal); }
-    for (int k = 0; k < pins / 2; k++) { float y = cy - h / 2 + (k + .5f) * h / (pins / 2); ui_components_box_draw(cx - w / 2 - 14, y - 1, cx + w / 2 + 14, y + 1.5f, metal); }
-    ui_components_box_draw(cx - w / 2 - 5, cy - h / 2 - 3, cx + w / 2 + 5, cy + h / 2 + 3, RGB(0x10, 0x0C, 0x18));
-    if (!img) return;
-    float iw, ih; fx_fit(fx_ar(img), w, h, &iw, &ih);
-    rdpq_mode_push(); rdpq_set_mode_standard(); rdpq_mode_filter(FILTER_BILINEAR);
-    if (lit < 1) { rdpq_mode_combiner(RDPQ_COMBINER_TEX_FLAT); int v = 255 * lit; rdpq_set_prim_color(RGB(v, v * .9f, v)); }
-    rdpq_tex_blit(img, cx - iw / 2, cy - ih / 2, &(rdpq_blitparms_t){ .scale_x = iw / img->width, .scale_y = ih / img->height }); rdpq_mode_pop();
+static void at_electron(float cx, float cy, float rx, float ry, float tilt, float a, color_t c, color_t ink) {
+    float x = rx * cosf(a), y = ry * sinf(a), ex = cx + x * cosf(tilt) - y * sinf(tilt), ey = cy + (x * sinf(tilt) + y * cosf(tilt)) / 2;
+    fx_cut(ex, ey, 19, 9.5f, 14, .04f, 5, 0, ink); fx_cut(ex, ey, 14, 7, 14, .04f, 6, 0, c);
 }
 static void draw_theme_atomic(menu_t *menu) {
-    int sfi = fav_indices[sel_fav]; grid_entry_t *ec = car_prepare(menu); uint32_t t = fx_since();
-    const color_t WHITE = RGB(0xFF, 0xFF, 0xFF), LIL = RGB(0xD8, 0xC0, 0xFF), CU = RGB(0xA8, 0x74, 0x3C), CUD = RGB(0x58, 0x3A, 0x5C), HOT = RGB(0x70, 0xFF, 0xD8), GOLD = RGB(0xE8, 0xC8, 0x70);
-    ui_components_box_draw(0, 0, 640, 240, RGB(0x1A, 0x2C, 0x34));                         /* solder mask */
-    /* background tracks: buses with bends, and vias */
-    for (int k = 0; k < 9; k++) { at_track(-4, 14 + k * 7, 40 + k * 9, 150 + k * 7, 230, CUD, 2); at_track(644, 150 + k * 7, 600 - k * 9, 10 + k * 7, 400, CUD, 2); }
-    for (int k = 0; k < 14; k++) { int vx = 24 + (k * 97) % 600, vy = 20 + (k * 53) % 190; p_rbox(vx - 5, vy - 3, vx + 5, vy + 3, 5, CU); p_rbox(vx - 2, vy - 1, vx + 2, vy + 1, 2, RGB(0x10, 0x18, 0x1C)); }
-    const float cx = 226, cy = 104; float p = t / 420.f;                                    /* light on the tracks */
-    static const float SX[4] = { 440, 548, 440, 548 }, SY[4] = { 70, 70, 134, 134 };
-    for (int k = 0; k < 4; k++) {
-        float yo = cy - 24 + k * 16, xm = 366 + (k & 1 ? 14 : 0) + (k > 1 ? 7 : 0), ty = SY[k] + (k & 1 ? -24 : 0) + (k & 1 && k > 1 ? 48 : 0), tx = SX[k] - (k & 1 ? 0 : 40);
-        at_track(cx, yo, xm, ty, tx, GOLD, 2.5f);
-        if (k & 1) ui_components_box_draw(tx - 2, SY[k] < ty ? SY[k] : ty, tx + 3, SY[k] < ty ? ty : SY[k], GOLD);
-        if (p < 1.6f) {   /* a bright dash travels chip -> neighbour or back */
-            float q = fx_dir > 0 ? 1 - p + k * .12f : p - k * .12f; if (q > 0 && q < 1) { float L = (xm - cx) + fabsf(ty - yo) * 2 + (tx - xm), s = q * L, bx, by;
-                if (s < xm - cx) { bx = cx + s; by = yo; } else if (s < xm - cx + fabsf(ty - yo) * 2) { bx = xm + 2; by = yo + (ty > yo ? 1 : -1) * (s - (xm - cx)) / 2; } else { bx = xm + s - (xm - cx) - fabsf(ty - yo) * 2; by = ty; }
-                fx_oval(bx, by, 22, 9, RGBA32(0x70, 0xFF, 0xD8, 0x60)); fx_oval(bx, by, 9, 4, WHITE); }
-        }
+    int sfi = fav_indices[sel_fav]; grid_entry_t *ec = car_prepare(menu); uint32_t t = fx_since(); float now = get_ticks_ms() * .001f;
+    const color_t WHITE = RGB(0xFF, 0xFF, 0xFF), INK = RGB(0x30, 0x0C, 0x68), PUR = RGB(0x7C, 0x3C, 0xDC), LIL = RGB(0xE0, 0xCC, 0xFF), HOT = RGB(0x70, 0xFF, 0xD8), CORAL = RGB(0xFF, 0x70, 0x60), MINT = RGB(0x30, 0xD8, 0xA8);
+    const float cx = 320, cy = 100;
+    ui_components_box_draw(0, 0, 640, 240, RGB(0xE8, 0xDC, 0xFF));
+    fx_cut(596, 14, 120, 60, 20, .10f, 11, 0, MINT); fx_cut(30, 164, 110, 55, 20, .10f, 12, 0, CORAL);         /* scraps in the corners */
+    fx_cut(cx, cy, 206 + 14 * fx_ease(t, 420), 92 + 7 * fx_ease(t, 420), 22, .10f, 4, now * .12f, PUR);
+    static float ea = 0; ea += .022f + .10f * fx_ease(t, 500);                               /* the electrons speed up when you move */
+    at_ring(cx, cy, 240, 76, .38f, 9, INK); at_ring(cx, cy, 240, 76, -.38f, 9, INK);
+    at_electron(cx, cy, 244, 80, .38f, ea * fx_dir, MINT, INK); at_electron(cx, cy, 244, 80, -.38f, 2.4f - ea * fx_dir, CORAL, INK);
+    for (int k = 2; k >= 0; k--) for (int s = -1; s <= 1; s += 2) {
+        if (!k && s > 0) continue;
+        int i = sel_fav + s * k; if (i < 0 || i >= fav_count) continue;
+        surface_t *g = fx_cover(i); float d = i - car_pos, ad = fabsf(d), f = ad > 1 ? 1 : ad, sg = d < 0 ? -1 : 1, a = ad > 1 ? (ad - 1) * .85f : 0, w, h, sc = 1 - .56f * f - (ad > 1 ? .10f * (ad - 1) : 0);
+        fx_fit(g ? (float)g->width / g->height : t_aspect(i), 236 * sc, 118 * sc, &w, &h);
+        float x = cx + sg * f * 248 * cosf(a), y = cy + (ad < 1 ? 10 * sinf(ad * 3.1416f) : 0) - 32 * sinf(a) * f;
+        if (g) fx_box(g, x, y, w, h, k ? sg * .35f * f : .24f * sinf(now * .9f), 0, 0, 1 - .12f * f, false);
+        else if (!k) bold_wait(menu, x, y, w, h, PUR);
     }
-    for (int k = 0; k < 4; k++) { int i = sel_fav + (k < 2 ? k - 2 : k - 1); if (i < 0 || i >= fav_count) continue; at_chip(fx_cover(i), SX[k], SY[k], 78, 38, 8, GOLD, .72f); }
-    surface_t *img = fx_cover(sel_fav); float w, h, pop = 1 + .10f * fx_ease(t, 260); fx_fit(img ? fx_ar(img) : t_aspect(sel_fav), 248, 108, &w, &h);
-    ui_components_box_draw(cx - w / 2 - 22, cy - h / 2 - 11, cx + w / 2 + 22, cy + h / 2 + 11, RGBA32(0, 0, 0, 0xFF)); ui_components_box_draw(cx - w / 2 - 20, cy - h / 2 - 10, cx + w / 2 + 20, cy + h / 2 + 10, RGB(0x34, 0x30, 0x40));   /* socket */
-    at_chip(img, cx, cy, w * pop, h * pop, 16, GOLD, 1); if (!img) bold_wait(menu, cx, cy, w, h, RGB(0x30, 0x18, 0x58));
-    { static float led = 0; led += .05f; for (int k = 0; k < 3; k++) { bool on = ((int)led + k) % 3 == 0; ui_components_box_draw(590, 38 + k * 9 + 12, 604, 43 + k * 9 + 12, on ? HOT : RGB(0x18, 0x50, 0x50)); } }
-    /* the clear purple lid over the board: tint at the edges, one curved highlight, a seam with screws */
-    fx_grad(0, 0, 640, 60, RGBA32(0x70, 0x18, 0xD0, 0xE0), RGBA32(0x70, 0x18, 0xD0, 0x50)); fx_grad(0, 60, 640, 150, RGBA32(0x70, 0x18, 0xD0, 0x50), RGBA32(0x60, 0x10, 0xC0, 0x58)); fx_grad(0, 150, 640, 184, RGBA32(0x60, 0x10, 0xC0, 0x58), RGBA32(0x48, 0x0C, 0x98, 0xF4)); fx_grad(0, 184, 640, 240, RGBA32(0x48, 0x0C, 0x98, 0xF4), RGBA32(0x28, 0x06, 0x60, 0xFF));
-    { const float a[8] = { 0, 8, 640, 2, 640, 8, 0, 20 }; fx_poly(a, 4, RGBA32(255, 255, 255, 0x38)); const float s[8] = { 470, 0, 540, 0, 420, 184, 350, 184 }; fx_poly(s, 4, RGBA32(255, 255, 255, 0x14)); }
-    if (img) { float iw, ih; fx_fit(fx_ar(img), w * pop, h * pop, &iw, &ih); rdpq_mode_push(); rdpq_set_mode_standard(); rdpq_mode_filter(FILTER_BILINEAR); rdpq_tex_blit(img, cx - iw / 2, cy - ih / 2, &(rdpq_blitparms_t){ .scale_x = iw / img->width, .scale_y = ih / img->height }); rdpq_mode_pop(); }   /* the art itself stays un-tinted */
+    fx_strip(173, 240, 1.5f, .010f, 1, 3, 9, INK);
     char b[64], c[24]; int xe;
-    { char u[40]; fx_up(u, sizeof u, shelves[active_shelf].name); fx_put(FNT_HEAD, 40, 36, WHITE, u, strlen(u)); int uw = p_text_w(FNT_HEAD, u); bold_count(c, sizeof c); fx_put(FNT_LIST, 54 + uw, 36, LIL, c, strlen(c)); }
-    fx_title(FNT_DISP, 40 + (int)(26 * fx_ease(t, 260)) * fx_dir, 203, 540, 1, 28, ALIGN_LEFT, WHITE, RGBA32(0x18, 0x04, 0x40, 0xFF), car_title(menu, ec, sfi), &xe); t_star_at(xe + 20, 190);
+    { char u[40]; fx_up(u, sizeof u, shelves[active_shelf].name); fx_put(FNT_HEAD, 40, 36, INK, u, strlen(u)); }
+    bold_count(c, sizeof c); fx_put(FNT_HEAD, 600 - p_text_w(FNT_HEAD, c), 36, INK, c, strlen(c));
+    fx_title(FNT_DISP, 40 + (int)(26 * fx_ease(t, 260)) * fx_dir, 204, 540, 1, 28, ALIGN_LEFT, WHITE, T_NONE, car_title(menu, ec, sfi), &xe); t_star_at(xe + 20, 191);
     char yr[8]; t_year(yr, sizeof yr); fx_dev(b, sizeof b, 200); int x = 40; fx_put(fx_devf, x, 220, HOT, b, strlen(b)); x += b[0] ? p_text_w(fx_devf, b) + 10 : 0; fx_put(FNT_HEAD, x, 220, WHITE, yr, strlen(yr)); x += yr[0] ? p_text_w(FNT_HEAD, yr) + 14 : 0;
     bdg_home(menu, x, 220, 408, LIL);
-    fx_btns(602, 220, "A:PLAY|R:MENU", HOT, RGB(0x20, 0x08, 0x48), WHITE, RGB(0x48, 0x0C, 0x98), WHITE);
+    fx_btns(602, 220, "A:PLAY|R:MENU", HOT, INK, WHITE, INK, WHITE);
 }
 
 /* 10. KIOSK: the demo unit in a 1997 game store. A lit sign, a television that plays the game (snow while you
@@ -235,4 +223,30 @@ static void draw_theme_kiosk(menu_t *menu) {
     char yr[8]; t_year(yr, sizeof yr); fx_dev(b, sizeof b, 200); int x = 40; fx_put(fx_devf, x, 222, YEL, b, strlen(b)); x += b[0] ? p_text_w(fx_devf, b) + 10 : 0; fx_put(FNT_HEAD, x, 222, WHITE, yr, strlen(yr)); x += yr[0] ? p_text_w(FNT_HEAD, yr) + 14 : 0;
     bdg_home(menu, x, 222, 408, GREY);
     fx_btns(602, 222, "A:PLAY|R:MENU", RED, WHITE, WHITE, INK, WHITE);
+}
+
+/* The save card: after a game it drops in from the top with that game's box, and a tick (or a cross) is brushed onto a
+   memory card. Green = stored, yellow = your old save was kept as well, red = not on the SD card yet. */
+static void sv_stroke(float x0, float y0, float x1, float y1, float k, float wd, color_t c) {
+    if (k <= 0) return;
+    if (k > 1) k = 1;
+    x1 = x0 + (x1 - x0) * k; y1 = y0 + (y1 - y0) * k; float dx = x1 - x0, dy = (y1 - y0) * 2, l = sqrtf(dx * dx + dy * dy); if (l < .5f) return;
+    dx *= wd / l; dy *= wd / l; const float p[8] = { x0 - dx * .5f - dy, y0 - dy * .25f + dx / 2, x0 - dx * .5f + dy, y0 - dy * .25f - dx / 2, x1 + dx * .5f + dy, y1 + dy * .25f - dx / 2, x1 + dx * .5f - dy, y1 + dy * .25f + dx / 2 }; fx_poly(p, 4, c);
+}
+static void save_card(menu_t *menu, uint32_t t) {
+    const color_t INK = RGB(0x14, 0x14, 0x20), WHITE = RGB(0xFF, 0xFF, 0xFF); int kd = menu_save_kind;
+    const color_t C = kd == 4 ? RGB(0xFF, 0x60, 0x50) : kd == 1 ? RGB(0x34, 0xD0, 0x7C) : RGB(0xFF, 0xCC, 0x20);
+    const char *big = kd == 4 ? "NOT SAVED" : kd == 2 ? "OLD SAVE KEPT" : "SAVED", *sm = kd == 4 ? "Press RESET again" : kd == 3 ? "Old save kept too" : kd == 2 ? "No new save made" : NULL;
+    float in = fx_ease(t, 320), out = t > TOAST_SAVE_MS - 260 ? (t - (TOAST_SAVE_MS - 260)) / 260.f : 0, dy = -92 * (in + out * out);
+    const float x0 = 76, x1 = 564, y0 = 20 + dy, y1 = y0 + 56, j = 2 * (fx_rnd(fx_boil() + 3) - .5f);
+    const float s[8] = { x0 + 8, y0 + 5, x1 + 10, y0 + 3, x1 + 6, y1 + 5, x0 + 6, y1 + 4 }, p[8] = { x0 + j, y0 + 1, x1 + 3, y0 - 1 + j / 2, x1 - 2 + j, y1, x0 - 3, y1 - 1 }; fx_poly(s, 4, INK); fx_poly(p, 4, C);
+    component_boxart_t *b = save_fav >= 0 ? boxart_cache[save_fav] : NULL; int tx = x0 + 24;
+    if (b && !b->loading && b->image) { float w, h; fx_fit(fx_ar(b->image), 124, 54, &w, &h); fx_box(b->image, x0 + 74, y0 + 28, w, h, .22f - 1.2f * fx_ease(t > 160 ? t - 160 : 0, 420), 0, -.05f, 1, false); tx = x0 + 150; }
+    fx_put(FNT_DISP, tx, y0 + (sm || save_fav >= 0 ? 33 : 40), INK, big, strlen(big));
+    char nb[64]; if (!sm && save_fav >= 0) for (int k = 0; k < fav_count; k++) if (fav_indices[k] == save_fav) sm = t_row_name(menu, k, nb, sizeof nb);
+    if (sm) t_text(FNT_LIST, tx, y0 + 48, x1 - 76 - tx, ALIGN_LEFT, INK, T_NONE, sm);
+    const float mx = x1 - 44, my = y0 + 28; float pop = 1 + .25f * fx_ease(t > 420 ? t - 420 : 0, 300) * (t > 420);     /* the memory card */
+    { float a = 25 * pop, q = 21 * pop; const float m[10] = { mx - a, my - q, mx + a - 12, my - q, mx + a, my - q + 6, mx + a, my + q, mx - a, my + q }; fx_poly(m, 5, INK); ui_components_box_draw(mx - 14, my - q + 2, mx + 8, my - q + 6, C); }
+    if (kd == 4) { sv_stroke(mx - 11, my - 5, mx + 11, my + 10, (t - 420.f) / 130, 4, WHITE); sv_stroke(mx + 11, my - 5, mx - 11, my + 10, (t - 550.f) / 130, 4, WHITE); }
+    else { sv_stroke(mx - 14, my + 3, mx - 4, my + 10, (t - 420.f) / 110, 4, WHITE); sv_stroke(mx - 4, my + 10, mx + 15, my - 6, (t - 530.f) / 160, 4, WHITE); }
 }

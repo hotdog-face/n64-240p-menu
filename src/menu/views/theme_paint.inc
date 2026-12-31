@@ -118,6 +118,7 @@ static void p_footprint(surface_t *img, int cx, int cy, float sc, float theta, c
     rdpq_mode_pop();
 }
 
+static void fx_tail(char *b);   /* theme_fx.inc */
 static int p_text_w(int font, const char *s) {
     rdpq_paragraph_t *par = rdpq_paragraph_build(&(rdpq_textparms_t){ 0 }, font, s, &(int){ strlen(s) });
     int w = (int)(par->bbox.x1 - par->bbox.x0);
@@ -185,6 +186,9 @@ static void draw_carousel_paint(menu_t *menu) {
         else if (!strcmp(n, "Chill"))     ic = 6;
         if (i == active_shelf) p_obox(30, 47 + r_ * 22, 90, 72 + r_ * 22, 9, P_WHITE, 2);   /* lit: sits in a white tray */
         p_sprite(p_tool[ic][i == active_shelf ? 1 : 0], 34, 50 + r_ * 22);
+        if (!strcmp(n, "Mech")) { int y = 52 + r_ * 22; color_t bg = i == active_shelf ? P_WHITE : P_TRAY, m = RGBA32(0x58, 0x60, 0x78, 0xFF);      /* a robot's head */
+            ui_components_box_draw(44, y, 76, y + 15, bg); ui_components_box_draw(58, y, 62, y + 3, P_INK); ui_components_box_draw(48, y + 3, 72, y + 14, m); ui_components_box_draw(44, y + 6, 47, y + 11, m); ui_components_box_draw(73, y + 6, 76, y + 11, m);
+            ui_components_box_draw(51, y + 5, 69, y + 9, P_INK); ui_components_box_draw(53, y + 6, 58, y + 8, P_YEL); ui_components_box_draw(62, y + 6, 67, y + 8, P_YEL); ui_components_box_draw(54, y + 11, 66, y + 12, P_INK); }
         if (!strcmp(n, "Continue")) { ui_components_box_draw(46, 53 + r_ * 22, 74, 66 + r_ * 22, i == active_shelf ? P_WHITE : P_TRAY); const float q[6] = { 52, 53.f + r_ * 22, 72, 59.5f + r_ * 22, 52, 66.f + r_ * 22 }; paint_tri(q); }
     }
 
@@ -245,7 +249,7 @@ static void draw_carousel_paint(menu_t *menu) {
         if (inspect_meta.developer && inspect_meta.developer[0]) {
             /* whole words only: "Probe Entertainment" -> "Probe", never "Probe Entertainm" */
             snprintf(tag, sizeof tag, "%s", inspect_meta.developer);
-            while (p_text_w(FNT_SMALL, tag) > 150) { char *sp = strrchr(tag, ' '); if (!sp) { tag[14] = 0; break; } *sp = 0; }
+            while (p_text_w(FNT_SMALL, tag) > 150) { char *sp = strrchr(tag, ' '); if (!sp) { tag[14] = 0; break; } *sp = 0; fx_tail(tag); }
             x = p_tag(x, 174, tag, P_ORG);
         }
     }

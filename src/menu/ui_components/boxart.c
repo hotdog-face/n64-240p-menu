@@ -5,12 +5,17 @@
  */
 
 #include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <system.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "../ui_components.h"
 #include "../path.h"
 #include "../png_decoder.h"
+#include "../sound.h"
 #include "../settings.h"
 #include "../game_special.h"
 #include "constants.h"
@@ -270,6 +275,40 @@ typedef struct __attribute__((packed)) {
     uint32_t size;     /* stream size in bytes */
 } pak_rec_t;
 
+/* The art file is read through "art:/", which hands big reads to the card in pieces and keeps the music fed in between. */
+#define ART_SLICE 8192
+static int art_fds[2] = { -1, -1 };
+static void *art_fs_open (char *name, int flags) {
+    for (int k = 0; k < 2; k++) if (art_fds[k] < 0) { art_fds[k] = open(ART_PAK_PATH, flags); return art_fds[k] < 0 ? NULL : &art_fds[k]; }
+    errno = EMFILE; return NULL;
+}
+static int art_fs_read (void *h, uint8_t *d, int n) {
+    int fd = *(int *)h, got = 0, k = ART_SLICE - (lseek(fd, 0, SEEK_CUR) & 511);      /* after the first piece, whole sectors */
+    while (got < n) {
+        if (k > n - got) k = n - got;
+        int r = read(fd, d + got, k);
+        if (r < 0) return r;
+        got += r; if (r < k) break;
+        k = ART_SLICE;
+#ifdef EMU_SLOW_SD
+        wait_ms(r / 205);                                     /* the emulator reads at once; a V3 manages about 200 KB/s */
+#endif
+#ifndef EMU_OLD_AUDIO
+        if (n > ART_SLICE) sound_feed();
+#endif
+    }
+    return got;
+}
+static int art_fs_lseek (void *h, int off, int dir) { return lseek(*(int *)h, off, dir); }
+static int art_fs_fstat (void *h, struct stat *st) { return fstat(*(int *)h, st); }
+static int art_fs_close (void *h) { int r = close(*(int *)h); *(int *)h = -1; return r; }
+static FILE *art_open (void) {
+    static filesystem_t fs = { .open = art_fs_open, .read = art_fs_read, .lseek = art_fs_lseek, .fstat = art_fs_fstat, .close = art_fs_close };
+    static bool on = false;
+    if (!on) { if (attach_filesystem("art:/", &fs) != 0) return fopen(ART_PAK_PATH, "rb"); on = true; }
+    return fopen("art:/pak", "rb");
+}
+
 static FILE *pak_file = NULL;
 static pak_rec_t *pak_recs = NULL;
 static int pak_n = -1;   /* -1 = not tried, 0 = absent/failed, >0 = entry count */
@@ -288,7 +327,7 @@ static int pak_type_id (file_image_type_t t) {
 extern void menu_diag_log (const char *fmt, ...);
 static void pak_open_once (void) {
     pak_n = 0;
-    FILE *f = fopen(ART_PAK_PATH, "rb");
+    FILE *f = art_open();
     if (!f) { menu_diag_log("pak: fopen failed errno=%d\n", errno); return; }
     uint32_t hdr[2];
     if (fread(hdr, sizeof(uint32_t), 2, f) != 2 ||
@@ -363,7 +402,7 @@ static const pak_rec_t *pak_find (uint32_t key, int type) {
 int ui_components_boxart_io_fails = 0;   /* the grid tries those covers again a little later */
 static void *pak_load (const pak_rec_t *r, int *sz) {
     for (int t = 0; t < 4; t++) {
-        if (!pak_file) pak_file = fopen(ART_PAK_PATH, "rb");
+        if (!pak_file) pak_file = art_open();
 #ifdef EMU_PAK_FAIL
         if (t < 2 && rand() % 3 == 0 && pak_file) { fclose(pak_file); pak_file = NULL; continue; }   /* pretend the card glitched */
 #endif
@@ -494,10 +533,13 @@ int ui_components_boxart_index_count (void) {
 }
 
 bool ui_components_boxart_exists (const char *game_code) {
-    if (!game_code || !game_code[0]) return false;
     /* FAIL OPEN: if the art index is empty (no art installed / index failed), treat
        every game as having art — an empty grid is far worse than placeholder tiles. */
+    /* Build it before the check below (else the first game asked about was hidden on a card without art);
+       a few tries, in case the SD card isn't ready yet. */
+    if (art_index_n < 0) for (int i = 0; i < 8 && art_index_n <= 0; i++) art_index_build();
     if (art_index_n == 0) return true;
+    if (!game_code || !game_code[0]) return false;
     static const char regions[] = { 'E', 'P', 'J', 'U', 'A', 'X', 'F', 'D', 'I', 'S' };
     if (art_index_has(game_code[0], game_code[1], game_code[2], game_code[3])) return true;
     for (size_t i = 0; i < sizeof(regions); i++) {

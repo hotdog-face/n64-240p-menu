@@ -75,46 +75,39 @@ static void draw_theme_japan(menu_t *menu) {
     fx_btns(606, 221, "A:PLAY|R:MENU", BLU, WHITE, INK, WHITE, INK);
 }
 
-/* 1. PIKACHU: electric yellow, turning sun rays, his tail as a giant bolt, red cheeks, black ear tips. */
+/* 1. PIKACHU: cut paper in the colours of the Pikachu console. An orange sun, one white bolt, a red cheek, a blue floor. */
 static void draw_theme_pikachu(menu_t *menu) {
     int sfi = fav_indices[sel_fav]; grid_entry_t *ec = car_prepare(menu); uint32_t t = fx_since(); float now = get_ticks_ms() * .001f;
-    const color_t YEL = RGB(0xFF, 0xD4, 0x10), SUN = RGB(0xFF, 0xE6, 0x5C), INK = RGB(0x1C, 0x14, 0x10), RED = RGB(0xF0, 0x3A, 0x28), BRN = RGB(0xA8, 0x50, 0x14), WHITE = RGB(0xFF, 0xFF, 0xFF);
+    const color_t YEL = RGB(0xFF, 0xD0, 0x10), INK = RGB(0x1C, 0x14, 0x10), RED = RGB(0xE8, 0x34, 0x28), BLUE = RGB(0x1C, 0x48, 0xC0), ORA = RGB(0xFF, 0x98, 0x08), WHITE = RGB(0xFF, 0xFF, 0xFF), CREAM = RGB(0xFF, 0xF8, 0xDC);
     ui_components_box_draw(0, 0, 640, 240, YEL);
-    const float bx = 474, by = 112;
-    static float ray = .2f; if (!fx_lite) ray += .001f;
-    fx_rays(bx, by, 760, 14, ray, SUN);
-    /* the tail: brown at the root, yellow above, thick ink outline */
-    {   /* zigzag from a brown root at the bottom to the wide tip, top right: ink, then colour */
-        static const float Q[5][8] = { { 330, 232, 372, 214, 452, 226, 356, 262 }, { 366, 193, 470, 178, 452, 226, 372, 214 },
-            { 344, 196, 372, 130, 520, 130, 470, 178 }, { 316, 142, 372, 26, 600, 60, 560, 150 }, { 372, 26, 470, -30, 700, -30, 640, 150 } };
-        for (int l = 0; l < 2; l++) for (int k = 0; k < 5; k++) {
-            float P[8], mx = 0, my = 0; for (int q = 0; q < 4; q++) { mx += Q[k][2 * q] / 4; my += Q[k][2 * q + 1] / 4; }
-            for (int q = 0; q < 4; q++) { P[2 * q] = Q[k][2 * q] + (Q[k][2 * q] > mx ? 1 : -1) * (l ? 2 : 12); P[2 * q + 1] = Q[k][2 * q + 1] + (Q[k][2 * q + 1] > my ? 1 : -1) * (l ? 1.5f : 6); }
-            (void)mx; fx_poly(P, 4, !l ? INK : k == 0 ? BRN : RGB(0xFF, 0xA8, 0x00));
-        } }
-    fx_burst(8, 230, 80, 80, 16, 0, RED); fx_halftone(0, 176, 100, 240, -1, .55f, 92, 200, RGB(0xFF, 0x70, 0x50));   /* cheek */
-    { const float e[6] = { 0, 0, 128, 0, 0, 34 }; fx_poly(e, 3, INK); }                                                    /* ear tip */
+    const float bx = 470, by = 104; float zap = fx_ease(t, 360);
+    fx_cut(bx + 14, 92, 212 + 16 * zap, 104 + 8 * zap, 26, .06f, 3, .1f, ORA);
+    { float j = 3 * (fx_rnd(fx_boil() + 7) - .5f), k = 14 * zap;                                                /* the bolt */
+      const float a[8] = { 500 + j, -6, 632 + k, -6, 548 + k, 92, 330 - k, 122 + j }, b[6] = { 420, 98, 628 + k, 74 + j, 366 - k, 214 }; fx_poly(a, 4, CREAM); fx_poly(b, 3, CREAM); }
+    fx_cut(20, 196, 74, 37, 18, .06f, 9, 0, RED);                                                              /* the cheek */
+    fx_strip(194, 240, 2, .009f, 1, 3, 5, BLUE);
+    fx_pop(bx, by, 176, 88, t, INK);
 
-    surface_t *img = fx_cover(sel_fav); float w, h; fx_fit(img ? (float)img->width / img->height : t_aspect(sel_fav), 246, 134, &w, &h);
+    surface_t *img = fx_cover(sel_fav); float w, h; fx_fit(img ? (float)img->width / img->height : t_aspect(sel_fav), 252, 128, &w, &h);
     float turn = fx_ease(t, 420), bob = sinf(now * 1.7f);
     if (img) {
-        fx_box(img, bx + 10, by + 8, w * 1.02f, h * 1.02f, .34f - 1.3f * turn * fx_dir, 0, .06f, 0, false);          /* hard ink shadow */
-        fx_box(img, bx, by + bob, w, h, .34f - 1.3f * turn * fx_dir, .04f, .06f, 1, false);
+        fx_box(img, bx + 9, by + 6, w, h, .30f - 1.3f * turn * fx_dir, 0, 0, 0, false);          /* hard shadow */
+        fx_box(img, bx, by + bob, w, h, .30f - 1.3f * turn * fx_dir, .04f, 0, 1, false);
     } else bold_wait(menu, bx, by, w, h, INK);
 
     char b[64], c[24]; int xe, off = (int)(-40 * fx_ease(t, 260)) * fx_dir;
-    int n = fx_title(FNT_DISP, 40 + off, 118, 292, 2, 29, ALIGN_LEFT, INK, T_NONE, car_title(menu, ec, sfi), &xe); (void)n;
-    t_star_at(xe + 20, 106);
-    { char u[40]; fx_up(u, sizeof u, shelves[active_shelf].name); int uw = p_text_w(FNT_HEAD, u); fx_skew(36, 42, 36 + uw + 20, 57, 7, INK); fx_put(FNT_HEAD, 50, 53, YEL, u, strlen(u));
-      bold_count(c, sizeof c); fx_put(FNT_HEAD, 36 + uw + 42, 53, INK, c, strlen(c)); }
-    fx_dev(b, sizeof b, 230);
-    int x = 40; if (b[0]) { int dw = p_text_w(fx_devf, b); fx_skew(x - 4, 127, x + dw + 14, 142, 7, RED); fx_put(fx_devf, x + 7, 138, WHITE, b, strlen(b)); x += dw + 32; }
-    char y[8]; t_year(y, sizeof y); if (x + p_text_w(FNT_HEAD, y) < 322) fx_put(FNT_HEAD, x, 138, INK, y, strlen(y));
-    bdg_home(menu, 116, 197, 330, INK);
-    /* the strip of what's next, as tilted cards */
-    for (int k = 1; k <= 3; k++) { surface_t *s = fx_cover(sel_fav + k); if (!s) continue; float sw, sh; fx_fit((float)s->width / s->height, 62, 34, &sw, &sh);
-        float sx = 118 + (k - 1) * 74 + (car_pos - sel_fav) * -74; ui_components_box_draw(sx - sw / 2 - 3, 170 - sh / 2 - 1, sx + sw / 2 + 3, 170 + sh / 2 + 2, INK); p_art(s, sx - sw / 2, 170 - sh / 2, sw + 1, sh + 1, 0, NULL, NULL); }
-    x = 116; x = fx_btn(x, 214, 'A', INK, YEL, "PLAY", INK); (void)fx_btn(x, 214, 'R', INK, YEL, "MENU", INK);
+    (void)fx_title(FNT_DISP, 40 + off, 112, 270, 2, 29, ALIGN_LEFT, INK, T_NONE, car_title(menu, ec, sfi), &xe);
+    t_star_at(xe + 20, 100);
+    { char u[40]; fx_up(u, sizeof u, shelves[active_shelf].name); int uw = p_text_w(FNT_HEAD, u); p_rbox(38, 32, 38 + uw + 24, 47, 15, INK); fx_put(FNT_HEAD, 50, 43, YEL, u, strlen(u));
+      bold_count(c, sizeof c); fx_put(FNT_HEAD, 38 + uw + 38, 43, INK, c, strlen(c)); }
+    fx_dev(b, sizeof b, 210);
+    int x = 41; if (b[0]) { fx_put(fx_devf, x, 132, RED, b, strlen(b)); x += p_text_w(fx_devf, b) + 12; }
+    char y[8]; t_year(y, sizeof y); if (x + p_text_w(FNT_HEAD, y) < 300) fx_put(FNT_HEAD, x, 132, INK, y, strlen(y));
+    /* what's next */
+    for (int k = 1; k <= 3; k++) { surface_t *s = fx_cover(sel_fav + k); if (!s) continue; float sw, sh; fx_fit((float)s->width / s->height, 68, 34, &sw, &sh);
+        float sx = 74 + (k - 1) * 80 + (car_pos - sel_fav) * -80; ui_components_box_draw(sx - sw / 2 - 2, 163 - sh / 2 - 1, sx + sw / 2 + 3, 163 + sh / 2 + 2, INK); p_art(s, sx - sw / 2, 163 - sh / 2, sw + 1, sh + 1, 0, NULL, NULL); }
+    bdg_home(menu, 41, 217, 330, RGB(0xFF, 0xE4, 0x50));
+    fx_btns(602, 217, "A:PLAY|R:MENU", RED, WHITE, YEL, INK, WHITE);
 }
 
 /* 3. CLASSIC: a dark stage lit in the game's own colour, the box turning slowly over a mirror floor. */
@@ -198,32 +191,40 @@ static void draw_theme_ique(menu_t *menu) {
     int x = 366; x = fx_btn(x, 215, 'A', BLU, WHITE, "PLAY", INK); (void)fx_btn(x, 215, 'R', INK, WHITE, "MENU", INK);
 }
 
-/* 5. GRAPE: see-through purple plastic. Drifting bubbles, and a cover flow of 3D boxes. */
+/* 5. GRAPE: cut paper again: a pink sun, a bunch of grapes, two strips of soda. The boxes hover in front of all of it,
+   so nothing ever covers the art; their flat shadows ride the soda. */
 static void draw_theme_grape(menu_t *menu) {
-    int sfi = fav_indices[sel_fav]; grid_entry_t *ec = car_prepare(menu); float now = get_ticks_ms() * .001f;
-    const color_t WHITE = RGB(0xFF, 0xFF, 0xFF), LIL = RGB(0xDC, 0xC4, 0xFF), HOT = RGB(0xFF, 0x4C, 0xB4);
-    fx_grad(0, 0, 640, 130, RGB(0x34, 0x0C, 0x70), RGB(0x98, 0x38, 0xD8)); fx_grad(0, 130, 640, 240, RGB(0x98, 0x38, 0xD8), RGB(0x20, 0x06, 0x4C));
-    fx_bubbles(fx_lite ? 3 : 8, now);
-    /* cover flow, back to front */
-    const float cy = 98;
-    for (int k = 3; k >= 0; k--) for (int s = -1; s <= 1; s += 2) {
+    int sfi = fav_indices[sel_fav]; grid_entry_t *ec = car_prepare(menu); uint32_t t = fx_since(); float now = get_ticks_ms() * .001f;
+    const color_t WHITE = RGB(0xFF, 0xFF, 0xFF), LIL = RGB(0xE4, 0xD0, 0xFF), HOT = RGB(0xFF, 0x8C, 0xC8), BG = RGB(0x5C, 0x24, 0xA8), DARK = RGB(0x34, 0x0C, 0x70), MID = RGB(0x8C, 0x48, 0xE0), LEAF = RGB(0x38, 0xC8, 0x80);
+    ui_components_box_draw(0, 0, 640, 240, BG);
+    float hop = 8 * fx_ease(t, 400);
+    fx_cut(320, 92, 196 + 2 * hop, 98 + hop, 28, .04f, 2, 0, HOT);                                             /* the sun */
+    {   static const int8_t G[9][2] = { { 0, 0 }, { 1, 0 }, { 2, 0 }, { 3, 0 }, { 0, 1 }, { 1, 1 }, { 2, 1 }, { 0, 2 }, { 1, 2 } };      /* the grapes, each side */
+        for (int s = 0; s < (fx_lite ? 1 : 2); s++) for (int k = 0; k < 9; k++) {
+            float gx = 396 + (G[k][0] + G[k][1] * .5f) * 30 + 2 * sinf(now * 1.3f + k), gy = 16 + G[k][1] * 13 + cosf(now * 1.1f + k * 2); if (s) gx = 640 - gx;
+            fx_cut(gx, gy, 17, 8.5f, 12, .05f, k + 20, 0, k % 3 == 1 ? LIL : k % 3 ? DARK : MID); }
+        const float l[8] = { 424, 8, 446, -6, 496, -4, 464, 12 }, m[8] = { 216, 8, 194, -6, 144, -4, 176, 12 }; fx_poly(l, 4, LEAF); fx_poly(m, 4, LEAF); }
+    fx_strip(126, 240, 4, .012f, now * .8f, 2, 4, MID);
+    fx_strip(152, 240, 3, .016f, 1 - now * 1.1f, 2, 6, DARK);
+    for (int k = 0; k < (fx_lite ? 4 : 10); k++) { float u = fmodf(k * .37f + now * (.10f + .02f * (k % 4)), 1), r = 5 + k % 3 * 3; fx_cut(fmodf(k * 173 + 40, 640) + 8 * sinf(now + k), 170 - u * 46, r, r / 2, 9, .05f, k + 40, 0, k & 1 ? HOT : LIL); }   /* fizz: stays above the words */
+    for (int pass = 0; pass < 2; pass++) for (int k = 2; k >= 0; k--) for (int s = -1; s <= 1; s += 2) {
         if (!k && s > 0) continue;
-        int i = sel_fav + s * k; surface_t *g = fx_cover(i); if (i < 0 || i >= fav_count) continue;
-        float d = i - car_pos, ad = fabsf(d), f = ad > 1 ? 1 : ad, sg = d < 0 ? -1 : 1, w, h;
-        fx_fit(g ? (float)g->width / g->height : t_aspect(i), 218 - 66 * f, 112 - 34 * f, &w, &h);
-        float x = 320 + sg * (f * 178 + (ad > 1 ? (ad - 1) * 78 : 0)), yaw = sg * f * 1.0f + (k ? 0 : .12f * sinf(now * 1.3f)), lit = 1 - .16f * (ad > 4 ? 4 : ad);
-        if (g) fx_box(g, x, cy + 4 * f, w, h, yaw, 0, 0, lit, k < (fx_lite ? 1 : 2));
-        else if (!k) bold_wait(menu, x, cy, w, h, RGB(0x50, 0x20, 0x90));
+        int i = sel_fav + s * k; if (i < 0 || i >= fav_count) continue;
+        surface_t *g = fx_cover(i); float d = i - car_pos, ad = fabsf(d), f = ad > 1 ? 1 : ad, sg = d < 0 ? -1 : 1, w, h;
+        fx_fit(g ? (float)g->width / g->height : t_aspect(i), 226 - 90 * f, 108 - 46 * f, &w, &h);
+        float x = 320 + sg * (f * 208 + (ad > 1 ? (ad - 1) * 150 : 0)), ph = now * 1.5f + i * 1.9f, up = 2 * sinf(ph) + (k ? 0 : hop), cy = 147 - 6 * f - h / 2 - up;
+        if (!pass) { fx_oval(x, 158 - 6 * f, w * .44f - up * 2, 5 - f, k ? BG : RGB(0x20, 0x04, 0x4C)); continue; }
+        if (g) fx_box(g, x, cy, w, h, .16f * sinf(ph * .6f) + sg * f * .25f, 0, .025f * sinf(ph * .8f + 1), 1, false);
+        else if (!k) bold_wait(menu, x, cy, w, h, DARK);
     }
-    fx_grad(0, 158, 640, 240, RGBA32(0x20, 0x06, 0x4C, 0x20), RGBA32(0x20, 0x06, 0x4C, 0xFF));
     char b[64], c[24]; int xe;
-    { char u[40]; fx_up(u, sizeof u, shelves[active_shelf].name); int w = p_text_w(FNT_HEAD, u); p_rbox(36, 24, 36 + w + 28, 39, 15, HOT); fx_put(FNT_HEAD, 50, 35, WHITE, u, strlen(u)); }
+    { char u[40]; fx_up(u, sizeof u, shelves[active_shelf].name); fx_put(FNT_HEAD, 40, 35, WHITE, u, strlen(u)); }
     bold_count(c, sizeof c); fx_put(FNT_HEAD, 600 - p_text_w(FNT_HEAD, c), 35, LIL, c, strlen(c));
-    fx_title(FNT_DISP, 40, 199, 560, 1, 28, ALIGN_CENTER, WHITE, RGBA32(0x24, 0x04, 0x50, 0xFF), car_title(menu, ec, sfi), &xe); t_star_at(xe + 20, 186);
+    fx_title(FNT_DISP, 40, 199, 560, 1, 28, ALIGN_CENTER, WHITE, T_NONE, car_title(menu, ec, sfi), &xe); t_star_at(xe + 20, 186);
     char y[8]; t_year(y, sizeof y); fx_dev(b, sizeof b, 244);
     fx_put(fx_devf, 40, 219, LIL, b, strlen(b)); fx_put(FNT_HEAD, 40 + (b[0] ? p_text_w(fx_devf, b) + 12 : 0), 219, HOT, y, strlen(y));
     bdg_home(menu, 40 + (b[0] ? p_text_w(fx_devf, b) + 12 : 0) + (y[0] ? p_text_w(FNT_HEAD, y) + 14 : 0), 219, 412, LIL);
-    fx_btns(602, 219, "A:PLAY|R:MENU", HOT, WHITE, WHITE, RGB(0x50, 0x18, 0x98), WHITE);
+    fx_btns(602, 219, "A:PLAY|R:MENU", WHITE, RGB(0x50, 0x18, 0x98), LIL, RGB(0x50, 0x18, 0x98), WHITE);
 }
 
 /* 6. SHOWCASE: the game's own art, full screen, with halftone, a gold bar and a big name. */

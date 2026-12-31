@@ -1,6 +1,6 @@
 # N64 240p Menu
 
-<p align="center"><img src="docs/images/240p/hero.gif" width="640" alt="The menu cycling through its ten themes, then a box turning round to show its back and the launch animation: the cartridge rises out of the box and drops into the console, and the menu saying Game saved"></p>
+<p align="center"><img src="docs/images/240p/hero.gif" width="640" alt="The menu cycling through its ten themes, then a box turning round to show its back, and a green card saying the game is saved"></p>
 
 A game-picking front end for the Nintendo 64, built to run in **true 240p progressive scan**
 on a CRT. It replaces the EverDrive's stock file list with cover art, key art, gameplay
@@ -21,18 +21,18 @@ Case study: [mitchellv.me/work/n64-240p-menu](https://www.mitchellv.me/work/n64-
   - **Japan Box** (default): the Japanese box on a red obi band, with a list of games beside it.
   - **Showcase**: full-screen key art with the game's logo.
   - **Paint**: chunky toolbox icons for shelves and a framed screenshot canvas.
-  - **Pikachu**, **Classic**, **iQue** and **Grape**.
-  - **Ice Blue**: cartridges sliding down a frozen runway.
-  - **Atomic Purple**: covers as chips on a see-through circuit board.
+  - **Pikachu**: a big lightning bolt that flashes when you move.
+  - **Atomic Purple**: your game in the middle of an atom, with its neighbors in orbit.
+  - **Classic**, **iQue**, **Grape** and **Ice Blue**.
   - **Kiosk**: a shop demo stand. The TV shows snow, then the game.
 - **Box backs.** C-Left spins the box round so you can read the back, with pages for the controls and tips.
-- **Launch animation.** The box opens and its cartridge drops into the console. Any button skips it.
+- **Saves you can see.** After a game, a card with its box tells you whether it was saved. Games with a save on the card get a green check.
 - **Attract mode.** Left alone, the menu plays your clips full screen like an arcade cabinet. Any button wakes it.
 - **Moving screenshots.** Rest on a game with a clip and its screenshot starts to move.
 - **Continue shelf.** Once you've played three games, the menu opens on the last ones you played.
 - **Surprise me** (Z): choose players, kind and time, then roll.
 - **Badges** for players, Rumble Pak, Controller Pak and Expansion Pak.
-- **Shelves.** Continue, All, Starred, Homebrew, Party, Racing, Action, Adventure and Chill. Starred only
+- **Shelves.** Continue, All, Starred, Homebrew, Party, Racing, Action, Adventure, Chill and Mech. Starred only
   appears once a game has a star.
 - **Stars.** C-Right stars or un-stars a game. Stars are kept in `config.ini`, edited in place.
 - **Screensaver.** After a while idle, full Japanese box illustrations drift past.
@@ -65,7 +65,7 @@ The Original v28 carousel is still in the code, but it can no longer be picked f
 On the EverDrive-64 V3 the menu now stores your saves on the SD card. Releases up to v33 did not.
 
 1. Save in the game.
-2. Press **RESET** to go back to the menu and wait for **Game saved** at the top of the screen.
+2. Press **RESET** to go back to the menu and wait for the green **Saved** card at the top of the screen.
 
 - Let the menu start once before you take the card out: that is when the save is written.
 - The save it replaces is kept next to it as a `.bak` file.
@@ -79,18 +79,22 @@ On the EverDrive-64 V3 the menu now stores your saves on the SD card. Releases u
 2. Back up your SD card, including the stock `ED64` folder.
 3. Copy `OS64.v64` to `ED64/OS64.v64` on a FAT32 card (32 GB or smaller is safest on the V3).
    If the console then shows **ERROR:91**, see [ERROR:91](#error91).
-4. Create an empty file `menu/n64ever/.migrated.v1`, or the menu clears your favorites on
-   its first boot.
-5. Boot. With no shelf yet, the menu opens on a greeting. Use B for the file browser and hold
-   B on a game to add it to the shelf, or generate a shelf on a computer with
-   [tools/240p/curate_grid.py](tools/240p/curate_grid.py) (set `ROOT` to the card's mount
-   point and edit the `CURATED` title list).
+4. Make a folder called `Favorites` at the top of the card and put the games you want on the shelf in it.
+5. Boot. Press B to close the credits, Start to leave the file list, and Start again to import those games.
+   You can also press R on the empty shelf for the file browser and hold B on a game to add it.
+   (Needs v54 or newer. In v50 and older, games added on the console never showed up on the shelf.)
+
+Already have a favorites list from N64ever? Create an empty file `menu/n64ever/.migrated.v1` first, or the
+menu clears the list on its first boot. You can also generate a shelf on a computer with
+[tools/240p/curate_grid.py](tools/240p/curate_grid.py) (set `ROOT` to the card's mount point and edit the
+`CURATED` title list).
 
 Optional: copy the `menu` folder from the release's `menu-extras.zip` to the card for the music and the
 controls, tips and badges (`menu/info/games.bin`). Those facts were written by hand for 158 games and may contain mistakes;
 the source is in [tools/240p/gameinfo](tools/240p/gameinfo), and corrections are welcome.
 
-Cover art is optional; without it, games appear in the file browser but not on the carousel.
+Cover art is optional. With no art file on the card, each game shows a plain tile with its name. Once there is an
+art file, games it has no cover for are left off the shelf and stay in the file browser.
 Build the art pak with the scripts in [tools/240p](tools/240p) from art you own.
 
 This build targets the **EverDrive-64 V3** and true 240p. On a SummerCart64, 64drive or X7,
@@ -149,11 +153,14 @@ made during a slow frame, so they are not lost while a theme loads.
 block's checksum on EverDrive-64 V2/V3 carts and reads it again if it is bad or times out.
 Writes wait for the card properly, are always stopped cleanly and are retried too.
 
+[patches/libdragon-rspq-rewake.patch](patches/libdragon-rspq-rewake.patch) wakes the RSP again when
+it fell asleep before the end of the sound queue; without it the menu can stop with "RSP CRASH".
+
 [patches/libdragon-clip-stream.patch](patches/libdragon-clip-stream.patch) lets the video player read clips
 straight from the cart's memory. The menu copies each clip there first, because the V3 reads its SD card too
 slowly to play one directly.
 
-Apply all four before building libdragon:
+Apply all five before building libdragon:
 
 ```
 cd libdragon && for p in ../patches/libdragon-*.patch; do git apply "$p"; done

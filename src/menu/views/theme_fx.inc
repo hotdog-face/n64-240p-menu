@@ -34,17 +34,39 @@ static void fx_grad(float x0, float y0, float x1, float y1, color_t a, color_t b
         rdpq_triangle(&TRIFMT_SHADE, v[0], v[2], v[3]);
     rdpq_mode_pop();
 }
-/* n rays out of (cx,cy), every other one drawn */
-static void fx_rays(float cx, float cy, float R, int n, float a0, color_t c) {
+static color_t fx_dim(color_t c, float k);
+/* Cut paper: flat shapes with a hand-cut edge. The edge is recut about six times a second, like a drawing on film.
+   n corners, jag = how rough (0..1), ry in rows. */
+static float fx_rnd(int s) { uint32_t r = (uint32_t)s * 2654435761u; r ^= r >> 15; r *= 2246822519u; r ^= r >> 13; return (r & 0xFFFF) / 65535.f; }
+static int fx_boil(void) { return get_ticks_ms() / 170 % 4; }
+static void fx_cut(float cx, float cy, float rx, float ry, int n, float jag, int seed, float rot, color_t c) {
+    float v[2][2] = { { 0 } }, f[2] = { 0 }, o[2] = { cx, cy }; int b = seed * 97 + fx_boil() * 31;
     rdpq_mode_push(); fx_flat(c);
-    for (int k = 0; k < n; k++) {
-        float a = a0 + k * 6.2831853f / n, b = a + 3.1415927f / n;
-        float v0[2] = { cx, cy }, v1[2] = { cx + R * cosf(a), cy + R * sinf(a) * .5f }, v2[2] = { cx + R * cosf(b), cy + R * sinf(b) * .5f };
-        rdpq_triangle(&TRIFMT_FILL, v0, v1, v2);
+    for (int k = 0; k <= n; k++) {
+        int q = k % n; float a = rot + q * 6.2831853f / n, r = 1 - jag * fx_rnd(seed * 131 + q) - .012f * fx_rnd(b + q);
+        v[1][0] = cx + rx * r * cosf(a); v[1][1] = cy + ry * r * sinf(a);
+        if (k) rdpq_triangle(&TRIFMT_FILL, o, v[0], v[1]); else { f[0] = v[1][0]; f[1] = v[1][1]; }
+        v[0][0] = v[1][0]; v[0][1] = v[1][1];
+    }
+    (void)f; rdpq_mode_pop();
+}
+/* a strip of cut paper from y down to y1, its top edge rolling (amp) and hand-cut (rough) */
+static void fx_strip(float y, float y1, float amp, float len, float ph, float rough, int seed, color_t c) {
+    rdpq_mode_push(); fx_flat(c); int b = seed * 97 + fx_boil() * 31; float py = 0;
+    for (int k = 0; k <= 20; k++) {
+        float x = k * 32, ny = y + amp * sinf(x * len + ph) + rough * (fx_rnd(seed * 131 + k) - .5f) + .7f * (fx_rnd(b + k) - .5f);
+        if (k) { float p0[2] = { x - 32, py }, p1[2] = { x, ny }, p2[2] = { x, y1 }, p3[2] = { x - 32, y1 }; rdpq_triangle(&TRIFMT_FILL, p0, p1, p2); rdpq_triangle(&TRIFMT_FILL, p0, p2, p3); }
+        py = ny;
     }
     rdpq_mode_pop();
 }
-static color_t fx_dim(color_t c, float k);
+/* short marks that jump out around a point when you move */
+static void fx_pop(float cx, float cy, float rx, float ry, uint32_t t, color_t c) {
+    if (t > 420) return;
+    float k = t / 420.f, a0 = 1 + .22f * k, a1 = 1 + .22f * (k < .5f ? k * 2 : 1) + .10f * (1 - k);
+    for (int i = 0; i < 12; i++) { float a = i * .5236f + .26f, x = cosf(a), y = sinf(a), w = 5 * (1 - k) + 1; if (cx + rx * a1 * x < 330 || cy + ry * a1 * y > 188) continue;      /* not over the words */
+        const float p[8] = { cx + rx * a0 * x - w * y, cy + ry * a0 * y + w * x / 2, cx + rx * a0 * x + w * y, cy + ry * a0 * y - w * x / 2, cx + rx * a1 * x + w * y, cy + ry * a1 * y - w * x / 2, cx + rx * a1 * x - w * y, cy + ry * a1 * y + w * x / 2 }; fx_poly(p, 4, c); }
+}
 /* flat ellipse on a floor */
 static void fx_oval(float cx, float cy, float rx, float ry, color_t c) {
     rdpq_mode_push(); fx_flat(c);
@@ -70,18 +92,6 @@ static void fx_guard(int theme) {
 #ifdef EMU_AUTOSTEP
     emu_lite = fx_lite;
 #endif
-}
-/* starburst (n points, inner/outer radius); inner == outer gives a disc */
-static void fx_burst(float cx, float cy, float ro, float ri, int n, float a0, color_t c) {
-    rdpq_mode_push(); fx_flat(c);
-    float px = 0, py = 0;
-    for (int k = 0; k <= 2 * n; k++) {
-        float a = a0 + k * 3.1415927f / n, r = (k & 1) ? ri : ro;
-        float x = cx + r * cosf(a), y = cy + r * sinf(a) * .5f;
-        if (k) { float v0[2] = { cx, cy }, v1[2] = { px, py }, v2[2] = { x, y }; rdpq_triangle(&TRIFMT_FILL, v0, v1, v2); }
-        px = x; py = y;
-    }
-    rdpq_mode_pop();
 }
 /* halftone: dots on a staggered grid that grow along (dx,dy) from nothing at d0 to full at d1 */
 static void fx_halftone(int x0, int y0, int x1, int y1, float dx, float dy, float d0, float d1, color_t c) {
@@ -300,7 +310,7 @@ static void fx_btns(int xr, int y, const char *spec, color_t c1, color_t f1, col
     }
 }
 /* see-through bubble with a soft rim and a highlight, one small texture at any size */
-static void fx_bubbles(int n, float now) {
+__attribute__((unused)) static void fx_bubbles(int n, float now) {
     static surface_t sh; static bool made = false;
     if (!made) {
         static uint16_t buf[1600] __attribute__((aligned(16))); sh = surface_make_linear(buf, FMT_IA16, 40, 40); made = true; uint16_t *px = sh.buffer;
@@ -335,14 +345,18 @@ static void fx_fit(float a, float w, float h, float *ow, float *oh) { *ow = h * 
 /* the studio's name in capitals, whole words dropped from the end until it fits w */
 static const char *t_dev(void);
 static int fx_devf = FNT_HEAD;   /* its font: the lighter, narrower list face when the heavy one is too wide */
+/* after cutting words off a name: never end on a joining word or a slash ("TREASURE /") */
+static void fx_tail(char *b) {
+    static const char *const tail[] = { " &", " /", " THE", " AND", " OF", "," };
+    for (int k = 0; k < 6; k++) { int l = strlen(b), m = strlen(tail[k]); if (l > m && !strcasecmp(b + l - m, tail[k])) { b[l - m] = 0; k = -1; } }
+}
 static int fx_dev(char *b, int n, int w) {
     snprintf(b, n, "%s", fx_sub[0] ? fx_sub : t_dev());
     for (char *q = b; *q; q++) *q = toupper((unsigned char)*q);
     bool cut = false;
     fx_devf = p_text_w(FNT_HEAD, b) <= w ? FNT_HEAD : p_text_w(FNT_LIST, b) <= w ? FNT_LIST : FNT_HEAD;
     while (p_text_w(fx_devf, b) > w || (cut && strstr(b, " COMPUTER"))) { char *s = strrchr(b, ' '); if (!s) break; *s = 0; cut = true; }
-    static const char *const tail[] = { " &", " THE", " AND", " OF", "," };   /* never end on a joining word */
-    for (int k = 0; cut && k < 5; k++) { int l = strlen(b), m = strlen(tail[k]); if (l > m && !strcmp(b + l - m, tail[k])) { b[l - m] = 0; k = -1; } }
+    if (cut) fx_tail(b);
     if (cut && !strcmp(b, "THE")) b[0] = 0;
     return b[0] ? p_text_w(fx_devf, b) : 0;
 }

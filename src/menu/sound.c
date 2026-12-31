@@ -209,6 +209,11 @@ void sound_music_play (const char *storage_prefix, const char *name) {
     if (!file_exists(p)) { debugf("[MUSIC] missing %s\n", p); snprintf(missing, sizeof missing, "%s", name); return; }
     debugf("[MUSIC] play %s\n", p);
     wav64_open(&music_wav, p);
+#ifndef EMU_OLD_AUDIO
+    /* The decoder works in blocks of 32 samples that must start on an 8-byte address. A track of any other length
+       leaves everything after its first loop out of line, so drop the odd samples at the end (under 1 ms). */
+    music_wav.wave.len &= ~31;
+#endif
     wav64_set_loop(&music_wav, true);
     mixer_ch_set_limits(SOUND_MUSIC_CHANNEL, 16, 48000, 0);
     music_vol = 0.0f; music_target = 0.34f;
@@ -217,6 +222,25 @@ void sound_music_play (const char *storage_prefix, const char *name) {
     snprintf(music_name, sizeof music_name, "%s", name);
     music_open = true;
 }
+
+#ifdef EMU_LOOP_TEST
+/* Emulator only: mixes a track through its loop as fast as it can and compares the second round with the first. */
+void sound_loop_test (const char *storage_prefix) {
+    static const char *const T[] = { "shop", "atomic", "night" };
+    static int16_t out[1764 * 2] __attribute__((aligned(16))); static int8_t *first; if (!first) first = malloc(1600000);
+    for (int k = 0; k < 3; k++) {
+        sound_music_play(storage_prefix, T[k]); if (!music_open) { debugf("[LOOP] no %s\n", T[k]); continue; }
+        mixer_ch_set_vol(SOUND_MUSIC_CHANNEL, 1, 1); mixer_ch_set_freq(SOUND_MUSIC_CHANNEL, audio_get_frequency());
+        int len = music_wav.wave.len, bad[3] = { 0 }, worst = 0; long n = 0, end = len + 400000L;
+        while (n < end) {
+            mixer_poll(out, 1764); rspq_highpri_sync(); int16_t *o = UncachedAddr(out);
+            for (int i = 0; i < 1764; i++, n++) { int v = o[2 * i] >> 8; if (n < len) { if (n < 1600000) first[n] = v; } else if (n - len > 2000 && n - len < 390000) { int e = v - first[n - len]; if (e < 0) e = -e; if (e > worst) worst = e; bad[0] += e > 3; bad[1] += e > 10; bad[2] += e > 30; } }
+        }
+        debugf("[LOOP] %s len %d (mod 32 = %d): samples off by >3: %d, >10: %d, >30: %d, worst %d of 128\n", T[k], len, len & 31, bad[0], bad[1], bad[2], worst);
+        sound_music_stop();
+    }
+}
+#endif
 
 void sound_music_stop (void) {
     if (!music_open) return;
@@ -258,6 +282,19 @@ void sound_deinit (void) {
     }
 }
 
+/* Keep the music going during a long read from the card. There is only about 0.16 s of sound in reserve, and a
+   full-screen picture takes 0.6 to 1 s to read. Safe to call often; the music's own reads don't come back in here. */
+void sound_feed (void) {
+    static bool busy = false;
+    if (!sound_initialized || busy) return;
+    busy = true;
+#ifdef EMU_SLOW_SD
+    static uint32_t gaps = 0; if (music_open && !(*(volatile uint32_t *)0xA450000C & (1u << 30))) debugf("[AUDIO] ran dry, %lu so far, at %lu ms\n", (unsigned long)++gaps, (unsigned long)get_ticks_ms());
+#endif
+    mixer_try_play();
+    busy = false;
+}
+
 /**
  * @brief Poll the sound system to process audio playback.
  */
@@ -267,6 +304,6 @@ void sound_poll (void) {
         sound_music_tick();
         // Check whether one audio buffer is ready, otherwise wait for next
         // frame to perform mixing.
-        mixer_try_play();
+        sound_feed();
     }
 }
